@@ -1,20 +1,25 @@
-import { useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { User } from 'firebase/auth';
 import { ArrowRight, Check } from 'lucide-react';
 import {
   AGENCY_IMAGES,
   BIRD_SPECIES,
   DEFAULT_MEXICO_BIRD_FEE_IDS,
+  DEFAULT_PACKING_ITEMS,
   DEFAULT_YUCATAN_ACTIVITY_IDS,
+  DUCKBURG_GUEST_PROFILES,
   DuckburgGuestId,
   MEXICO_BIRD_SURCHARGES,
   MEXICO_DESTINATIONS,
   MEXICO_HOTELS_1940S,
   MexicoPaymentMethodId,
   PackageCategory,
+  PackingItem,
   PaymentMethodId,
   RIO_HOTELS_1940S,
   RIO_PACKAGES,
   TESTIMONIALS,
+  YUCATAN_ACTIVITIES,
   YUCATAN_LODGES,
 } from './data/travelData';
 import { TopBar } from './components/TopBar';
@@ -24,6 +29,21 @@ import { BookingSection } from './components/BookingSection';
 import { ZeBioSection } from './components/ZeBioSection';
 import { HotelsSection } from './components/HotelsSection';
 import { MexicoSection } from './components/MexicoSection';
+import {
+  ActiveTripSnapshot,
+  GoogleDriveSection,
+} from './components/GoogleDriveSection';
+import {
+  clearCachedAccessToken,
+  googleSignIn,
+  initAuth,
+  logout,
+} from './lib/googleAuth';
+import {
+  createDriveFile,
+  DriveAuthError,
+  getOrCreateAgencyFolder,
+} from './lib/googleDrive';
 
 export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<PackageCategory>('all');
@@ -45,6 +65,7 @@ export default function App() {
   );
   const [selectedDuckburgGuest, setSelectedDuckburgGuest] =
     useState<DuckburgGuestId>('donald');
+  const [travelers, setTravelers] = useState<number>(2);
   const [selectedYucatanLodgeId, setSelectedYucatanLodgeId] = useState<string>(
     YUCATAN_LODGES[0].id
   );
@@ -52,6 +73,102 @@ export default function App() {
   const [selectedYucatanActivityIds, setSelectedYucatanActivityIds] = useState<string[]>(
     DEFAULT_YUCATAN_ACTIVITY_IDS
   );
+
+  const [packingItems, setPackingItems] = useState<PackingItem[]>(() => {
+    try {
+      const saved = localStorage.getItem('ze_carioca_packing_v1');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          return parsed;
+        }
+      }
+    } catch {
+      // Fallback to defaults
+    }
+    return DEFAULT_PACKING_ITEMS;
+  });
+
+  const [driveUser, setDriveUser] = useState<User | null>(null);
+  const [driveToken, setDriveToken] = useState<string | null>(null);
+  const [needsDriveAuth, setNeedsDriveAuth] = useState<boolean>(true);
+  const [isDriveSigningIn, setIsDriveSigningIn] = useState<boolean>(false);
+  const [driveAuthError, setDriveAuthError] = useState<string | null>(null);
+  const [externalDriveNotice, setExternalDriveNotice] = useState<string | null>(null);
+
+  useEffect(() => {
+    const unsubscribe = initAuth(
+      (user, token) => {
+        setDriveUser(user);
+        setDriveToken(token);
+        setNeedsDriveAuth(false);
+        setDriveAuthError(null);
+      },
+      () => {
+        setDriveUser(null);
+        setDriveToken(null);
+        setNeedsDriveAuth(true);
+      }
+    );
+    return unsubscribe;
+  }, []);
+
+  const handleDriveSignIn = async () => {
+    setIsDriveSigningIn(true);
+    setDriveAuthError(null);
+    try {
+      const result = await googleSignIn();
+      if (result) {
+        setDriveUser(result.user);
+        setDriveToken(result.accessToken);
+        setNeedsDriveAuth(false);
+      }
+    } catch (err) {
+      setDriveAuthError(
+        err instanceof Error ? err.message : 'Google sign-in was cancelled or failed.'
+      );
+    } finally {
+      setIsDriveSigningIn(false);
+    }
+  };
+
+  const handleDriveSignOut = async () => {
+    await logout();
+    setDriveUser(null);
+    setDriveToken(null);
+    setNeedsDriveAuth(true);
+    setExternalDriveNotice(null);
+  };
+
+  const handleDriveSessionExpired = () => {
+    clearCachedAccessToken();
+    setDriveToken(null);
+    setNeedsDriveAuth(true);
+  };
+
+  const handleSaveReceiptToDrive = async (fileName: string, content: string) => {
+    if (!driveToken) {
+      handleDriveSessionExpired();
+      throw new DriveAuthError();
+    }
+    try {
+      const folderId = await getOrCreateAgencyFolder(driveToken);
+      await createDriveFile(driveToken, {
+        name: fileName,
+        content,
+        mimeType: 'text/plain',
+        folderId,
+      });
+      setExternalDriveNotice(
+        `Saved confirmed manifest "${fileName}" to your Google Drive Travel Vault.`
+      );
+    } catch (err) {
+      if (err instanceof DriveAuthError) {
+        handleDriveSessionExpired();
+      }
+      throw err;
+    }
+  };
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -110,10 +227,113 @@ export default function App() {
     );
   };
 
+  const handleSelectDuckburgGuest = (guestId: DuckburgGuestId) => {
+    setSelectedDuckburgGuest(guestId);
+    const profile = DUCKBURG_GUEST_PROFILES.find((p) => p.id === guestId);
+    if (profile) {
+      setTravelers(profile.recommendedPartySize);
+    }
+  };
+
   const formatPrice = (usd: number, brl: number) =>
     currency === 'USD'
       ? `$${usd.toLocaleString('en-US')}`
       : `R$ ${brl.toLocaleString('en-US')}`;
+
+  const tripSnapshot: ActiveTripSnapshot = useMemo(() => {
+    const activePkg =
+      selectedPackageId === ''
+        ? null
+        : RIO_PACKAGES.find((p) => p.id === selectedPackageId) || RIO_PACKAGES[0];
+    const activeHotel =
+      RIO_HOTELS_1940S.find((h) => h.id === selectedHotelId) || RIO_HOTELS_1940S[0];
+    const activeMexico =
+      MEXICO_DESTINATIONS.find((d) => d.id === selectedMexicoId) || null;
+    const guestProfile =
+      DUCKBURG_GUEST_PROFILES.find((g) => g.id === selectedDuckburgGuest) ||
+      DUCKBURG_GUEST_PROFILES[0];
+    const yucatanLodge =
+      YUCATAN_LODGES.find((l) => l.id === selectedYucatanLodgeId) || YUCATAN_LODGES[0];
+    const yucatanActs = YUCATAN_ACTIVITIES.filter((a) =>
+      selectedYucatanActivityIds.includes(a.id)
+    );
+    const birdFees = MEXICO_BIRD_SURCHARGES.filter((f) =>
+      selectedBirdFeeIds.includes(f.id)
+    );
+    const cdmxHotel =
+      MEXICO_HOTELS_1940S.find((h) => h.id === selectedMexicoHotelId) ||
+      MEXICO_HOTELS_1940S[0];
+
+    const titleParts: string[] = [];
+    if (activePkg) titleParts.push(activePkg.title);
+    if (activeMexico) titleParts.push(`${activeMexico.wingLabel}: ${activeMexico.title}`);
+    const itineraryTitle =
+      titleParts.length > 0 ? titleParts.join(' + ') : 'Custom Duckburg Itinerary';
+
+    const summaryLines = [
+      'ZE CARIOCA TRAVELING AGENCY — SAVED ITINERARY DRAFT',
+      `Currency: ${currency}`,
+      `Party Size: ${travelers} Guest(s)`,
+      '====================================================',
+      activePkg
+        ? `BRAZIL LEG: ${activePkg.title} (${activePkg.durationDays}d · ${activePkg.route})`
+        : 'BRAZIL LEG: Skipped (Pure Mexico Only)',
+      activePkg
+        ? `RIO HOTEL: ${activeHotel.name} (${hotelNights} nights)`
+        : '',
+      activeMexico
+        ? `MEXICO LEG: [${activeMexico.wingLabel}] ${activeMexico.title} (${activeMexico.durationDays}d)`
+        : 'MEXICO LEG: Not added',
+      activeMexico && activeMexico.category === 'yucatan-mayan'
+        ? `YUCATAN LODGE: ${yucatanLodge.name} (${yucatanNights} nights · $${yucatanLodge.nightlyUsd}/N)`
+        : activeMexico
+        ? `CDMX 1940s HOTEL: ${cdmxHotel.name} (${mexicoHotelNights} nights · 0% Jose reception fee)`
+        : '',
+      activeMexico && activeMexico.category === 'yucatan-mayan'
+        ? `YUCATAN ACTIVITIES (${yucatanActs.length}): ${
+            yucatanActs.map((a) => `${a.title} (+$${a.priceUsd})`).join('; ') || 'None'
+          }`
+        : '',
+      `TRAVELER PRICING TIER: ${guestProfile.name} (${guestProfile.zeMarkupLabel})`,
+      activeMexico
+        ? guestProfile.birdTariffsWaived
+          ? 'ZE BIRD TARIFFS: Waived ($0 · Courtesy / Family Tier)'
+          : `ZE BIRD TARIFFS (${birdFees.length}): ${
+              birdFees.map((f) => `${f.label} (+$${f.feeUsd})`).join('; ') || 'None'
+            }`
+        : '',
+    ].filter(Boolean);
+
+    const packingLines = [
+      'DUCKBURG DEPARTURE PACKING CHECKLIST',
+      `Packed: ${packingItems.filter((i) => i.packed).length} / ${packingItems.length}`,
+      '====================================',
+      ...packingItems.map(
+        (item) => `[${item.packed ? 'x' : ' '}] ${item.title} — ${item.note}`
+      ),
+    ];
+
+    return {
+      itineraryTitle,
+      summaryText: summaryLines.join('\n'),
+      packingChecklistText: packingLines.join('\n'),
+    };
+  }, [
+    currency,
+    hotelNights,
+    mexicoHotelNights,
+    packingItems,
+    selectedBirdFeeIds,
+    selectedDuckburgGuest,
+    selectedHotelId,
+    selectedMexicoHotelId,
+    selectedMexicoId,
+    selectedPackageId,
+    selectedYucatanActivityIds,
+    selectedYucatanLodgeId,
+    travelers,
+    yucatanNights,
+  ]);
 
   return (
     <div id="top" className="min-h-screen flex flex-col bg-[#FAF9F6] text-[#13221C]">
@@ -674,7 +894,7 @@ export default function App() {
           selectedMexicoId={selectedMexicoId}
           onSelectMexicoDestination={handleSelectMexicoDestination}
           selectedDuckburgGuest={selectedDuckburgGuest}
-          onSelectDuckburgGuest={setSelectedDuckburgGuest}
+          onSelectDuckburgGuest={handleSelectDuckburgGuest}
           selectedYucatanLodgeId={selectedYucatanLodgeId}
           onSelectYucatanLodge={setSelectedYucatanLodgeId}
           yucatanNights={yucatanNights}
@@ -707,7 +927,10 @@ export default function App() {
 
           <div className="grid lg:grid-cols-12 gap-10 items-start">
             <div className="lg:col-span-7">
-              <PackingChecklist />
+              <PackingChecklist
+                items={packingItems}
+                onItemsChange={setPackingItems}
+              />
             </div>
 
             <div className="lg:col-span-5 space-y-6">
@@ -757,7 +980,7 @@ export default function App() {
           selectedMexicoId={selectedMexicoId}
           onSelectMexico={setSelectedMexicoId}
           selectedDuckburgGuest={selectedDuckburgGuest}
-          onSelectDuckburgGuest={setSelectedDuckburgGuest}
+          onSelectDuckburgGuest={handleSelectDuckburgGuest}
           selectedYucatanLodgeId={selectedYucatanLodgeId}
           onSelectYucatanLodge={setSelectedYucatanLodgeId}
           yucatanNights={yucatanNights}
@@ -768,8 +991,28 @@ export default function App() {
           mexicoPaymentMethodId={mexicoPaymentMethodId}
           onSelectMexicoPaymentMethod={setMexicoPaymentMethodId}
           selectedBirdFeeIds={selectedBirdFeeIds}
+          travelers={travelers}
+          onTravelersChange={setTravelers}
           currency={currency}
           nameInputRef={nameInputRef}
+          isDriveConnected={Boolean(driveToken && !needsDriveAuth)}
+          isDriveSigningIn={isDriveSigningIn}
+          onDriveSignIn={handleDriveSignIn}
+          onSaveReceiptToDrive={handleSaveReceiptToDrive}
+        />
+
+        {/* Section 8: Google Drive Travel Vault */}
+        <GoogleDriveSection
+          driveUser={driveUser}
+          driveToken={driveToken}
+          needsAuth={needsDriveAuth}
+          isSigningIn={isDriveSigningIn}
+          authError={driveAuthError}
+          onSignIn={handleDriveSignIn}
+          onSignOut={handleDriveSignOut}
+          onSessionExpired={handleDriveSessionExpired}
+          tripSnapshot={tripSnapshot}
+          externalSavedNotice={externalDriveNotice}
         />
       </main>
 
@@ -806,6 +1049,9 @@ export default function App() {
             </a>
             <a href="#book" className="hover:text-[#13221C] whitespace-nowrap">
               Book Trip
+            </a>
+            <a href="#drive-vault" className="hover:text-[#13221C] whitespace-nowrap">
+              Drive Vault
             </a>
           </div>
         </div>

@@ -83,12 +83,17 @@ export function MexicoSection({
   const activeBirdFees = MEXICO_BIRD_SURCHARGES.filter((fee) =>
     selectedBirdFeeIds.includes(fee.id)
   );
-  const birdFeeTotalUsd = activeBirdFees.reduce((sum, fee) => sum + fee.feeUsd, 0);
-  const birdFeeTotalMxn = activeBirdFees.reduce((sum, fee) => sum + fee.feeMxn, 0);
-
   const activeGuestProfile =
     DUCKBURG_GUEST_PROFILES.find((p) => p.id === selectedDuckburgGuest) ||
     DUCKBURG_GUEST_PROFILES[0];
+
+  const birdFeeTotalUsd = activeGuestProfile.birdTariffsWaived
+    ? 0
+    : activeBirdFees.reduce((sum, fee) => sum + fee.feeUsd, 0);
+  const birdFeeTotalMxn = activeGuestProfile.birdTariffsWaived
+    ? 0
+    : activeBirdFees.reduce((sum, fee) => sum + fee.feeMxn, 0);
+
   const guestExclusiveUsd = activeGuestProfile.exclusiveFees.reduce(
     (sum, f) => sum + f.feeUsd,
     0
@@ -125,19 +130,19 @@ export function MexicoSection({
 
   const formatMoney = (usd: number, mxn: number) =>
     mexicoCurrency === 'USD'
-      ? `$${usd.toLocaleString('en-US')}`
-      : `MX$ ${mxn.toLocaleString('en-US')}`;
+      ? `$${Math.abs(usd).toLocaleString('en-US')}`
+      : `MX$ ${Math.abs(mxn).toLocaleString('en-US')}`;
 
   const computePackageTotal = (baseUsd: number, baseMxn: number) => {
     const subtotalUsd = baseUsd + birdFeeTotalUsd + guestExclusiveUsd;
     const subtotalMxn = baseMxn + birdFeeTotalMxn + guestExclusiveMxn;
-    const markupUsd = Math.round(subtotalUsd * activeGuestProfile.zeMarkupRate);
-    const markupMxn = Math.round(subtotalMxn * activeGuestProfile.zeMarkupRate);
+    const adjustmentUsd = Math.round(subtotalUsd * activeGuestProfile.zeMarkupRate);
+    const adjustmentMxn = Math.round(subtotalMxn * activeGuestProfile.zeMarkupRate);
     return {
-      totalUsd: subtotalUsd + markupUsd,
-      totalMxn: subtotalMxn + markupMxn,
-      zeAddOnUsd: birdFeeTotalUsd + guestExclusiveUsd + markupUsd,
-      zeAddOnMxn: birdFeeTotalMxn + guestExclusiveMxn + markupMxn,
+      totalUsd: subtotalUsd + adjustmentUsd,
+      totalMxn: subtotalMxn + adjustmentMxn,
+      deltaUsd: birdFeeTotalUsd + guestExclusiveUsd + adjustmentUsd,
+      deltaMxn: birdFeeTotalMxn + guestExclusiveMxn + adjustmentMxn,
     };
   };
 
@@ -382,9 +387,14 @@ export function MexicoSection({
                             <div>
                               <span className="block text-[11px] text-[#4B5B53] tabular-nums">
                                 Base {formatMoney(dest.priceUsd, dest.priceMxn)}{' '}
-                                {pricing.zeAddOnUsd > 0 && (
+                                {pricing.deltaUsd > 0 && (
                                   <span className="text-[#136930] font-semibold">
-                                    + {formatMoney(pricing.zeAddOnUsd, pricing.zeAddOnMxn)} Ze ({activeGuestProfile.shortLabel})
+                                    + {formatMoney(pricing.deltaUsd, pricing.deltaMxn)} Ze ({activeGuestProfile.shortLabel})
+                                  </span>
+                                )}
+                                {pricing.deltaUsd < 0 && (
+                                  <span className="text-[#0E6F4E] font-semibold">
+                                    &minus; {formatMoney(pricing.deltaUsd, pricing.deltaMxn)} ({activeGuestProfile.shortLabel})
                                   </span>
                                 )}
                               </span>
@@ -629,7 +639,14 @@ export function MexicoSection({
                               {activeYucatanActivities.length} Activities
                             </p>
                             <p>
-                              Duckburg Guest Billing: <strong className="text-[#136930]">{activeGuestProfile.name}</strong> ({Math.round(activeGuestProfile.zeMarkupRate * 100)}% Ze tier) — see live ledger below or lock into booking.
+                              Traveler Pricing Tier:{' '}
+                              <strong className="text-[#136930]">
+                                {activeGuestProfile.name}
+                              </strong>{' '}
+                              ({activeGuestProfile.zeMarkupRate < 0
+                                ? `${Math.round(activeGuestProfile.zeMarkupRate * 100)}% courtesy/family discount`
+                                : `+${Math.round(activeGuestProfile.zeMarkupRate * 100)}% Ze tier`}
+                              ) — see full ledger below or lock into booking.
                             </p>
                           </div>
                           <button

@@ -1197,16 +1197,16 @@ export const MEXICO_WILDLIFE: MexicoWildlifeEntry[] = [
   },
   {
     id: 'mex-patzcuaro-achoque',
-    shortLabel: 'Patzcuaro Achoque',
-    name: 'Lake Patzcuaro Achoque & Highland Birds',
-    scientificName: 'Ambystoma dumerilii',
-    habitat: 'Michoacan · Lake Patzcuaro & Janitzio',
+    shortLabel: 'Patzcuaro Achoque & Monarchs',
+    name: 'Lake Patzcuaro Achoque & Monarchs',
+    scientificName: 'Ambystoma dumerilii & Danaus plexippus',
+    habitat: 'Michoacan · Lake Patzcuaro & Oyamel Pines',
     bestHours: '07:00 - 10:00',
     description:
-      'Pátzcuaro’s cool mountain waters shelter the endemic Achoque salamander, while surrounding oyamel pine ridges host migratory monarch butterflies and ruby-throated hummingbirds.',
+      'Pátzcuaro’s cool mountain waters shelter the rare spotted Achoque salamander, while surrounding oyamel fir ridges shimmer with millions of migratory Monarch butterflies.',
     spottingTip: 'Pair an early Janitzio boat crossing with a visit to the Dominican Achoque sanctuary.',
-    image: '/src/assets/images/mexico_patzcuaro_lake_1796889753845.jpg',
-    imageAlt: 'Lake Patzcuaro misty shoreline and butterfly-net fishing boats in Michoacan',
+    image: '/src/assets/images/mexico_wildlife_patzcuaro_achoque_1796917610481.jpg',
+    imageAlt: 'Spotted Achoque salamander in clear Lake Patzcuaro shallows beneath oyamel pine branches covered with Monarch butterflies',
   },
   {
     id: 'mex-acapulco-turtles',
@@ -1216,10 +1216,23 @@ export const MEXICO_WILDLIFE: MexicoWildlifeEntry[] = [
     habitat: 'Guerrero · Acapulco & Coyuca Lagoon',
     bestHours: '16:30 - 18:30',
     description:
-      'Warm Pacific swells along Acapulco’s outer beaches welcome nesting sea turtles at dusk while brown pelicans and frigatebirds glide past La Quebrada’s granite cliffs.',
-    spottingTip: 'Join a sunset turtle-release walk near Pie de la Cuesta after the cliff divers.',
-    image: '/src/assets/images/mexico_acapulco_bay_1796889756202.jpg',
-    imageAlt: 'Acapulco crescent bay and Pacific cliffs at sunset where coastal seabirds glide',
+      'Warm Pacific swells along Acapulco’s outer beaches welcome nesting sea turtles at dusk while brown pelicans glide past sunlit granite cliffs.',
+    spottingTip: 'Join a sunset turtle-release walk near Pie de la Cuesta after watching the bay dive.',
+    image: '/src/assets/images/mexico_wildlife_acapulco_turtles_1796917611020.jpg',
+    imageAlt: 'Olive Ridley sea turtles in the golden surf of Acapulco beach while a brown pelican glides past coastal granite cliffs',
+  },
+  {
+    id: 'mex-yucatan-toucan',
+    shortLabel: 'Yucatan Canopy Toucan',
+    name: 'Yucatan Keel-Billed Toucan',
+    scientificName: 'Ramphastos sulfuratus',
+    habitat: 'Yucatan · Chichen Itza & Coba Canopy',
+    bestHours: '06:00 - 08:30',
+    description:
+      'Rainbow-beaked keel-billed toucans and agile spider monkeys inhabit the dense emerald ceiba and mahogany canopy framing ancient Maya limestone temples.',
+    spottingTip: 'Listen for sharp frog-like croaks overhead along Coba’s shaded sacbe trails at dawn.',
+    image: '/src/assets/images/mexico_wildlife_yucatan_toucan_1796917610617.jpg',
+    imageAlt: 'Rainbow-beaked keel-billed toucan perched on a mossy Yucatan jungle branch beside orchids and ancient Maya ruins',
   },
 ];
 
@@ -1243,7 +1256,7 @@ export const MEXICO_FOOD: MexicoFoodEntry[] = [
     dishTitle: 'Fresh Churros, Chocolate de Agua & Tacos al Pastor',
     classicPairing: 'Hot cinnamon-spiced Mexican chocolate & crisp sugar churros',
     description:
-      'From historic Zocalo dining rooms beside Hotel Majestic to late-night churreria counters near Paseo de la Reforma, CDMX celebrates crispy cinnamon churros dipped in spiced chocolate alongside Chiles en Nogada and al pastor.',
+      'From historic Zocalo dining rooms beside Hotel Majestic to late-night churreria counters near Paseo de la Reforma, CDMX celebrates crispy cinnamon churros dipped in spiced chocolate alongside Chiles en Nogada.',
     panchitoNote: 'Dip hot cinnamon churros straight into Chocolate de Agua right after returning from the Xochimilco canals!',
     image: '/src/assets/images/regenerated_image_1796912326181.webp',
     imageAlt: 'Crisp cinnamon-sugar churros dipped into a cup of rich Mexican hot chocolate',
@@ -1255,10 +1268,10 @@ export const MEXICO_FOOD: MexicoFoodEntry[] = [
     dishTitle: 'Sopa Tarasca, Corundas & Pescado Blanco',
     classicPairing: 'Warm Michoacan fruit ponche or artisan atole',
     description:
-      'Patzcuaro’s highland tables serve velvet-rich Sopa Tarasca topped with crisp tortilla strips, delicate whitefish caught from Janitzio boats, and steamed triangular corundas.',
+      'Patzcuaro’s highland tables serve velvet-rich Sopa Tarasca topped with crisp tortilla strips and avocado, delicate whitefish caught from Janitzio boats, and steamed husk-wrapped corundas.',
     panchitoNote: 'Nothing beats steaming Sopa Tarasca on a cool Michoacan plaza evening before Las Posadas begins.',
-    image: '/src/assets/images/mexico_food_cdmx_1796891269905.jpg',
-    imageAlt: 'Traditional Mexican highland feast featuring Sopa Tarasca and heirloom corn tortillas',
+    image: '/src/assets/images/mexico_food_patzcuaro_tarasca_1796917611008.jpg',
+    imageAlt: 'Steaming terracotta bowl of crimson Sopa Tarasca with tortilla strips, steamed corundas, and grilled Pescado Blanco beside Lake Patzcuaro',
   },
   {
     id: 'food-veracruz',
@@ -1277,12 +1290,24 @@ export const MEXICO_FOOD: MexicoFoodEntry[] = [
     shortLabel: 'Acapulco Coast',
     region: 'Acapulco Bay, Guerrero',
     dishTitle: 'Acapulco Lime Ceviche & Pescado a la Talla',
-    classicPairing: 'Chilled fresh coconut water & coastal lime agua fresca',
+    classicPairing: 'Chilled Coco Frio coconut water & Pacific lime agua fresca',
     description:
-      'Citrus-cured ocean catch tossed with ripe tomato, avocado, and green olive oil—plus wood-grilled butterflied snapper brushed in guajillo adobo right on the beach.',
+      'Citrus-cured ocean catch tossed with ripe tomato, avocado, and green olive oil—plus wood-grilled butterflied snapper brushed in smoky guajillo adobo right beside the waves.',
     panchitoNote: 'Zero extra "cabana tax" here—just ocean breeze, lime, and acoustic coastal guitars.',
-    image: '/src/assets/images/mexico_food_coast_1796891271943.jpg',
-    imageAlt: 'Fresh Acapulco lime ceviche in glass goblet beside grilled red snapper on colonial seafront table',
+    image: '/src/assets/images/mexico_food_acapulco_ceviche_1796917612636.jpg',
+    imageAlt: 'Fresh Acapulco lime ceviche in glass goblet beside wood-grilled Pescado a la Talla snapper and chilled Coco Frio by the surf',
+  },
+  {
+    id: 'food-yucatan',
+    shortLabel: 'Yucatan Table',
+    region: 'Merida, Chichen Itza & Coba',
+    dishTitle: 'Cochinita Pibil & Yucatecan Sopa de Lima',
+    classicPairing: 'Pressed sour-orange achiote pork & chilled hibiscus jamaica',
+    description:
+      'Slow-roasted pit pork marinated in earthy achiote and sour Seville orange, wrapped in banana leaves and served with magenta pickled red onions alongside fragrant Yucatecan lime broth.',
+    panchitoNote: 'Even Scrooge admits one bite of warm Cochinita Pibil beats counting dimes in a Duckburg vault!',
+    image: '/src/assets/images/mexico_food_yucatan_pibil_1796917612447.jpg',
+    imageAlt: 'Slow-roasted Cochinita Pibil on banana leaf with pickled red onions, golden Sopa de Lima broth, and handmade blue corn tortillas',
   },
 ];
 
@@ -1621,7 +1646,16 @@ export const DEFAULT_YUCATAN_ACTIVITY_IDS: string[] = YUCATAN_ACTIVITIES.filter(
   (item) => item.defaultActive
 ).map((item) => item.id);
 
-export type DuckburgGuestId = 'donald' | 'scrooge' | 'standard';
+export type DuckburgGuestId =
+  | 'donald'
+  | 'scrooge'
+  | 'daisy'
+  | 'nephews'
+  | 'goofy-max'
+  | 'mickey-minnie-nephews'
+  | 'standard';
+
+export type DuckburgRateCategory = 'gouge' | 'women-children' | 'family';
 
 export interface DuckburgGuestFeeItem {
   id: string;
@@ -1633,28 +1667,128 @@ export interface DuckburgGuestFeeItem {
 
 export interface DuckburgGuestProfile {
   id: DuckburgGuestId;
+  rateCategory: DuckburgRateCategory;
   name: string;
   shortLabel: string;
   subtitle: string;
+  partyComposition: string;
+  recommendedPartySize: number;
   zeMarkupRate: number;
   zeMarkupLabel: string;
   zeGreeting: string;
   formulaNote: string;
+  birdTariffsWaived: boolean;
+  includedPerks: string[];
   exclusiveFees: DuckburgGuestFeeItem[];
 }
 
 export const DUCKBURG_GUEST_PROFILES: DuckburgGuestProfile[] = [
   {
+    id: 'daisy',
+    rateCategory: 'women-children',
+    name: 'Daisy Duck',
+    shortLabel: 'Daisy Duck (Women)',
+    subtitle: 'Women’s Courtesy Rate · Chivalry Tier',
+    partyComposition: '1 Adult Lady Traveler',
+    recommendedPartySize: 1,
+    zeMarkupRate: -0.15,
+    zeMarkupLabel: '-15% Women’s Courtesy Discount (Ze Bird Tariffs Waived)',
+    zeGreeting:
+      '"Enchanté, Senhora Daisy! Rio and Mexico offer a charming 15% ladies’ courtesy discount—zero clumsy bird tariffs on my watch!"',
+    formulaNote:
+      '(Base Tour + Lodge + Activities) × 0.85 Ladies’ Courtesy Rate ($0 Ze Bird Gouge)',
+    birdTariffsWaived: true,
+    includedPerks: [
+      '15% courtesy discount applied across Brazil & Mexico tour packages',
+      'Complimentary lavender hair-bow humidity care & shaded plaza cafe seating',
+      'All Ze Duckburg bird surcharges automatically waived ($0)',
+    ],
+    exclusiveFees: [],
+  },
+  {
+    id: 'nephews',
+    rateCategory: 'women-children',
+    name: 'Huey, Dewey & Louie',
+    shortLabel: 'Huey, Dewey & Louie (Kids)',
+    subtitle: 'Children’s Youth Rate · Junior Woodchucks (3 Kids)',
+    partyComposition: '3 Child Travelers (Ages 8–11)',
+    recommendedPartySize: 3,
+    zeMarkupRate: -0.35,
+    zeMarkupLabel: '-35% Junior Woodchucks Youth Discount (Bird Tariffs Waived)',
+    zeGreeting:
+      '"Welcome, little Junior Woodchucks! Three kids under twelve travel 35% off—just promise not to tell Uncle Donald I waived my bird fees!"',
+    formulaNote:
+      '(Base Tour × 3 Kids + Lodge + Activities) × 0.65 Children’s Youth Rate ($0 Gouge)',
+    birdTariffsWaived: true,
+    includedPerks: [
+      '35% children’s discount for all three nephews across Brazil & Mexico excursions',
+      'Youth cenote life-vests, Junior Woodchucks pyramid stamp & churro vouchers',
+      'Zero Ze adult bird surcharges—strictly honest youth billing',
+    ],
+    exclusiveFees: [],
+  },
+  {
+    id: 'goofy-max',
+    rateCategory: 'family',
+    name: 'Goofy & Son Max',
+    shortLabel: 'Goofy & Max (Family)',
+    subtitle: 'Father & Son Family Bundle · 2 Travelers',
+    partyComposition: '1 Adult Parent + 1 Son (Goofy & Max Goof)',
+    recommendedPartySize: 2,
+    zeMarkupRate: -0.22,
+    zeMarkupLabel: '-22% Father-Son Family Bundle (All Gouge Fees Waived)',
+    zeGreeting:
+      '"Hyuck! Bienvenidos Goofy and young Max! Father-and-son road trippers save 22% with adjoining jungle hammocks and fishing gear!"',
+    formulaNote:
+      '(Base Tour × 2 + Lodge + Activities) × 0.78 Father-Son Family Bundle Rate',
+    birdTariffsWaived: true,
+    includedPerks: [
+      '22% combined family savings covering Goofy and his son Max',
+      'Adjoining veranda hammocks, Lake Patzcuaro trout rods & Coba canopy trail bikes',
+      'All Ze avian surcharges waived for Duckburg dog companions',
+    ],
+    exclusiveFees: [],
+  },
+  {
+    id: 'mickey-minnie-nephews',
+    rateCategory: 'family',
+    name: 'Mickey, Minnie, Morty & Ferdie',
+    shortLabel: 'Mickey Family Quartet (4)',
+    subtitle: 'Early Shorts Mouse Family Pack · 2 Adults + 2 Nephews',
+    partyComposition: 'Mickey, Minnie & Two Mouse Nephews (Morty & Ferdie)',
+    recommendedPartySize: 4,
+    zeMarkupRate: -0.28,
+    zeMarkupLabel: '-28% Classic 1930s Mouse Family Quartet Pack (0% Gouge)',
+    zeGreeting:
+      '"Senhor Mickey, Dona Minnie, and little Morty & Ferdie! Our classic 1930s studio family pack saves 28% with VIP courtesy from Rio to Yucatan!"',
+    formulaNote:
+      '(Base Tour × 4 + Lodge + Activities) × 0.72 Classic Mouse Family Quartet Rate',
+    birdTariffsWaived: true,
+    includedPerks: [
+      '28% combined family discount blending Minnie’s ladies rate & Morty/Ferdie kids rates',
+      'Connecting historic suites in 1940s CDMX, Copacabana Palace & Mayaland Bungalows',
+      'Complimentary 1934 Steamboat & Xochimilco family canal lantern tour',
+    ],
+    exclusiveFees: [],
+  },
+  {
     id: 'donald',
+    rateCategory: 'gouge',
     name: 'Donald Duck',
-    shortLabel: 'Donald Duck',
+    shortLabel: 'Donald Duck (+18%)',
     subtitle: 'Sailor Suit & Short-Temper Tier',
+    partyComposition: '1 Adult Duck Traveler',
+    recommendedPartySize: 1,
     zeMarkupRate: 0.18,
     zeMarkupLabel: '+18% "Put It On Uncle Scrooge’s Tab" Deferral Fee',
     zeGreeting:
       '"Aha, Donald! Come on down to Yucatan—just sign these three tiny duck-friendly waivers before we leave the cenote!"',
     formulaNote:
       '(Base Tour + Yucatan Lodge + Activities + Bird Tariffs + Donald Fees) × 1.18 Ze Deferral Rate',
+    birdTariffsWaived: false,
+    includedPerks: [
+      'Deferred tab invoicing straight to Duckburg (with +18% convenience gouge)',
+    ],
     exclusiveFees: [
       {
         id: 'donald-sailor-press',
@@ -1684,15 +1818,22 @@ export const DUCKBURG_GUEST_PROFILES: DuckburgGuestProfile[] = [
   },
   {
     id: 'scrooge',
+    rateCategory: 'gouge',
     name: 'Scrooge McDuck',
-    shortLabel: 'Scrooge McDuck',
+    shortLabel: 'Scrooge McDuck (+35%)',
     subtitle: 'Money Bin Billionaire Gouge Tier',
+    partyComposition: '1 Billionaire Duck Traveler',
+    recommendedPartySize: 1,
     zeMarkupRate: 0.35,
     zeMarkupLabel: '+35% "Money Bin Gold Bullion Counting" Surcharge',
     zeGreeting:
       '"Senhor Scrooge! For Duckburg’s richest duck, every Mayan stone gets the deluxe VIP emerald rate—no #1 dime discounts!"',
     formulaNote:
       '(Base Tour + Yucatan Lodge + Activities + Bird Tariffs + Scrooge VIP Fees) × 1.35 Billionaire Rate',
+    birdTariffsWaived: false,
+    includedPerks: [
+      'Armored luggage escort from Copacabana & Merida to Money Bin vault crates',
+    ],
     exclusiveFees: [
       {
         id: 'scrooge-tophat-wind',
@@ -1730,15 +1871,22 @@ export const DUCKBURG_GUEST_PROFILES: DuckburgGuestProfile[] = [
   },
   {
     id: 'standard',
+    rateCategory: 'gouge',
     name: 'Regular Duckburg Bird',
     shortLabel: 'Standard Duckburg',
-    subtitle: 'Huey, Dewey & Louie / Standard Guest',
+    subtitle: 'Standard Adult Traveler Rate',
+    partyComposition: '1 Standard Adult Guest',
+    recommendedPartySize: 1,
     zeMarkupRate: 0,
     zeMarkupLabel: '0% Celebrity Multiplier (Standard Bird Tariffs Only)',
     zeGreeting:
       '"No billionaire money bin? No problem, amigo—just pay Ze’s modest feather-and-beak surcharges below!"',
     formulaNote:
       'Base Tour + Yucatan Lodge + Selected Activities + Toggleable Duckburg Bird Tariffs',
+    birdTariffsWaived: false,
+    includedPerks: [
+      'Standard published itinerary fare without celebrity multipliers',
+    ],
     exclusiveFees: [],
   },
 ];

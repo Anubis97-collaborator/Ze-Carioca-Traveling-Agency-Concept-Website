@@ -141,7 +141,7 @@ export function MexicoExplorerSubsections({
         </div>
 
         <div className="grid lg:grid-cols-2 gap-8 items-stretch">
-          {/* Left Panel: Mexico Wildlife Switcher */}
+          {/* Left Panel: Mexico Wildlife Switcher with Illustrated Thumbnail Buttons */}
           <div className="bg-[#FAF9F6] border border-[#E2E7E1] rounded-xl p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 mb-4">
@@ -161,33 +161,58 @@ export function MexicoExplorerSubsections({
                   className="w-full h-full object-cover"
                   fallbackTitle={activeWildlife.name}
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 py-3">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-4 py-3">
                   <p className="text-sm font-semibold text-white">{activeWildlife.name}</p>
-                  <p className="text-xs text-white/80">{activeWildlife.habitat}</p>
+                  <p className="text-xs text-white/85">{activeWildlife.habitat}</p>
                 </div>
               </div>
 
               <div
                 role="tablist"
                 aria-label="Mexico wildlife destinations"
-                className="flex flex-wrap gap-2 pb-4 border-b border-[#E2E7E1]"
+                className="grid sm:grid-cols-2 gap-2.5 pb-5 border-b border-[#E2E7E1]"
               >
-                {MEXICO_WILDLIFE.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeWildlife.id === item.id}
-                    onClick={() => setActiveWildlifeId(item.id)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E6F4E] ${
-                      activeWildlife.id === item.id
-                        ? 'bg-[#0E6F4E] text-white'
-                        : 'bg-white border border-[#E2E7E1] text-[#4B5B53] hover:text-[#13221C]'
-                    }`}
-                  >
-                    {item.shortLabel}
-                  </button>
-                ))}
+                {MEXICO_WILDLIFE.map((item, idx) => {
+                  const isActive = activeWildlife.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveWildlifeId(item.id)}
+                      className={`p-2 rounded-lg border text-left flex items-center gap-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E6F4E] ${
+                        idx === MEXICO_WILDLIFE.length - 1 ? 'sm:col-span-2' : ''
+                      } ${
+                        isActive
+                          ? 'bg-[#0E6F4E] border-[#0E6F4E] text-white'
+                          : 'bg-white border-[#E2E7E1] text-[#13221C] hover:border-[#0E6F4E]/50'
+                      }`}
+                    >
+                      <div className="w-16 h-12 rounded overflow-hidden shrink-0 bg-[#E9EEEA] border border-black/10">
+                        <ResilientImage
+                          src={item.image}
+                          alt={item.imageAlt}
+                          aspectClassName="aspect-[4/3]"
+                          className="w-full h-full object-cover"
+                          fallbackTitle={item.shortLabel}
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="block text-xs font-semibold leading-snug">
+                          {item.shortLabel}
+                        </span>
+                        <span
+                          className={`block text-[11px] truncate mt-0.5 ${
+                            isActive ? 'text-[#DDF2E3]' : 'text-[#4B5B53]'
+                          }`}
+                        >
+                          {item.habitat.split('·')[0].trim()}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="pt-4">
@@ -204,7 +229,7 @@ export function MexicoExplorerSubsections({
             </p>
           </div>
 
-          {/* Right Panel: Mexico Regional Gastronomy Switcher */}
+          {/* Right Panel: Mexico Regional Gastronomy Switcher with Illustrated Thumbnail Buttons */}
           <div className="bg-[#FAF9F6] border border-[#E2E7E1] rounded-xl p-6 flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between gap-2 mb-4">
@@ -225,33 +250,58 @@ export function MexicoExplorerSubsections({
                   className="w-full h-full object-cover"
                   fallbackTitle={activeFood.dishTitle}
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 py-3">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-4 py-3">
                   <p className="text-sm font-semibold text-white">{activeFood.dishTitle}</p>
-                  <p className="text-xs text-white/80">{activeFood.classicPairing}</p>
+                  <p className="text-xs text-white/85">{activeFood.classicPairing}</p>
                 </div>
               </div>
 
               <div
                 role="tablist"
                 aria-label="Mexico food regions"
-                className="flex flex-wrap gap-2 pb-4 border-b border-[#E2E7E1]"
+                className="grid sm:grid-cols-2 gap-2.5 pb-5 border-b border-[#E2E7E1]"
               >
-                {MEXICO_FOOD.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeFood.id === item.id}
-                    onClick={() => setActiveFoodId(item.id)}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A63A24] ${
-                      activeFood.id === item.id
-                        ? 'bg-[#A63A24] text-white'
-                        : 'bg-white border border-[#E2E7E1] text-[#4B5B53] hover:text-[#13221C]'
-                    }`}
-                  >
-                    {item.shortLabel}
-                  </button>
-                ))}
+                {MEXICO_FOOD.map((item, idx) => {
+                  const isActive = activeFood.id === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveFoodId(item.id)}
+                      className={`p-2 rounded-lg border text-left flex items-center gap-3 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A63A24] ${
+                        idx === MEXICO_FOOD.length - 1 ? 'sm:col-span-2' : ''
+                      } ${
+                        isActive
+                          ? 'bg-[#A63A24] border-[#A63A24] text-white'
+                          : 'bg-white border-[#E2E7E1] text-[#13221C] hover:border-[#A63A24]/50'
+                      }`}
+                    >
+                      <div className="w-16 h-12 rounded overflow-hidden shrink-0 bg-[#E9EEEA] border border-black/10">
+                        <ResilientImage
+                          src={item.image}
+                          alt={item.imageAlt}
+                          aspectClassName="aspect-[4/3]"
+                          className="w-full h-full object-cover"
+                          fallbackTitle={item.shortLabel}
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <span className="block text-xs font-semibold leading-snug">
+                          {item.shortLabel}
+                        </span>
+                        <span
+                          className={`block text-[11px] truncate mt-0.5 ${
+                            isActive ? 'text-[#FFE8E2]' : 'text-[#4B5B53]'
+                          }`}
+                        >
+                          {item.region}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="pt-4">

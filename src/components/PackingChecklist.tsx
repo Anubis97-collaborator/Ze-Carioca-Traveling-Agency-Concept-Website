@@ -4,8 +4,16 @@ import { DEFAULT_PACKING_ITEMS, PackingItem } from '../data/travelData';
 
 const STORAGE_KEY = 'ze_carioca_packing_v1';
 
-export function PackingChecklist() {
-  const [items, setItems] = useState<PackingItem[]>(() => {
+interface PackingChecklistProps {
+  items?: PackingItem[];
+  onItemsChange?: (items: PackingItem[]) => void;
+}
+
+export function PackingChecklist({
+  items: controlledItems,
+  onItemsChange,
+}: PackingChecklistProps = {}) {
+  const [internalItems, setInternalItems] = useState<PackingItem[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -19,6 +27,16 @@ export function PackingChecklist() {
     }
     return DEFAULT_PACKING_ITEMS;
   });
+
+  const items = controlledItems ?? internalItems;
+  const updateItems = (updater: PackingItem[] | ((prev: PackingItem[]) => PackingItem[])) => {
+    const next = typeof updater === 'function' ? updater(items) : updater;
+    if (onItemsChange) {
+      onItemsChange(next);
+    } else {
+      setInternalItems(next);
+    }
+  };
 
   const [newItemTitle, setNewItemTitle] = useState('');
   const [inputError, setInputError] = useState('');
@@ -34,7 +52,7 @@ export function PackingChecklist() {
   const packedCount = items.filter((item) => item.packed).length;
 
   const toggleItem = (id: string) => {
-    setItems((prev) =>
+    updateItems((prev) =>
       prev.map((item) =>
         item.id === id ? { ...item, packed: !item.packed } : item
       )
@@ -42,11 +60,11 @@ export function PackingChecklist() {
   };
 
   const removeItem = (id: string) => {
-    setItems((prev) => prev.filter((item) => item.id !== id));
+    updateItems((prev) => prev.filter((item) => item.id !== id));
   };
 
   const handleReset = () => {
-    setItems(DEFAULT_PACKING_ITEMS);
+    updateItems(DEFAULT_PACKING_ITEMS);
     setInputError('');
   };
 
@@ -64,7 +82,7 @@ export function PackingChecklist() {
       packed: false,
       isDefault: false,
     };
-    setItems((prev) => [...prev, created]);
+    updateItems((prev) => [...prev, created]);
     setNewItemTitle('');
     setInputError('');
   };

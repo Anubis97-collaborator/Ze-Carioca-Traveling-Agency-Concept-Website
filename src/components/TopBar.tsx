@@ -14,6 +14,7 @@ export function TopBar({ onBookClick }: TopBarProps) {
     { href: '#hotels', label: '1940s Hotels' },
     { href: '#mexico', label: 'Mexico' },
     { href: '#packing-list', label: 'Packing List' },
+    { href: '#drive-vault', label: 'Drive Vault' },
   ];
 
   const handleMobileNav = () => {

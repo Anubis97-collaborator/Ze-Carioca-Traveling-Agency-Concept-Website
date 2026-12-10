@@ -1,14 +1,16 @@
-import { FormEvent, RefObject, useState } from 'react';
+import { Dispatch, FormEvent, RefObject, SetStateAction, useState } from 'react';
 import {
   Building2,
   Calendar,
   CheckCircle2,
   Compass,
   CreditCard,
+  HardDriveUpload,
   Plane,
   Trees,
   Users,
 } from 'lucide-react';
+import { GoogleSignInButton } from './GoogleSignInButton';
 import {
   DUCKBURG_GUEST_PROFILES,
   DuckburgGuestId,
@@ -48,8 +50,14 @@ interface BookingSectionProps {
   mexicoPaymentMethodId: MexicoPaymentMethodId;
   onSelectMexicoPaymentMethod: (id: MexicoPaymentMethodId) => void;
   selectedBirdFeeIds: string[];
+  travelers: number;
+  onTravelersChange: Dispatch<SetStateAction<number>>;
   currency: 'USD' | 'BRL';
   nameInputRef: RefObject<HTMLInputElement | null>;
+  isDriveConnected?: boolean;
+  isDriveSigningIn?: boolean;
+  onDriveSignIn?: () => void;
+  onSaveReceiptToDrive?: (fileName: string, content: string) => Promise<void>;
 }
 
 interface BookingReceipt {
@@ -68,7 +76,8 @@ interface BookingReceipt {
   mexicoPaymentLabel: string;
   duckburgGuestName: string;
   zeMultiplierRate: number;
-  mexicoGougeTotalFormatted: string | null;
+  rateAdjustmentAmount: number;
+  rateAdjustmentFormatted: string | null;
   mexicoBirdFeeCount: number;
   paymentLabel: string | null;
   departureDate: string;
@@ -98,14 +107,21 @@ export function BookingSection({
   mexicoPaymentMethodId,
   onSelectMexicoPaymentMethod,
   selectedBirdFeeIds,
+  travelers,
+  onTravelersChange,
   currency,
   nameInputRef,
+  isDriveConnected = false,
+  isDriveSigningIn = false,
+  onDriveSignIn,
+  onSaveReceiptToDrive,
 }: BookingSectionProps) {
   const [travelerName, setTravelerName] = useState('');
   const [email, setEmail] = useState('');
   const [departureDate, setDepartureDate] = useState('2027-02-14');
-  const [travelers, setTravelers] = useState(2);
   const [notes, setNotes] = useState('');
+  const [isSavingReceipt, setIsSavingReceipt] = useState(false);
+  const [receiptDriveMessage, setReceiptDriveMessage] = useState<string | null>(null);
   const [errors, setErrors] = useState<{
     name?: string;
     email?: string;
@@ -149,6 +165,8 @@ export function BookingSection({
     selectedBirdFeeIds.includes(fee.id)
   );
 
+  const isDiscountTier = activeDuckburgProfile.zeMarkupRate < 0;
+
   // Rio calculations
   const packageUnit = activePackage
     ? currency === 'USD'
@@ -166,6 +184,10 @@ export function BookingSection({
   const paymentAdjustment = activePackage
     ? Math.round(hotelSubtotal * activePayment.feeRate)
     : 0;
+  const brazilRateDiscount =
+    isDiscountTier && activePackage
+      ? Math.round(packageSubtotal * activeDuckburgProfile.zeMarkupRate)
+      : 0;
 
   // Mexico calculations
   const mexicoUnit = activeMexico ? convertUsd(activeMexico.priceUsd) : 0;
@@ -188,9 +210,10 @@ export function BookingSection({
       ? convertUsd(activeMexicoHotel.nightlyUsd) * mexicoHotelNights
       : 0;
 
-  const birdFeeSubtotal = activeMexico
-    ? activeBirdFees.reduce((sum, fee) => sum + convertUsd(fee.feeUsd), 0) * travelers
-    : 0;
+  const birdFeeSubtotal =
+    activeMexico && !activeDuckburgProfile.birdTariffsWaived
+      ? activeBirdFees.reduce((sum, fee) => sum + convertUsd(fee.feeUsd), 0) * travelers
+      : 0;
   const guestExclusiveSubtotal = activeMexico
     ? activeDuckburgProfile.exclusiveFees.reduce(
         (sum, fee) => sum + convertUsd(fee.feeUsd),
@@ -199,36 +222,45 @@ export function BookingSection({
     : 0;
 
   const mexicoMultiplierBase = activeMexico
-    ? isYucatanWing
-      ? mexicoSubtotal +
-        yucatanStaySubtotal +
-        yucatanActivitiesSubtotal +
-        birdFeeSubtotal +
-        guestExclusiveSubtotal
-      : mexicoSubtotal + birdFeeSubtotal + guestExclusiveSubtotal
+    ? isDiscountTier
+      ? isYucatanWing
+        ? mexicoSubtotal + yucatanStaySubtotal + yucatanActivitiesSubtotal
+        : mexicoSubtotal
+      : isYucatanWing
+        ? mexicoSubtotal +
+          yucatanStaySubtotal +
+          yucatanActivitiesSubtotal +
+          birdFeeSubtotal +
+          guestExclusiveSubtotal
+        : mexicoSubtotal + birdFeeSubtotal + guestExclusiveSubtotal
     : 0;
 
   const zeGuestMultiplierAmount = Math.round(
     mexicoMultiplierBase * activeDuckburgProfile.zeMarkupRate
   );
-  const totalMexicoGougeFees =
+  const totalMexicoAdjustment =
     birdFeeSubtotal + guestExclusiveSubtotal + zeGuestMultiplierAmount;
+  const totalCombinedAdjustment = brazilRateDiscount + totalMexicoAdjustment;
 
   const totalEstimate =
     packageSubtotal +
     hotelSubtotal +
     zeFee +
     paymentAdjustment +
+    brazilRateDiscount +
     mexicoSubtotal +
     yucatanStaySubtotal +
     yucatanActivitiesSubtotal +
     mexicoCdmxHotelSubtotal +
-    totalMexicoGougeFees;
+    totalMexicoAdjustment;
 
   const formatMoney = (amount: number) => {
-    return currency === 'USD'
-      ? `$${amount.toLocaleString('en-US')}`
-      : `R$ ${amount.toLocaleString('en-US')}`;
+    const absAmount = Math.abs(amount);
+    const formatted =
+      currency === 'USD'
+        ? `$${absAmount.toLocaleString('en-US')}`
+        : `R$ ${absAmount.toLocaleString('en-US')}`;
+    return amount < 0 ? `-${formatted}` : formatted;
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -264,6 +296,7 @@ export function BookingSection({
     }
 
     setErrors({});
+    setReceiptDriveMessage(null);
     const refNumber = `ZC-${Math.floor(1000 + Math.random() * 9000)}`;
     setReceipt({
       reference: refNumber,
@@ -285,17 +318,83 @@ export function BookingSection({
       mexicoPaymentLabel: activeMexicoPayment.shortLabel,
       duckburgGuestName: activeDuckburgProfile.name,
       zeMultiplierRate: activeDuckburgProfile.zeMarkupRate,
-      mexicoGougeTotalFormatted:
-        activeMexico && totalMexicoGougeFees > 0
-          ? formatMoney(totalMexicoGougeFees)
-          : null,
-      mexicoBirdFeeCount: activeMexico ? activeBirdFees.length : 0,
+      rateAdjustmentAmount: totalCombinedAdjustment,
+      rateAdjustmentFormatted:
+        totalCombinedAdjustment !== 0 ? formatMoney(Math.abs(totalCombinedAdjustment)) : null,
+      mexicoBirdFeeCount:
+        activeMexico && !activeDuckburgProfile.birdTariffsWaived
+          ? activeBirdFees.length
+          : 0,
       paymentLabel: activePackage ? activePayment.shortLabel : null,
       departureDate,
       travelers,
       totalFormatted: formatMoney(totalEstimate),
     });
   };
+
+  const handleSaveConfirmedReceipt = async () => {
+    if (!receipt || !onSaveReceiptToDrive) return;
+    setIsSavingReceipt(true);
+    setReceiptDriveMessage(null);
+    const lines = [
+      'ZE CARIOCA TRAVELING AGENCY — PASSENGER MANIFEST',
+      `Reference: ${receipt.reference}`,
+      `Traveler: ${receipt.travelerName} (${receipt.email})`,
+      `Departure Date: ${receipt.departureDate}`,
+      `Party Size: ${receipt.travelers} Guest(s)`,
+      `Pricing Tier: ${receipt.duckburgGuestName} (${
+        receipt.zeMultiplierRate < 0
+          ? `${Math.round(receipt.zeMultiplierRate * 100)}% Courtesy / Family Savings`
+          : receipt.zeMultiplierRate > 0
+            ? `+${Math.round(receipt.zeMultiplierRate * 100)}% Ze Gouge Tier`
+            : 'Standard 0% Multiplier'
+      })`,
+      '--------------------------------------------------',
+      `Brazil Package: ${receipt.packageTitle}`,
+      receipt.hotelName
+        ? `1940s Rio Hotel: ${receipt.hotelName} (${receipt.hotelNights} nights)`
+        : '1940s Rio Hotel: None',
+      receipt.mexicoLegTitle
+        ? `Mexico Wing & Route: ${receipt.mexicoWingLabel} · ${receipt.mexicoLegTitle}`
+        : 'Mexico Leg: None',
+      receipt.mexicoStayName
+        ? `Mexico Stay: ${receipt.mexicoStayName} (${receipt.mexicoStayNights} nights)`
+        : 'Mexico Stay: None',
+      receipt.rateAdjustmentFormatted
+        ? receipt.rateAdjustmentAmount < 0
+          ? `Women, Kids & Family Savings (${receipt.duckburgGuestName} · ${Math.round(
+              receipt.zeMultiplierRate * 100
+            )}%): -${receipt.rateAdjustmentFormatted}`
+          : `Ze Duckburg Billing (${receipt.duckburgGuestName} · +${Math.round(
+              receipt.zeMultiplierRate * 100
+            )}%): +${receipt.rateAdjustmentFormatted}`
+        : '',
+      '--------------------------------------------------',
+      `Combined Estimate: ${receipt.totalFormatted}`,
+    ].filter(Boolean);
+
+    try {
+      const fileName = `ze-carioca-manifest-${receipt.reference.toLowerCase()}.txt`;
+      await onSaveReceiptToDrive(fileName, lines.join('\n'));
+      setReceiptDriveMessage(`Saved "${fileName}" inside Google Drive -> Ze Carioca Itineraries.`);
+    } catch (err) {
+      setReceiptDriveMessage(
+        err instanceof Error ? err.message : 'Unable to save manifest to Google Drive.'
+      );
+    } finally {
+      setIsSavingReceipt(false);
+    }
+  };
+
+  const womenChildrenTiers = DUCKBURG_GUEST_PROFILES.filter(
+    (p) => p.rateCategory === 'women-children'
+  );
+  const familyTiers = DUCKBURG_GUEST_PROFILES.filter(
+    (p) => p.rateCategory === 'family'
+  );
+  const adultDuckburgTiers = DUCKBURG_GUEST_PROFILES.filter(
+    (p) => p.rateCategory === 'gouge'
+  );
 
   return (
     <section
@@ -311,7 +410,7 @@ export function BookingSection({
             Reserve your Three Caballeros itinerary
           </h2>
           <p className="mt-3 text-base text-[#4B5B53] leading-relaxed">
-            Pick a Brazil escape, choose any of the 3 Mexico wings (Spanish Colonial, Aztec CDMX, or Yucatan Mayan Jungle), and select whether Donald Duck, Scrooge McDuck, or a standard Duckburg bird is paying the bill.
+            Pick a Brazil escape, add any of the 3 Mexico wings, and choose your traveler pricing tier—from Daisy Duck&rsquo;s ladies&rsquo; rate, Huey, Dewey &amp; Louie&rsquo;s youth fare, Goofy &amp; Max or Mickey&rsquo;s family bundles, to Donald &amp; Scrooge&rsquo;s classic Duckburg tab.
           </p>
         </div>
 
@@ -375,14 +474,26 @@ export function BookingSection({
                       </dd>
                     </div>
                   )}
-                  {receipt.mexicoGougeTotalFormatted && (
+                  {receipt.rateAdjustmentFormatted && (
                     <div>
                       <dt className="text-xs text-[#4B5B53]">
-                        Ze&rsquo;s Duckburg Billing ({receipt.duckburgGuestName} ·{' '}
-                        {Math.round(receipt.zeMultiplierRate * 100)}%)
+                        {receipt.rateAdjustmentAmount < 0
+                          ? `Courtesy / Family Savings (${receipt.duckburgGuestName} · ${Math.round(
+                              receipt.zeMultiplierRate * 100
+                            )}%)`
+                          : `Ze’s Duckburg Billing (${receipt.duckburgGuestName} · +${Math.round(
+                              receipt.zeMultiplierRate * 100
+                            )}%)`}
                       </dt>
-                      <dd className="mt-1 font-mono font-semibold text-[#136930] tabular-nums">
-                        +{receipt.mexicoGougeTotalFormatted}
+                      <dd
+                        className={`mt-1 font-mono font-semibold tabular-nums ${
+                          receipt.rateAdjustmentAmount < 0
+                            ? 'text-[#0E6F4E]'
+                            : 'text-[#136930]'
+                        }`}
+                      >
+                        {receipt.rateAdjustmentAmount < 0 ? '-' : '+'}
+                        {receipt.rateAdjustmentFormatted}
                       </dd>
                     </div>
                   )}
@@ -410,14 +521,40 @@ export function BookingSection({
                   <p className="text-xs italic text-[#4B5B53]">
                     *Return tickets to Duckburg remain subject to Samba and Posada duration.
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => setReceipt(null)}
-                    className="px-4 py-2.5 text-sm font-semibold text-white bg-[#0E6F4E] hover:bg-[#0A593E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0E6F4E]"
-                  >
-                    Modify Inquiry
-                  </button>
+                  <div className="flex flex-wrap items-center gap-3">
+                    {isDriveConnected ? (
+                      <button
+                        type="button"
+                        disabled={isSavingReceipt}
+                        onClick={handleSaveConfirmedReceipt}
+                        className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#13221C] bg-[#F2F4F1] hover:bg-[#E2E7E1] disabled:opacity-60 border border-[#D4DCD5] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        <HardDriveUpload className="w-4 h-4 text-[#0E6F4E]" aria-hidden="true" />
+                        {isSavingReceipt ? 'Saving...' : 'Save to Google Drive'}
+                      </button>
+                    ) : (
+                      onDriveSignIn && (
+                        <GoogleSignInButton
+                          onClick={onDriveSignIn}
+                          isLoading={isDriveSigningIn}
+                          label="Sign in to save to Drive"
+                        />
+                      )
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => setReceipt(null)}
+                      className="px-4 py-2.5 text-sm font-semibold text-white bg-[#0E6F4E] hover:bg-[#0A593E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0E6F4E]"
+                    >
+                      Modify Inquiry
+                    </button>
+                  </div>
                 </div>
+                {receiptDriveMessage && (
+                  <p className="mt-3 text-xs font-medium text-[#0E6F4E]">
+                    {receiptDriveMessage}
+                  </p>
+                )}
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
@@ -582,58 +719,84 @@ export function BookingSection({
                   </div>
                 )}
 
+                <div>
+                  <label
+                    htmlFor="duckburg-guest-select"
+                    className="block text-sm font-medium text-[#13221C] mb-1.5"
+                  >
+                    Traveler Pricing Tier (Women · Children · Family Bundles · Duckburg)
+                  </label>
+                  <select
+                    id="duckburg-guest-select"
+                    value={activeDuckburgProfile.id}
+                    onChange={(e) =>
+                      onSelectDuckburgGuest(e.target.value as DuckburgGuestId)
+                    }
+                    className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
+                  >
+                    <optgroup label="Women &amp; Children Courtesy Rates (0% Ze Gouge)">
+                      {womenChildrenTiers.map((profile) => (
+                        <option key={profile.id} value={profile.id}>
+                          {profile.name} ({Math.round(profile.zeMarkupRate * 100)}% discount · {profile.partyComposition})
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Disney Family Bundles (0% Ze Gouge)">
+                      {familyTiers.map((profile) => (
+                        <option key={profile.id} value={profile.id}>
+                          {profile.name} ({Math.round(profile.zeMarkupRate * 100)}% family pack · {profile.partyComposition})
+                        </option>
+                      ))}
+                    </optgroup>
+                    <optgroup label="Classic Duckburg Adult Tiers">
+                      {adultDuckburgTiers.map((profile) => (
+                        <option key={profile.id} value={profile.id}>
+                          {profile.name} (
+                          {profile.zeMarkupRate > 0
+                            ? `+${Math.round(profile.zeMarkupRate * 100)}% Ze tier`
+                            : '0% standard multiplier'}
+                          )
+                        </option>
+                      ))}
+                    </optgroup>
+                  </select>
+                  <p className="mt-1.5 text-xs text-[#4B5B53]">
+                    <span
+                      className={`font-medium ${
+                        isDiscountTier ? 'text-[#0E6F4E]' : 'text-[#13221C]'
+                      }`}
+                    >
+                      {activeDuckburgProfile.zeMarkupLabel}
+                    </span>{' '}
+                    · Party: {activeDuckburgProfile.partyComposition}
+                  </p>
+                </div>
+
                 {activeMexico && (
                   <div className="space-y-5 pt-4 border-t border-[#E2E7E1]">
-                    <div className="grid sm:grid-cols-2 gap-5">
+                    {isYucatanWing ? (
                       <div>
                         <label
-                          htmlFor="duckburg-guest-select"
+                          htmlFor="yucatan-lodge-select"
                           className="block text-sm font-medium text-[#13221C] mb-1.5"
                         >
-                          Duckburg Traveler Tier (Ze Gouge Profile)
+                          Yucatan Jungle Hotel / Rest House ({yucatanNights} nights)
                         </label>
                         <select
-                          id="duckburg-guest-select"
-                          value={activeDuckburgProfile.id}
-                          onChange={(e) =>
-                            onSelectDuckburgGuest(e.target.value as DuckburgGuestId)
-                          }
-                          className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#136930] focus:ring-2 focus:ring-[#136930]/20"
+                          id="yucatan-lodge-select"
+                          value={activeYucatanLodge.id}
+                          onChange={(e) => onSelectYucatanLodge(e.target.value)}
+                          className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
                         >
-                          {DUCKBURG_GUEST_PROFILES.map((profile) => (
-                            <option key={profile.id} value={profile.id}>
-                              {profile.name} (
-                              {profile.zeMarkupRate > 0
-                                ? `+${Math.round(profile.zeMarkupRate * 100)}% Ze tier`
-                                : '0% multiplier'}
-                              )
+                          {YUCATAN_LODGES.map((lodge) => (
+                            <option key={lodge.id} value={lodge.id}>
+                              {lodge.name} ({formatMoney(convertUsd(lodge.nightlyUsd))}/night)
                             </option>
                           ))}
                         </select>
                       </div>
-
-                      {isYucatanWing ? (
-                        <div>
-                          <label
-                            htmlFor="yucatan-lodge-select"
-                            className="block text-sm font-medium text-[#13221C] mb-1.5"
-                          >
-                            Yucatan Jungle Hotel / Rest House ({yucatanNights} nights)
-                          </label>
-                          <select
-                            id="yucatan-lodge-select"
-                            value={activeYucatanLodge.id}
-                            onChange={(e) => onSelectYucatanLodge(e.target.value)}
-                            className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
-                          >
-                            {YUCATAN_LODGES.map((lodge) => (
-                              <option key={lodge.id} value={lodge.id}>
-                                {lodge.name} ({formatMoney(convertUsd(lodge.nightlyUsd))}/night)
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-                      ) : (
+                    ) : (
+                      <div className="grid sm:grid-cols-2 gap-5">
                         <div>
                           <label
                             htmlFor="mexico-hotel-select"
@@ -654,31 +817,29 @@ export function BookingSection({
                             ))}
                           </select>
                         </div>
-                      )}
-                    </div>
 
-                    {!isYucatanWing && (
-                      <div>
-                        <label
-                          htmlFor="mexico-payment-select"
-                          className="block text-sm font-medium text-[#13221C] mb-1.5"
-                        >
-                          Mexico Front-Desk Settlement (0% Jose Fee)
-                        </label>
-                        <select
-                          id="mexico-payment-select"
-                          value={activeMexicoPayment.id}
-                          onChange={(e) =>
-                            onSelectMexicoPaymentMethod(e.target.value as MexicoPaymentMethodId)
-                          }
-                          className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#A63A24] focus:ring-2 focus:ring-[#A63A24]/20"
-                        >
-                          {MEXICO_PAYMENT_METHODS.map((method) => (
-                            <option key={method.id} value={method.id}>
-                              {method.shortLabel} (0% standard fee)
-                            </option>
-                          ))}
-                        </select>
+                        <div>
+                          <label
+                            htmlFor="mexico-payment-select"
+                            className="block text-sm font-medium text-[#13221C] mb-1.5"
+                          >
+                            Mexico Front-Desk Settlement (0% Jose Fee)
+                          </label>
+                          <select
+                            id="mexico-payment-select"
+                            value={activeMexicoPayment.id}
+                            onChange={(e) =>
+                              onSelectMexicoPaymentMethod(e.target.value as MexicoPaymentMethodId)
+                            }
+                            className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#A63A24] focus:ring-2 focus:ring-[#A63A24]/20"
+                          >
+                            {MEXICO_PAYMENT_METHODS.map((method) => (
+                              <option key={method.id} value={method.id}>
+                                {method.shortLabel} (0% standard fee)
+                              </option>
+                            ))}
+                          </select>
+                        </div>
                       </div>
                     )}
                   </div>
@@ -720,7 +881,7 @@ export function BookingSection({
                       <button
                         type="button"
                         aria-label="Decrease travelers"
-                        onClick={() => setTravelers((n) => Math.max(1, n - 1))}
+                        onClick={() => onTravelersChange((n) => Math.max(1, n - 1))}
                         className="w-11 h-11 flex items-center justify-center border border-[#D4DCD5] bg-[#FAF9F6] hover:bg-[#E9EEEA] rounded-lg text-base font-semibold text-[#13221C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E6F4E]"
                       >
                         -
@@ -734,7 +895,7 @@ export function BookingSection({
                         onChange={(e) => {
                           const val = parseInt(e.target.value, 10);
                           if (!Number.isNaN(val)) {
-                            setTravelers(Math.min(12, Math.max(1, val)));
+                            onTravelersChange(Math.min(12, Math.max(1, val)));
                           }
                         }}
                         className="flex-1 min-h-[44px] text-center font-mono text-sm font-medium text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg tabular-nums focus:outline-none focus:border-[#0E6F4E]"
@@ -742,7 +903,7 @@ export function BookingSection({
                       <button
                         type="button"
                         aria-label="Increase travelers"
-                        onClick={() => setTravelers((n) => Math.min(12, n + 1))}
+                        onClick={() => onTravelersChange((n) => Math.min(12, n + 1))}
                         className="w-11 h-11 flex items-center justify-center border border-[#D4DCD5] bg-[#FAF9F6] hover:bg-[#E9EEEA] rounded-lg text-base font-semibold text-[#13221C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E6F4E]"
                       >
                         +
@@ -863,13 +1024,15 @@ export function BookingSection({
               <div className="flex items-center justify-between gap-4">
                 <span className="text-white/70 inline-flex items-center gap-1.5">
                   <CreditCard className="w-4 h-4 text-white/60" aria-hidden="true" />
-                  Billing Rules
+                  Billing Tier
                 </span>
                 <span className="text-white font-medium text-right">
-                  {activeMexico
-                    ? `${activeDuckburgProfile.shortLabel} (${Math.round(
-                        activeDuckburgProfile.zeMarkupRate * 100
-                      )}% Ze tier)`
+                  {activeMexico || isDiscountTier
+                    ? `${activeDuckburgProfile.shortLabel} (${
+                        activeDuckburgProfile.zeMarkupRate > 0 ? '+' : ''
+                      }${Math.round(activeDuckburgProfile.zeMarkupRate * 100)}% ${
+                        isDiscountTier ? 'rate' : 'Ze tier'
+                      })`
                     : activePayment.shortLabel}
                 </span>
               </div>
@@ -909,6 +1072,17 @@ export function BookingSection({
                       {formatMoney(hotelSubtotal + zeFee + paymentAdjustment)}
                     </span>
                   </div>
+                  {brazilRateDiscount < 0 && (
+                    <div className="flex items-baseline justify-between gap-4 text-xs text-[#6CE095]">
+                      <span>
+                        {activeDuckburgProfile.shortLabel} Brazil discount (
+                        {Math.round(activeDuckburgProfile.zeMarkupRate * 100)}%)
+                      </span>
+                      <span className="font-mono tabular-nums">
+                        {formatMoney(brazilRateDiscount)}
+                      </span>
+                    </div>
+                  )}
                 </>
               )}
 
@@ -947,24 +1121,46 @@ export function BookingSection({
                     </div>
                   )}
 
-                  <div className="flex items-baseline justify-between gap-4 text-xs text-[#FFD43B]">
-                    <span>
-                      Ze avian &amp; {activeDuckburgProfile.shortLabel} fees ({activeBirdFees.length} bird tariffs)
-                    </span>
-                    <span className="font-mono tabular-nums">
-                      +{formatMoney(birdFeeSubtotal + guestExclusiveSubtotal)}
-                    </span>
-                  </div>
-
-                  {zeGuestMultiplierAmount > 0 && (
+                  {activeDuckburgProfile.birdTariffsWaived ? (
+                    <div className="flex items-baseline justify-between gap-4 text-xs text-[#6CE095]">
+                      <span>
+                        Ze bird tariffs (waived for {activeDuckburgProfile.shortLabel})
+                      </span>
+                      <span className="font-mono tabular-nums">{formatMoney(0)}</span>
+                    </div>
+                  ) : (
                     <div className="flex items-baseline justify-between gap-4 text-xs text-[#FFD43B]">
                       <span>
-                        Ze {Math.round(activeDuckburgProfile.zeMarkupRate * 100)}% {activeDuckburgProfile.shortLabel} gouge
+                        Ze avian &amp; {activeDuckburgProfile.shortLabel} fees ({activeBirdFees.length} bird tariffs)
                       </span>
                       <span className="font-mono tabular-nums">
-                        +{formatMoney(zeGuestMultiplierAmount)}
+                        +{formatMoney(birdFeeSubtotal + guestExclusiveSubtotal)}
                       </span>
                     </div>
+                  )}
+
+                  {zeGuestMultiplierAmount < 0 ? (
+                    <div className="flex items-baseline justify-between gap-4 text-xs text-[#6CE095]">
+                      <span>
+                        {activeDuckburgProfile.shortLabel} Mexico discount (
+                        {Math.round(activeDuckburgProfile.zeMarkupRate * 100)}%)
+                      </span>
+                      <span className="font-mono tabular-nums">
+                        {formatMoney(zeGuestMultiplierAmount)}
+                      </span>
+                    </div>
+                  ) : (
+                    zeGuestMultiplierAmount > 0 && (
+                      <div className="flex items-baseline justify-between gap-4 text-xs text-[#FFD43B]">
+                        <span>
+                          Ze {Math.round(activeDuckburgProfile.zeMarkupRate * 100)}%{' '}
+                          {activeDuckburgProfile.shortLabel} gouge
+                        </span>
+                        <span className="font-mono tabular-nums">
+                          +{formatMoney(zeGuestMultiplierAmount)}
+                        </span>
+                      </div>
+                    )
                   )}
                 </>
               )}
