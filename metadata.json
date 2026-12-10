@@ -1,0 +1,6 @@
+{
+  "name": "Ze Carioca Traveling Agency",
+  "description": "Samba in Rio — Curated Brazilian travel itineraries, coastal escapes, and Duckburg-to-Rio packages hosted by Jose 'Ze' Carioca.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
