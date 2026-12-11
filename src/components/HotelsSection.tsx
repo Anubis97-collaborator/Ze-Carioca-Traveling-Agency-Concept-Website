@@ -62,8 +62,8 @@ export function HotelsSection({
   };
 
   return (
-    <section id="hotels" className="py-20 bg-[#F8F5EE] border-t-[1.5px] border-[#1B2B20]">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="hotels" className="py-16 md:py-20 bg-[#F8F5EE] border-t-[1.5px] border-[#1B2B20]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Header & Currency Switcher */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
           <div className="max-w-2xl">
@@ -101,17 +101,17 @@ export function HotelsSection({
         </div>
 
         {/* 3 Historic 1940s Hotels with Archival Photography in Broadsheet Grid */}
-        <div className="grid lg:grid-cols-3 border-[1.5px] border-[#1B2B20] bg-white mb-12 divide-y-[1.5px] lg:divide-y-0 lg:divide-x-[1.5px] divide-[#1B2B20]">
-          {RIO_HOTELS_1940S.map((hotel) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          {RIO_HOTELS_1940S.map((hotel, idx) => {
             const isSelected = hotel.id === activeHotel.id;
             const rate = currency === 'USD' ? hotel.nightlyUsd : hotel.nightlyBrl;
 
             return (
               <article
                 key={hotel.id}
-                className={`flex flex-col justify-between transition-colors ${
-                  isSelected ? 'bg-[#FAF7F0]' : 'bg-white'
-                }`}
+                className={`border-[1.5px] border-[#1B2B20] flex flex-col justify-between transition-colors ${
+                  isSelected ? 'bg-[#FAF7F0] ring-1 ring-[#164E36]' : 'bg-white'
+                } ${idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''}`}
               >
                 <div>
                   <div className="p-4 pb-0">
@@ -172,7 +172,7 @@ export function HotelsSection({
                   </div>
                 </div>
 
-                <div className="px-5 py-4 bg-[#EFE9DB] border-t border-[#1B2B20]/20 flex items-center justify-between gap-4">
+                <div className="px-4 sm:px-5 py-4 bg-[#EFE9DB] border-t border-[#1B2B20]/20 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                   <div>
                     <span className="block font-mono text-[10px] uppercase tracking-wider text-[#1B2B20]/70">
                       1940s Suite Rate
@@ -186,7 +186,7 @@ export function HotelsSection({
                   <button
                     type="button"
                     onClick={() => onSelectHotel(hotel.id)}
-                    className={`px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36] ${
+                    className={`px-4 py-2.5 min-h-[42px] font-mono text-xs font-bold uppercase tracking-wider border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36] ${
                       isSelected
                         ? 'bg-[#164E36] text-white hover:bg-[#103A28]'
                         : 'bg-white text-[#1B2B20] hover:bg-[#FAF7F0]'
@@ -202,7 +202,7 @@ export function HotelsSection({
 
         {/* Ze Carioca's Laid-Back Billing & Payment Calculator */}
         <div className="bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] grid lg:grid-cols-12">
-          <div className="lg:col-span-7 p-6 md:p-8 border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20] bg-white">
+          <div className="lg:col-span-7 p-4 sm:p-6 md:p-8 border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20] bg-white min-w-0">
             <div className="flex flex-wrap items-baseline justify-between gap-4 pb-5 border-b border-[#1B2B20]/20">
               <div>
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#B84724] mb-1">
@@ -324,7 +324,7 @@ export function HotelsSection({
           </div>
 
           {/* Right Side: Live Itemized Bill in #1B2B20 Broadsheet Audit Desk Style */}
-          <div className="lg:col-span-5 bg-[#1B2B20] text-[#F8F5EE] p-6 md:p-8 flex flex-col justify-between">
+          <div className="lg:col-span-5 bg-[#1B2B20] text-[#F8F5EE] p-4 sm:p-6 md:p-8 flex flex-col justify-between min-w-0">
             <div>
               <p className="font-mono text-[11px] font-bold text-[#DDAA33] uppercase tracking-[0.14em]">
                 Ze Carioca Audit Desk
@@ -338,25 +338,25 @@ export function HotelsSection({
 
               <dl className="mt-6 pt-5 border-t border-white/20 space-y-3.5 text-sm">
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[#EFE9DB]/85">
+                  <dt className="text-[#EFE9DB]/85 min-w-0">
                     Room rate ({formatMoney(nightlyRate)} &times; {nights})
                   </dt>
-                  <dd className="font-mono font-bold tabular-nums text-white">
+                  <dd className="font-mono font-bold tabular-nums text-white shrink-0">
                     {formatMoney(roomSubtotal)}
                   </dd>
                 </div>
 
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[#EFE9DB]/85">
+                  <dt className="text-[#EFE9DB]/85 min-w-0">
                     Ze&rsquo;s &ldquo;No-Stress&rdquo; Booking Fee
                   </dt>
-                  <dd className="font-mono font-bold tabular-nums text-white">
+                  <dd className="font-mono font-bold tabular-nums text-white shrink-0">
                     {formatMoney(zeLazinessFee)}
                   </dd>
                 </div>
 
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[#EFE9DB]/85">
+                  <dt className="text-[#EFE9DB]/85 min-w-0">
                     {activePayment.shortLabel} adjustment (
                     {activePayment.feeRate === 0
                       ? '0%'
@@ -364,7 +364,7 @@ export function HotelsSection({
                     )
                   </dt>
                   <dd
-                    className={`font-mono font-bold tabular-nums ${
+                    className={`font-mono font-bold tabular-nums shrink-0 ${
                       paymentAdjustment === 0 ? 'text-[#9FE2B4]' : 'text-[#DDAA33]'
                     }`}
                   >
@@ -377,7 +377,7 @@ export function HotelsSection({
             </div>
 
             <div className="mt-8 pt-6 border-t border-white/20">
-              <div className="flex items-baseline justify-between gap-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <span className="font-mono text-xs uppercase tracking-wider text-[#EFE9DB]/85">
                   Total Hotel Estimate
                 </span>
@@ -392,7 +392,7 @@ export function HotelsSection({
               <button
                 type="button"
                 onClick={onApplyToBooking}
-                className="mt-6 w-full px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#1B2B20] bg-[#DDAA33] hover:bg-[#E8BA4A] border-2 border-white/20 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1B2B20] focus-visible:ring-[#DDAA33]"
+                className="mt-6 w-full min-h-[44px] px-4 sm:px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.06em] text-[#1B2B20] bg-[#DDAA33] hover:bg-[#E8BA4A] border-2 border-white/20 transition-colors whitespace-normal sm:whitespace-nowrap text-center leading-snug cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1B2B20] focus-visible:ring-[#DDAA33]"
               >
                 Use This Hotel &amp; Payment in Booking
               </button>

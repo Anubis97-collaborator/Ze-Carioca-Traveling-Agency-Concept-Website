@@ -133,11 +133,13 @@ export function MexicoExplorerSubsections({
           </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-0 border-[1.5px] border-[#1B2B20] divide-y-[1.5px] md:divide-y-0 md:divide-x-[1.5px] divide-[#1B2B20] bg-white">
-          {WALT_DISNEY_1942_MEXICO_ARCHIVE.map((item) => (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          {WALT_DISNEY_1942_MEXICO_ARCHIVE.map((item, idx) => (
             <figure
               key={item.id}
-              className="bg-[#FAF7F0] flex flex-col"
+              className={`bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] flex flex-col min-w-0 ${
+                idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''
+              }`}
             >
               <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFE9DB] border-b-[1.5px] border-[#1B2B20]">
                 <ResilientImage
@@ -181,11 +183,11 @@ export function MexicoExplorerSubsections({
           </h3>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-8 items-stretch">
+        <div className="grid lg:grid-cols-2 gap-6 md:gap-8 items-stretch">
           {/* Left Panel: Mexico Wildlife Switcher with Illustrated Thumbnail Buttons */}
-          <div className="bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] p-6 flex flex-col justify-between">
+          <div className="bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] p-4 sm:p-6 flex flex-col justify-between min-w-0">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#164E36]">
                   Endemic Wildlife &amp; Birdlife
                 </p>
@@ -230,7 +232,7 @@ export function MexicoExplorerSubsections({
                           : 'bg-white border-[#1B2B20] text-[#1B2B20] hover:bg-[#FAF7F0]'
                       }`}
                     >
-                      <div className="w-16 h-12 overflow-hidden shrink-0 bg-[#EFE9DB] border border-[#1B2B20]">
+                      <div className="w-14 h-10 sm:w-16 sm:h-12 overflow-hidden shrink-0 bg-[#EFE9DB] border border-[#1B2B20]">
                         <ResilientImage
                           src={item.image}
                           alt={item.imageAlt}
@@ -273,11 +275,11 @@ export function MexicoExplorerSubsections({
           </div>
 
           {/* Right Panel: Mexico Regional Gastronomy Switcher with Illustrated Thumbnail Buttons */}
-          <div className="bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] p-6 flex flex-col justify-between">
+          <div className="bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] p-4 sm:p-6 flex flex-col justify-between min-w-0">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#B84724]">
-                  <Utensils className="w-3.5 h-3.5" aria-hidden="true" />
+                  <Utensils className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                   Regional Mexican Cuisine
                 </p>
                 <span className="font-mono text-xs font-bold text-[#425246]">
@@ -321,7 +323,7 @@ export function MexicoExplorerSubsections({
                           : 'bg-white border-[#1B2B20] text-[#1B2B20] hover:bg-[#FAF7F0]'
                       }`}
                     >
-                      <div className="w-16 h-12 overflow-hidden shrink-0 bg-[#EFE9DB] border border-[#1B2B20]">
+                      <div className="w-14 h-10 sm:w-16 sm:h-12 overflow-hidden shrink-0 bg-[#EFE9DB] border border-[#1B2B20]">
                         <ResilientImage
                           src={item.image}
                           alt={item.imageAlt}
@@ -384,17 +386,17 @@ export function MexicoExplorerSubsections({
         </div>
 
         {/* 3 Famous 1940s CDMX Hotels */}
-        <div className="grid lg:grid-cols-3 gap-0 border-[1.5px] border-[#1B2B20] divide-y-[1.5px] lg:divide-y-0 lg:divide-x-[1.5px] divide-[#1B2B20] bg-white mb-10">
-          {MEXICO_HOTELS_1940S.map((hotel) => {
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
+          {MEXICO_HOTELS_1940S.map((hotel, idx) => {
             const isSelected = hotel.id === activeHotel.id;
             const rate = mexicoCurrency === 'USD' ? hotel.nightlyUsd : hotel.nightlyMxn;
 
             return (
               <article
                 key={hotel.id}
-                className={`flex flex-col justify-between transition-colors ${
-                  isSelected ? 'bg-[#FAF7F0]' : 'bg-white'
-                }`}
+                className={`border-[1.5px] border-[#1B2B20] flex flex-col justify-between transition-colors min-w-0 ${
+                  isSelected ? 'bg-[#FAF7F0] ring-1 ring-[#B84724]' : 'bg-white'
+                } ${idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''}`}
               >
                 <div>
                   <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFE9DB] border-b-[1.5px] border-[#1B2B20]">
@@ -413,7 +415,7 @@ export function MexicoExplorerSubsections({
                     </div>
                   </div>
 
-                  <div className="p-6">
+                  <div className="p-4 sm:p-6">
                     <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-[#425246]">
                       <span className="truncate uppercase">{hotel.cityArea}</span>
                       <span className="font-bold text-[#B84724] whitespace-nowrap">
@@ -446,7 +448,7 @@ export function MexicoExplorerSubsections({
                   </div>
                 </div>
 
-                <div className="px-6 py-5 bg-[#EFE9DB] border-t-[1.5px] border-[#1B2B20] flex items-center justify-between gap-4">
+                <div className="px-4 sm:px-6 py-4 sm:py-5 bg-[#EFE9DB] border-t-[1.5px] border-[#1B2B20] flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                   <div>
                     <span className="block font-mono text-[11px] uppercase text-[#425246]">
                       Standard 1940s Rate
@@ -460,7 +462,7 @@ export function MexicoExplorerSubsections({
                   <button
                     type="button"
                     onClick={() => onSelectMexicoHotel(hotel.id)}
-                    className={`px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B84724] ${
+                    className={`px-4 py-2.5 min-h-[42px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B84724] ${
                       isSelected
                         ? 'bg-[#B84724] text-white hover:bg-[#99391B]'
                         : 'bg-white text-[#1B2B20] hover:bg-[#FAF7F0]'
@@ -476,7 +478,7 @@ export function MexicoExplorerSubsections({
 
         {/* Mexico Hotel Taxes, Payment Customs & Character Pricing Calculator */}
         <div className="bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] overflow-hidden grid lg:grid-cols-12">
-          <div className="lg:col-span-7 p-6 md:p-8 border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20] bg-white">
+          <div className="lg:col-span-7 p-4 sm:p-6 md:p-8 border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20] bg-white min-w-0">
             <div className="flex flex-wrap items-baseline justify-between gap-4 pb-5 border-b-[1.5px] border-[#1B2B20]">
               <div>
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#164E36] mb-1">
@@ -627,7 +629,7 @@ export function MexicoExplorerSubsections({
                           : 'bg-[#FAF7F0] text-[#1B2B20] border-[#1B2B20] hover:bg-[#EFE9DB]'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-2 text-sm font-semibold">
                           {renderPaymentIcon(method.id)}
                           {method.shortLabel}
@@ -662,7 +664,7 @@ export function MexicoExplorerSubsections({
           </div>
 
           {/* Right Side: Itemized Hotel Taxes, Customs & Character Invoice */}
-          <div className="lg:col-span-5 bg-[#1B2B20] text-[#F8F5EE] p-6 md:p-8 flex flex-col justify-between">
+          <div className="lg:col-span-5 bg-[#1B2B20] text-[#F8F5EE] p-4 sm:p-6 md:p-8 flex flex-col justify-between min-w-0">
             <div>
               <p className="font-mono text-[11px] font-bold text-[#DDAA33] uppercase tracking-[0.14em]">
                 CDMX Customs &amp; Front Desk
@@ -678,10 +680,10 @@ export function MexicoExplorerSubsections({
 
               <dl className="mt-6 pt-5 border-t border-white/20 space-y-3 text-xs sm:text-sm">
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[#D7E6DB]">
+                  <dt className="text-[#D7E6DB] min-w-0">
                     Room rate ({formatMoney(nightlyRate)} &times; {mexicoHotelNights})
                   </dt>
-                  <dd className="font-mono font-semibold tabular-nums">
+                  <dd className="font-mono font-semibold tabular-nums shrink-0">
                     {formatMoney(hotelBill.roomBase)}
                   </dd>
                 </div>
@@ -689,16 +691,16 @@ export function MexicoExplorerSubsections({
                 {hotelBill.characterRoomAdjustment !== 0 && (
                   <div className="flex items-baseline justify-between gap-4">
                     <dt
-                      className={
+                      className={`min-w-0 ${
                         isDiscountTier ? 'text-[#9FE2B4]' : 'text-[#DDAA33]'
-                      }
+                      }`}
                     >
                       {activeGuestProfile.shortLabel} rate (
                       {activeGuestProfile.zeMarkupRate > 0 ? '+' : ''}
                       {Math.round(activeGuestProfile.zeMarkupRate * 100)}%)
                     </dt>
                     <dd
-                      className={`font-mono font-semibold tabular-nums ${
+                      className={`font-mono font-semibold tabular-nums shrink-0 ${
                         isDiscountTier ? 'text-[#9FE2B4]' : 'text-[#DDAA33]'
                       }`}
                     >
@@ -709,30 +711,30 @@ export function MexicoExplorerSubsections({
                 )}
 
                 <div className="flex items-baseline justify-between gap-4 pt-2 border-t border-white/15">
-                  <dt className="text-[#D7E6DB]">
+                  <dt className="text-[#D7E6DB] min-w-0">
                     Mexico IVA Lodging Tax (16%)
                   </dt>
-                  <dd className="font-mono text-[#F8F5EE] tabular-nums">
+                  <dd className="font-mono text-[#F8F5EE] tabular-nums shrink-0">
                     +{formatMoney(hotelBill.ivaTax)}
                   </dd>
                 </div>
 
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[#D7E6DB]">
+                  <dt className="text-[#D7E6DB] min-w-0">
                     CDMX ISH Hospitality Tax (3.5%)
                   </dt>
-                  <dd className="font-mono text-[#F8F5EE] tabular-nums">
+                  <dd className="font-mono text-[#F8F5EE] tabular-nums shrink-0">
                     +{formatMoney(hotelBill.ishLodgingTax)}
                   </dd>
                 </div>
 
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[#D7E6DB]">
+                  <dt className="text-[#D7E6DB] min-w-0">
                     {activePayment.shortLabel} FX / Clearing (
                     {Math.round(activePayment.feeRate * 1000) / 10}%)
                   </dt>
                   <dd
-                    className={`font-mono tabular-nums ${
+                    className={`font-mono tabular-nums shrink-0 ${
                       hotelBill.paymentProcessingFee === 0
                         ? 'text-[#9FE2B4]'
                         : 'text-[#DDAA33]'
@@ -745,7 +747,7 @@ export function MexicoExplorerSubsections({
                 </div>
 
                 <div className="flex items-baseline justify-between gap-4">
-                  <dt className="text-[#D7E6DB]">
+                  <dt className="text-[#D7E6DB] min-w-0">
                     {activePayment.shortLabel} Customs (
                     {Math.round(activePayment.customsClearanceRate * 1000) / 10}%
                     {activeGuestProfile.birdTariffsWaived
@@ -753,7 +755,7 @@ export function MexicoExplorerSubsections({
                       : ` + ${formatMoney(customsFixedInCurrency)} stamp`}
                     )
                   </dt>
-                  <dd className="font-mono text-[#DDAA33] tabular-nums">
+                  <dd className="font-mono text-[#DDAA33] tabular-nums shrink-0">
                     +
                     {formatMoney(
                       hotelBill.paymentCustomsDuty + hotelBill.paymentCustomsFixed
@@ -762,12 +764,12 @@ export function MexicoExplorerSubsections({
                 </div>
 
                 <div className="flex items-baseline justify-between gap-4 pt-2 border-t border-white/15">
-                  <dt className="text-[#D7E6DB]">
+                  <dt className="text-[#D7E6DB] min-w-0">
                     Character border customs ({activeGuestProfile.shortLabel} ·{' '}
                     {travelers}x)
                   </dt>
                   <dd
-                    className={`font-mono tabular-nums ${
+                    className={`font-mono tabular-nums shrink-0 ${
                       hotelBill.characterCustomsFee === 0
                         ? 'text-[#9FE2B4]'
                         : 'text-[#DDAA33]'
@@ -781,11 +783,11 @@ export function MexicoExplorerSubsections({
 
                 {characterExclusiveTotal > 0 && (
                   <div className="flex items-baseline justify-between gap-4">
-                    <dt className="text-[#DDAA33]">
+                    <dt className="text-[#DDAA33] min-w-0">
                       Character special fees ({activeGuestProfile.exclusiveFees.length} items &times;{' '}
                       {travelers}x)
                     </dt>
-                    <dd className="font-mono text-[#DDAA33] tabular-nums">
+                    <dd className="font-mono text-[#DDAA33] tabular-nums shrink-0">
                       +{formatMoney(characterExclusiveTotal)}
                     </dd>
                   </div>
@@ -794,13 +796,13 @@ export function MexicoExplorerSubsections({
             </div>
 
             <div className="mt-8 pt-6 border-t border-white/20">
-              <div className="flex items-baseline justify-between gap-4 font-mono text-xs text-[#D7E6DB] mb-2">
+              <div className="flex flex-wrap items-baseline justify-between gap-3 font-mono text-xs text-[#D7E6DB] mb-2">
                 <span>Total Taxes &amp; Customs Subtotal</span>
                 <span className="tabular-nums text-[#DDAA33]">
                   +{formatMoney(hotelBill.totalTaxesAndCustoms)}
                 </span>
               </div>
-              <div className="flex items-baseline justify-between gap-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-3">
                 <span className="font-mono text-xs uppercase tracking-[0.08em] text-[#F8F5EE]">
                   Total Hotel, Customs &amp; Character Bill
                 </span>
@@ -815,7 +817,7 @@ export function MexicoExplorerSubsections({
               <button
                 type="button"
                 onClick={onApplyMexicoHotelToBooking}
-                className="mt-6 w-full px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#1B2B20] bg-[#DDAA33] hover:bg-[#E8BA4A] border border-[#1B2B20] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1B2B20] focus-visible:ring-[#DDAA33]"
+                className="mt-6 w-full min-h-[44px] px-4 sm:px-5 py-3 font-mono text-xs font-bold uppercase tracking-[0.06em] text-[#1B2B20] bg-[#DDAA33] hover:bg-[#E8BA4A] border border-[#1B2B20] transition-colors whitespace-normal sm:whitespace-nowrap text-center leading-snug cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#1B2B20] focus-visible:ring-[#DDAA33]"
               >
                 Use This CDMX Hotel &amp; Payment in Booking
               </button>

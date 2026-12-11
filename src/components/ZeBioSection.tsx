@@ -37,8 +37,8 @@ export function ZeBioSection({ onPlanWithZe }: ZeBioSectionProps) {
   };
 
   return (
-    <section id="ze-bio" className="py-20 bg-[#FAF7F0] border-t-[1.5px] border-[#1B2B20]">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="ze-bio" className="py-16 md:py-20 bg-[#FAF7F0] border-t-[1.5px] border-[#1B2B20]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         <div className="max-w-2xl mb-12">
           <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#B84724] mb-2">
             02 · Founder Dossier &amp; Profile
@@ -58,8 +58,8 @@ export function ZeBioSection({ onPlanWithZe }: ZeBioSectionProps) {
 
         <div className="grid lg:grid-cols-12 border-[1.5px] border-[#1B2B20] bg-white items-stretch">
           {/* Left Column: Portrait & Vital Stats Dossier */}
-          <div className="lg:col-span-5 flex flex-col bg-[#EFE9DB] border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20]">
-            <div className="bg-[#FAF7F0] p-6 flex items-center justify-center border-b-[1.5px] border-[#1B2B20] min-h-[290px]">
+          <div className="lg:col-span-5 flex flex-col bg-[#EFE9DB] border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20] min-w-0">
+            <div className="bg-[#FAF7F0] p-4 sm:p-6 flex items-center justify-center border-b-[1.5px] border-[#1B2B20] min-h-[260px] sm:min-h-[290px]">
               <ResilientImage
                 src={AGENCY_IMAGES.zeConcierge}
                 fallbackSrc={AGENCY_IMAGES.zeConciergeFallback}
@@ -71,7 +71,7 @@ export function ZeBioSection({ onPlanWithZe }: ZeBioSectionProps) {
               />
             </div>
 
-            <div className="p-6 md:p-7 flex-1 flex flex-col justify-between">
+            <div className="p-4 sm:p-6 md:p-7 flex-1 flex flex-col justify-between">
               <div>
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#B84724] mb-3">
                   Official Agency Dossier
@@ -80,10 +80,10 @@ export function ZeBioSection({ onPlanWithZe }: ZeBioSectionProps) {
                   {ZE_CARIOCA_BIO.vitalStats.map((stat) => (
                     <div
                       key={stat.label}
-                      className="py-3 first:pt-0 last:pb-0 flex items-baseline justify-between gap-4"
+                      className="py-3 first:pt-0 last:pb-0 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
                     >
                       <dt className="font-mono text-xs text-[#1B2B20]/70 shrink-0">{stat.label}</dt>
-                      <dd className="font-medium text-[#1B2B20] text-right tabular-nums">
+                      <dd className="font-medium text-[#1B2B20] text-left sm:text-right tabular-nums min-w-0">
                         {stat.value}
                       </dd>
                     </div>
@@ -98,7 +98,7 @@ export function ZeBioSection({ onPlanWithZe }: ZeBioSectionProps) {
           </div>
 
           {/* Right Column: Palm Emerald & Brass Gold Interactive Broadsheet Panel */}
-          <div className="lg:col-span-7 flex flex-col justify-between bg-[#164E36] text-[#F8F5EE] p-6 md:p-8">
+          <div className="lg:col-span-7 flex flex-col justify-between bg-[#164E36] text-[#F8F5EE] p-4 sm:p-6 md:p-8 min-w-0">
             <div>
               <div
                 role="tablist"
@@ -112,7 +112,7 @@ export function ZeBioSection({ onPlanWithZe }: ZeBioSectionProps) {
                     role="tab"
                     aria-selected={activeTab.id === tab.id}
                     onClick={() => setActiveTabId(tab.id)}
-                    className={`px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.06em] border transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDAA33] ${
+                    className={`px-3 py-2 min-h-[40px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] border transition-colors whitespace-normal sm:whitespace-nowrap text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDAA33] ${
                       activeTab.id === tab.id
                         ? 'bg-[#DDAA33] text-[#1B2B20] border-[#1B2B20]'
                         : 'bg-[#103A28] text-[#F8F5EE] border-white/25 hover:bg-[#1B2B20] hover:text-white'
@@ -292,7 +292,7 @@ export function ZeBioSection({ onPlanWithZe }: ZeBioSectionProps) {
                     </div>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-3 gap-3">
+                  <div className="mt-4 grid grid-cols-1 min-[440px]:grid-cols-3 gap-2.5 sm:gap-3">
                     {ZE_LIFESTYLE_SCENES.map((scene, index) => {
                       const isSelected = index === activeSceneIndex;
                       return (
@@ -362,7 +362,7 @@ export function ZeBioSection({ onPlanWithZe }: ZeBioSectionProps) {
                 <button
                   type="button"
                   onClick={onPlanWithZe}
-                  className="px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#1B2B20] bg-[#DDAA33] hover:bg-[#E8BA4A] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#164E36] focus-visible:ring-[#DDAA33]"
+                  className="w-full sm:w-auto text-center px-5 py-2.5 min-h-[42px] font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#1B2B20] bg-[#DDAA33] hover:bg-[#E8BA4A] border-[1.5px] border-[#1B2B20] transition-colors whitespace-normal sm:whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#164E36] focus-visible:ring-[#DDAA33]"
                 >
                   Tour Rio with Ze
                 </button>
@@ -373,7 +373,7 @@ export function ZeBioSection({ onPlanWithZe }: ZeBioSectionProps) {
 
         {/* Carioca Family Tree Showcase */}
         <div className="mt-8 bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] grid lg:grid-cols-12 items-stretch">
-          <div className="lg:col-span-4 p-6 md:p-8 flex flex-col justify-between border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20]">
+          <div className="lg:col-span-4 p-4 sm:p-6 md:p-8 flex flex-col justify-between border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20]">
             <div>
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#B84724] mb-2">
                 Carioca Clan Archive

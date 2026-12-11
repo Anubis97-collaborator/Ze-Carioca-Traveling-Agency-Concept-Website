@@ -88,7 +88,7 @@ export function PackingChecklist({
   };
 
   return (
-    <div className="bg-white border-[1.5px] border-[#1B2B20] p-6 md:p-8">
+    <div className="bg-white border-[1.5px] border-[#1B2B20] p-4 sm:p-6 md:p-8">
       <div className="flex flex-wrap items-baseline justify-between gap-4 pb-5 border-b-[1.5px] border-[#1B2B20]">
         <div>
           <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#B84724] mb-1">

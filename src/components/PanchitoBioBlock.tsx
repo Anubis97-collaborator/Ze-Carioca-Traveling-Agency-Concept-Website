@@ -74,8 +74,8 @@ export function PanchitoBioBlock({ onPlanWithPanchito }: PanchitoBioBlockProps) 
         className="grid lg:grid-cols-12 border-[1.5px] border-[#1B2B20] bg-white items-stretch"
       >
         {/* Left Column: Portrait & Official Mexico Dossier */}
-        <div className="lg:col-span-5 flex flex-col bg-[#EFE9DB] border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20]">
-          <div className="bg-[#FAF7F0] p-6 flex items-center justify-center border-b-[1.5px] border-[#1B2B20] min-h-[290px]">
+        <div className="lg:col-span-5 flex flex-col bg-[#EFE9DB] border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20] min-w-0">
+          <div className="bg-[#FAF7F0] p-4 sm:p-6 flex items-center justify-center border-b-[1.5px] border-[#1B2B20] min-h-[260px] sm:min-h-[290px]">
             <ResilientImage
               src={PANCHITO_BIO.profileImage}
               fallbackSrc={PANCHITO_BIO.profileFallback}
@@ -87,7 +87,7 @@ export function PanchitoBioBlock({ onPlanWithPanchito }: PanchitoBioBlockProps) 
             />
           </div>
 
-          <div className="p-6 md:p-7 flex-1 flex flex-col justify-between">
+          <div className="p-4 sm:p-6 md:p-7 flex-1 flex flex-col justify-between">
             <div>
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#B84724] mb-3">
                 Official Mexico Dossier
@@ -96,10 +96,10 @@ export function PanchitoBioBlock({ onPlanWithPanchito }: PanchitoBioBlockProps) 
                 {PANCHITO_BIO.vitalStats.map((stat) => (
                   <div
                     key={stat.label}
-                    className="py-3 first:pt-0 last:pb-0 flex items-baseline justify-between gap-4"
+                    className="py-3 first:pt-0 last:pb-0 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"
                   >
                     <dt className="font-mono text-xs text-[#1B2B20]/70 shrink-0">{stat.label}</dt>
-                    <dd className="font-medium text-[#1B2B20] text-right tabular-nums">
+                    <dd className="font-medium text-[#1B2B20] text-left sm:text-right tabular-nums min-w-0">
                       {stat.value}
                     </dd>
                   </div>
@@ -114,7 +114,7 @@ export function PanchitoBioBlock({ onPlanWithPanchito }: PanchitoBioBlockProps) 
         </div>
 
         {/* Right Column: Charro Vermilion & Brass Gold Interactive Profile */}
-        <div className="lg:col-span-7 flex flex-col justify-between bg-[#B84724] text-[#F8F5EE] p-6 md:p-8">
+        <div className="lg:col-span-7 flex flex-col justify-between bg-[#B84724] text-[#F8F5EE] p-4 sm:p-6 md:p-8 min-w-0">
           <div>
             <div
               role="tablist"
@@ -128,7 +128,7 @@ export function PanchitoBioBlock({ onPlanWithPanchito }: PanchitoBioBlockProps) 
                   role="tab"
                   aria-selected={activeTab.id === tab.id}
                   onClick={() => setActiveTabId(tab.id)}
-                  className={`px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.06em] border transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDAA33] ${
+                  className={`px-3 py-2 min-h-[40px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] border transition-colors whitespace-normal sm:whitespace-nowrap text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDAA33] ${
                     activeTab.id === tab.id
                       ? 'bg-[#DDAA33] text-[#1B2B20] border-[#1B2B20]'
                       : 'bg-[#99391B] text-[#F8F5EE] border-white/25 hover:bg-[#1B2B20] hover:text-white'
@@ -308,7 +308,7 @@ export function PanchitoBioBlock({ onPlanWithPanchito }: PanchitoBioBlockProps) 
                   </div>
                 </div>
 
-                <div className="mt-4 grid grid-cols-3 gap-3">
+                <div className="mt-4 grid grid-cols-1 min-[440px]:grid-cols-3 gap-2.5 sm:gap-3">
                   {PANCHITO_LIFESTYLE_SCENES.map((scene, index) => {
                     const isSelected = index === activeSceneIndex;
                     return (
@@ -378,7 +378,7 @@ export function PanchitoBioBlock({ onPlanWithPanchito }: PanchitoBioBlockProps) 
               <button
                 type="button"
                 onClick={onPlanWithPanchito}
-                className="px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#1B2B20] bg-[#DDAA33] hover:bg-[#E8BA4A] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#B84724] focus-visible:ring-[#DDAA33]"
+                className="w-full sm:w-auto text-center px-5 py-2.5 min-h-[42px] font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#1B2B20] bg-[#DDAA33] hover:bg-[#E8BA4A] border-[1.5px] border-[#1B2B20] transition-colors whitespace-normal sm:whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-[#B84724] focus-visible:ring-[#DDAA33]"
               >
                 Tour Mexico with Panchito
               </button>
@@ -389,7 +389,7 @@ export function PanchitoBioBlock({ onPlanWithPanchito }: PanchitoBioBlockProps) 
 
       {/* Synchronized Family Lineage Showcase */}
       <div className="mt-8 bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] grid lg:grid-cols-12 items-stretch">
-        <div className="lg:col-span-4 p-6 md:p-8 flex flex-col justify-between border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20]">
+        <div className="lg:col-span-4 p-4 sm:p-6 md:p-8 flex flex-col justify-between border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20]">
           <div>
             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#B84724] mb-2">
               Quintero-Gonzalez Clan Archive

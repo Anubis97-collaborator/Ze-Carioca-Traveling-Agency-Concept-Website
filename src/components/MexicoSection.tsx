@@ -176,8 +176,8 @@ export function MexicoSection({
   };
 
   return (
-    <section id="mexico" className="py-20 bg-white border-t-[1.5px] border-[#1B2B20]">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="mexico" className="py-16 md:py-20 bg-white border-t-[1.5px] border-[#1B2B20]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         {/* Synchronized Panchito Pistoles Profile Dossier, Wardrobe, Lifestyle & Lineage */}
         <PanchitoBioBlock
           onPlanWithPanchito={() =>
@@ -187,8 +187,8 @@ export function MexicoSection({
 
         {/* 3-Wing Mexico Routes Toolbar */}
         <div className="mt-16 pt-16 border-t-[1.5px] border-[#1B2B20]">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 pb-6 border-b-[1.5px] border-[#1B2B20] bg-[#FAF7F0] px-6 py-5 border-[1.5px]">
-            <div className="max-w-2xl">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 pb-6 border-b-[1.5px] border-[#1B2B20] bg-[#FAF7F0] px-4 sm:px-6 py-4 sm:py-5 border-[1.5px]">
+            <div className="max-w-2xl min-w-0">
               <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#B84724] mb-2">
                 05 · Three Distinct Wings of Mexico · 1940s Field Archives
               </p>
@@ -200,7 +200,7 @@ export function MexicoSection({
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
               <div
                 role="group"
                 aria-label="Filter Mexico wings"
@@ -218,7 +218,7 @@ export function MexicoSection({
                     key={tab.id}
                     type="button"
                     onClick={() => setFilterCategory(tab.id)}
-                    className={`px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] border border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B84724] ${
+                    className={`px-3 py-2 min-h-[38px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] border border-[#1B2B20] transition-colors whitespace-normal sm:whitespace-nowrap text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B84724] ${
                       filterCategory === tab.id
                         ? 'bg-[#1B2B20] text-[#F8F5EE]'
                         : 'bg-white text-[#1B2B20] hover:bg-[#EFE9DB]'
@@ -275,7 +275,7 @@ export function MexicoSection({
               return (
                 <div
                   key={wing.id}
-                  className="bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] p-6 md:p-8"
+                  className="bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] p-4 sm:p-6 md:p-8"
                 >
                   {/* Wing Header & Curatorial Pillar Summary */}
                   <div className="grid lg:grid-cols-12 gap-6 pb-8 border-b-[1.5px] border-[#1B2B20] items-start">
@@ -320,7 +320,7 @@ export function MexicoSection({
                   </div>
 
                   {/* Wing Destination Routes Grid */}
-                  <div className="mt-8 grid md:grid-cols-2 gap-8">
+                  <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
                     {wingDestinations.map((dest) => {
                       const isSelected = selectedMexicoId === dest.id;
                       const pricing = computePackageTotal(dest.priceUsd, dest.priceMxn);
@@ -328,7 +328,7 @@ export function MexicoSection({
                       return (
                         <article
                           key={dest.id}
-                          className={`bg-white flex flex-col justify-between transition-colors border-[1.5px] ${
+                          className={`bg-white flex flex-col justify-between transition-colors border-[1.5px] min-w-0 ${
                             isSelected
                               ? 'border-[#B84724] ring-1 ring-[#B84724]'
                               : 'border-[#1B2B20] hover:border-[#B84724]'
@@ -344,7 +344,7 @@ export function MexicoSection({
                                 className="w-full h-full object-cover"
                                 fallbackTitle={dest.title}
                               />
-                              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1B2B20]/95 via-[#1B2B20]/55 to-transparent px-5 py-3.5">
+                              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1B2B20]/95 via-[#1B2B20]/55 to-transparent px-4 sm:px-5 py-3.5">
                                 <p className="font-mono text-[11px] font-bold text-[#DDAA33] truncate">
                                   {dest.archiveCaption}
                                 </p>
@@ -354,12 +354,12 @@ export function MexicoSection({
                               </div>
                             </div>
 
-                            <div className="p-6 md:p-7">
+                            <div className="p-4 sm:p-6 md:p-7">
                               <div className="flex items-center justify-between gap-3 text-xs text-[#425246] pb-3 border-b border-[#1B2B20]/15">
-                                <span className="font-mono font-bold text-[#B84724] tabular-nums">
+                                <span className="font-mono font-bold text-[#B84724] tabular-nums shrink-0">
                                   {dest.code} · {dest.durationDays} DAYS
                                 </span>
-                                <span className="font-mono text-[11px] uppercase tracking-[0.06em] truncate">
+                                <span className="font-mono text-[11px] uppercase tracking-[0.06em] truncate min-w-0 text-right">
                                   {dest.region}
                                 </span>
                               </div>
@@ -396,33 +396,33 @@ export function MexicoSection({
 
                               {/* Wildlife, Food & Hotel Snapshot */}
                               <dl className="mt-5 pt-4 border-t border-[#1B2B20]/15 space-y-2 text-xs">
-                                <div className="flex items-start gap-2 text-[#1B2B20]">
+                                <div className="flex flex-col min-[420px]:flex-row items-start gap-1 min-[420px]:gap-2 text-[#1B2B20]">
                                   <dt className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-[#164E36] shrink-0">
                                     <Binoculars className="w-3.5 h-3.5" aria-hidden="true" />
                                     Wildlife:
                                   </dt>
-                                  <dd className="text-[#425246]">{dest.wildlifeHighlight}</dd>
+                                  <dd className="text-[#425246] min-w-0">{dest.wildlifeHighlight}</dd>
                                 </div>
-                                <div className="flex items-start gap-2 text-[#1B2B20]">
+                                <div className="flex flex-col min-[420px]:flex-row items-start gap-1 min-[420px]:gap-2 text-[#1B2B20]">
                                   <dt className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-[#B84724] shrink-0">
                                     <Utensils className="w-3.5 h-3.5" aria-hidden="true" />
                                     Food:
                                   </dt>
-                                  <dd className="text-[#425246]">{dest.foodHighlight}</dd>
+                                  <dd className="text-[#425246] min-w-0">{dest.foodHighlight}</dd>
                                 </div>
-                                <div className="flex items-start gap-2 text-[#1B2B20]">
+                                <div className="flex flex-col min-[420px]:flex-row items-start gap-1 min-[420px]:gap-2 text-[#1B2B20]">
                                   <dt className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-[#1B2B20] shrink-0">
                                     <BedDouble className="w-3.5 h-3.5" aria-hidden="true" />
                                     Stay:
                                   </dt>
-                                  <dd className="text-[#425246]">{dest.recommendedHotel}</dd>
+                                  <dd className="text-[#425246] min-w-0">{dest.recommendedHotel}</dd>
                                 </div>
                               </dl>
                             </div>
                           </div>
 
-                          <div className="px-6 md:px-7 py-5 bg-[#FAF7F0] border-t-[1.5px] border-[#1B2B20] flex items-center justify-between gap-4">
-                            <div>
+                          <div className="px-4 sm:px-6 md:px-7 py-4 sm:py-5 bg-[#FAF7F0] border-t-[1.5px] border-[#1B2B20] flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+                            <div className="min-w-0">
                               <span className="block font-mono text-[11px] text-[#425246] tabular-nums">
                                 Base {formatMoney(dest.priceUsd, dest.priceMxn)}{' '}
                                 {pricing.deltaUsd > 0 && (
@@ -444,7 +444,7 @@ export function MexicoSection({
                             <button
                               type="button"
                               onClick={() => onSelectMexicoDestination(dest.id)}
-                              className={`px-5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] border-[1.5px] border-[#1B2B20] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B84724] ${
+                              className={`w-full sm:w-auto text-center px-5 py-2.5 min-h-[42px] font-mono text-[11px] font-bold uppercase tracking-[0.08em] border-[1.5px] border-[#1B2B20] transition-colors duration-150 whitespace-normal sm:whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B84724] ${
                                 isSelected
                                   ? 'bg-[#B84724] text-white hover:bg-[#99391B]'
                                   : 'bg-[#1B2B20] text-[#F8F5EE] hover:bg-[#164E36]'
@@ -503,17 +503,17 @@ export function MexicoSection({
                           </div>
                         </div>
 
-                        <div className="grid md:grid-cols-3 gap-6">
-                          {YUCATAN_LODGES.map((lodge) => {
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6">
+                          {YUCATAN_LODGES.map((lodge, lodgeIdx) => {
                             const isLodgeSelected = activeYucatanLodge.id === lodge.id;
                             return (
                               <article
                                 key={lodge.id}
-                                className={`bg-white flex flex-col justify-between border-[1.5px] transition-colors ${
+                                className={`bg-white flex flex-col justify-between border-[1.5px] transition-colors min-w-0 ${
                                   isLodgeSelected
                                     ? 'border-[#164E36] ring-1 ring-[#164E36]'
                                     : 'border-[#1B2B20] hover:border-[#164E36]'
-                                }`}
+                                } ${lodgeIdx === 2 ? 'md:col-span-2 lg:col-span-1' : ''}`}
                               >
                                 <div>
                                   <div className="aspect-[4/3] w-full overflow-hidden bg-[#EFE9DB] border-b-[1.5px] border-[#1B2B20]">
@@ -562,7 +562,7 @@ export function MexicoSection({
                                   </div>
                                 </div>
 
-                                <div className="px-5 py-4 bg-[#FAF7F0] border-t-[1.5px] border-[#1B2B20] flex items-center justify-between gap-3">
+                                <div className="px-4 sm:px-5 py-4 bg-[#FAF7F0] border-t-[1.5px] border-[#1B2B20] flex flex-wrap items-center justify-between gap-3">
                                   <div>
                                     <span className="block font-mono text-[11px] text-[#425246] tabular-nums">
                                       {yucatanNights}-night stay
@@ -577,7 +577,7 @@ export function MexicoSection({
                                   <button
                                     type="button"
                                     onClick={() => onSelectYucatanLodge(lodge.id)}
-                                    className={`px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.06em] border border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                                    className={`px-3.5 py-2 min-h-[40px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] border border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                                       isLodgeSelected
                                         ? 'bg-[#164E36] text-white hover:bg-[#103A28]'
                                         : 'bg-white text-[#1B2B20] hover:bg-[#EFE9DB]'
@@ -593,7 +593,7 @@ export function MexicoSection({
                       </div>
 
                       {/* 3B: Interactive Yucatan Jungle & Mayan City Activities */}
-                      <div className="bg-white border-[1.5px] border-[#1B2B20] p-6">
+                      <div className="bg-white border-[1.5px] border-[#1B2B20] p-4 sm:p-6">
                         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b-[1.5px] border-[#1B2B20]">
                           <div>
                             <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#164E36] mb-1">
@@ -689,7 +689,7 @@ export function MexicoSection({
                           <button
                             type="button"
                             onClick={() => onSelectMexicoDestination(selectedMayanRoute.id)}
-                            className="px-5 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-white bg-[#164E36] hover:bg-[#103A28] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36]"
+                            className="w-full sm:w-auto text-center px-5 py-2.5 min-h-[42px] font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-white bg-[#164E36] hover:bg-[#103A28] border-[1.5px] border-[#1B2B20] transition-colors whitespace-normal sm:whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36]"
                           >
                             Book Yucatan Mayan Package
                           </button>

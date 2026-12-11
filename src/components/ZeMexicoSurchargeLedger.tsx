@@ -189,11 +189,11 @@ export function ZeMexicoSurchargeLedger({
   };
 
   return (
-    <div className="mt-12 bg-[#164E36] text-[#F8F5EE] border-[1.5px] border-[#1B2B20] p-6 md:p-8">
+    <div className="mt-12 bg-[#164E36] text-[#F8F5EE] border-[1.5px] border-[#1B2B20] p-4 sm:p-6 md:p-8">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-white/20">
-        <div className="max-w-2xl">
+        <div className="max-w-2xl min-w-0">
           <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#DDAA33] mb-1.5">
-            <Feather className="w-3.5 h-3.5" aria-hidden="true" />
+            <Feather className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
             Duckburg, Women, Kids &amp; Family Pricing · Ze Carioca&rsquo;s Travel Roster
           </p>
           <h4 className="font-display text-2xl md:text-3xl font-bold text-[#F8F5EE] leading-tight">
@@ -208,11 +208,11 @@ export function ZeMexicoSurchargeLedger({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto shrink-0">
           <button
             type="button"
             onClick={onSelectAllBirdFees}
-            className="px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#1B2B20] bg-[#DDAA33] hover:bg-[#E8BA4A] border border-[#1B2B20] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="w-full min-[420px]:w-auto text-center px-3.5 py-2.5 min-h-[40px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#1B2B20] bg-[#DDAA33] hover:bg-[#E8BA4A] border border-[#1B2B20] transition-colors whitespace-normal sm:whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             Charge All 6 (+{formatMoney(260, 5200)})
           </button>
@@ -223,7 +223,7 @@ export function ZeMexicoSurchargeLedger({
               selectedBirdFeeIds.length === DEFAULT_MEXICO_BIRD_FEE_IDS.length &&
               DEFAULT_MEXICO_BIRD_FEE_IDS.every((id) => selectedBirdFeeIds.includes(id))
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#F8F5EE] bg-[#103A28] hover:bg-[#0D3021] disabled:opacity-50 border border-white/30 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDAA33]"
+            className="w-full min-[420px]:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[40px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#F8F5EE] bg-[#103A28] hover:bg-[#0D3021] disabled:opacity-50 border border-white/30 transition-colors whitespace-normal sm:whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDAA33]"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Ze&rsquo;s Defaults
@@ -274,15 +274,22 @@ export function ZeMexicoSurchargeLedger({
               {activeProfile.zeMarkupLabel}
             </span>
           </div>
-          <div className="grid md:grid-cols-3 gap-4">
-            {gougeProfiles.map(renderProfileCard)}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {gougeProfiles.map((profile, idx) => (
+              <div
+                key={profile.id}
+                className={idx === 2 ? 'md:col-span-2 lg:col-span-1 flex [&>*]:w-full' : 'flex [&>*]:w-full'}
+              >
+                {renderProfileCard(profile)}
+              </div>
+            ))}
           </div>
         </div>
       </div>
 
       {/* Step 2: Perks / Exclusive Fees Breakdown + Live Yucatan Quote */}
       <div className="mt-6 grid lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-7 bg-[#103A28] border-[1.5px] border-white/25 p-5 flex flex-col justify-between">
+        <div className="lg:col-span-7 bg-[#103A28] border-[1.5px] border-white/25 p-4 sm:p-5 flex flex-col justify-between min-w-0">
           <div>
             <p className="font-mono text-[11px] font-bold text-[#DDAA33] uppercase tracking-[0.12em]">
               2 · {activeProfile.name} ·{' '}
@@ -329,27 +336,27 @@ export function ZeMexicoSurchargeLedger({
         </div>
 
         {/* Live Yucatan Billing Preview Calculator */}
-        <div className="lg:col-span-5 bg-[#0A261A] border-[1.5px] border-white/25 p-5 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-[#0A261A] border-[1.5px] border-white/25 p-4 sm:p-5 flex flex-col justify-between min-w-0">
           <div>
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
               <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#DDAA33] uppercase tracking-[0.12em]">
-                <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
+                <Calculator className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 Live Yucatan Sample ({activeProfile.shortLabel} · {partySize}x)
               </p>
             </div>
 
             <dl className="mt-3 space-y-2 text-xs">
               <div className="flex items-baseline justify-between gap-3 text-[#E4EFE7]">
-                <dt>
+                <dt className="min-w-0">
                   Mayan expedition ({partySize}{' '}
                   {partySize === 1 ? 'traveler' : 'travelers'})
                 </dt>
-                <dd className="font-mono tabular-nums">
+                <dd className="font-mono tabular-nums shrink-0">
                   {formatMoney(tourBaseGroupUsd, tourBaseGroupMxn)}
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-3 text-[#E4EFE7]">
-                <dt className="truncate">
+                <dt className="truncate min-w-0">
                   {yucatanLodgeName} ({yucatanNights}N)
                 </dt>
                 <dd className="font-mono tabular-nums shrink-0">
@@ -357,10 +364,10 @@ export function ZeMexicoSurchargeLedger({
                 </dd>
               </div>
               <div className="flex items-baseline justify-between gap-3 text-[#E4EFE7]">
-                <dt>
+                <dt className="min-w-0">
                   Jungle activities ({selectedYucatanActivityCount} &times; {partySize}x)
                 </dt>
-                <dd className="font-mono tabular-nums">
+                <dd className="font-mono tabular-nums shrink-0">
                   {formatMoney(activitiesGroupUsd, activitiesGroupMxn)}
                 </dd>
               </div>
@@ -369,14 +376,14 @@ export function ZeMexicoSurchargeLedger({
                   activeProfile.birdTariffsWaived ? 'text-[#9FE2B4]' : 'text-[#DDAA33]'
                 }`}
               >
-                <dt>
+                <dt className="min-w-0">
                   Avian bird tariffs (
                   {activeProfile.birdTariffsWaived
                     ? 'Waived'
                     : `${activeBirdFees.length}/6 active`}
                   )
                 </dt>
-                <dd className="font-mono tabular-nums">
+                <dd className="font-mono tabular-nums shrink-0">
                   {activeProfile.birdTariffsWaived
                     ? '$0'
                     : `+${formatMoney(birdGroupUsd, birdGroupMxn)}`}
@@ -384,8 +391,8 @@ export function ZeMexicoSurchargeLedger({
               </div>
               {exclusiveGroupUsd > 0 && (
                 <div className="flex items-baseline justify-between gap-3 text-[#DDAA33]">
-                  <dt>{activeProfile.shortLabel} exclusive fees</dt>
-                  <dd className="font-mono tabular-nums">
+                  <dt className="min-w-0">{activeProfile.shortLabel} exclusive fees</dt>
+                  <dd className="font-mono tabular-nums shrink-0">
                     +{formatMoney(exclusiveGroupUsd, exclusiveGroupMxn)}
                   </dd>
                 </div>
@@ -395,14 +402,14 @@ export function ZeMexicoSurchargeLedger({
                   isDiscount ? 'text-[#9FE2B4]' : 'text-[#DDAA33]'
                 }`}
               >
-                <dt>
+                <dt className="min-w-0">
                   {isDiscount
                     ? `Courtesy / Family Savings (${Math.abs(
                         Math.round(activeProfile.zeMarkupRate * 100)
                       )}% off)`
                     : `Ze’s ${Math.round(activeProfile.zeMarkupRate * 100)}% Duckburg multiplier`}
                 </dt>
-                <dd className="font-mono tabular-nums">
+                <dd className="font-mono tabular-nums shrink-0">
                   {rateAdjustmentUsd < 0
                     ? `-${formatMoney(rateAdjustmentUsd, rateAdjustmentMxn)}`
                     : `+${formatMoney(rateAdjustmentUsd, rateAdjustmentMxn)}`}
@@ -411,7 +418,7 @@ export function ZeMexicoSurchargeLedger({
             </dl>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-white/25 flex items-baseline justify-between gap-3">
+          <div className="mt-4 pt-3 border-t border-white/25 flex flex-wrap items-baseline justify-between gap-3">
             <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#F8F5EE]">
               Yucatan Total ({partySize} {partySize === 1 ? 'Guest' : 'Guests'}):
             </span>

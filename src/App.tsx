@@ -394,11 +394,11 @@ export default function App() {
 
       <main className="flex-1">
         {/* Broadsheet Hero Dossier */}
-        <section className="max-w-7xl mx-auto px-6 pt-8 pb-14 md:pt-12 md:pb-16">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 pb-12 md:pt-12 md:pb-16">
           <div className="border-[1.5px] border-[#1B2B20] bg-white grid lg:grid-cols-12 items-stretch">
             {/* Left Broadsheet Dossier Column (Variation 1 left panel essence) */}
             <div className="lg:col-span-5 bg-[#EFE9DB] border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20] flex flex-col justify-between">
-              <div className="p-6 md:p-8 border-b-[1.5px] border-[#1B2B20]">
+              <div className="p-4 sm:p-6 md:p-8 border-b-[1.5px] border-[#1B2B20]">
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#B84724] mb-3">
                   Dossier 01 · Rio de Janeiro · Est. 1942
                 </p>
@@ -465,7 +465,7 @@ export default function App() {
               </div>
 
               {/* Vault Dispatch Banner */}
-              <div className="bg-[#1B2B20] text-[#F8F5EE] px-5 py-4 flex items-center justify-between gap-4">
+              <div className="bg-[#1B2B20] text-[#F8F5EE] px-4 sm:px-5 py-4 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-white truncate">
                     Google Drive Travel Vault
@@ -476,7 +476,7 @@ export default function App() {
                 </div>
                 <a
                   href="#drive-vault"
-                  className="px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1B2B20] bg-[#DDAA33] hover:bg-[#E8BA4A] border border-[#1B2B20] whitespace-nowrap shrink-0 transition-colors"
+                  className="px-3 py-2 font-mono text-[11px] font-bold uppercase tracking-wider text-[#1B2B20] bg-[#DDAA33] hover:bg-[#E8BA4A] border border-[#1B2B20] whitespace-nowrap shrink-0 transition-colors"
                 >
                   Open Vault
                 </a>
@@ -484,8 +484,8 @@ export default function App() {
             </div>
 
             {/* Right Dominant Copacabana Visual Frame */}
-            <div className="lg:col-span-7 flex flex-col">
-              <div className="relative flex-1 bg-[#EFE9DB] min-h-[300px] lg:min-h-[440px]">
+            <div className="lg:col-span-7 flex flex-col min-w-0">
+              <div className="relative flex-1 bg-[#EFE9DB] min-h-[260px] sm:min-h-[300px] lg:min-h-[440px]">
                 <ResilientImage
                   src={AGENCY_IMAGES.heroCopacabana}
                   alt="Rio de Janeiro Copacabana Beach promenade and Sugarloaf Mountain at golden hour"
@@ -493,19 +493,19 @@ export default function App() {
                   className="w-full h-full lg:h-full object-cover"
                   fallbackTitle="Copacabana Promenade · Rio de Janeiro"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-5 md:p-6">
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 sm:p-5 md:p-6">
                   <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#DDAA33]">
                     Copacabana Boardwalk · Guanabara Bay · Year-Round Departures
                   </p>
                 </div>
               </div>
 
-              <div className="bg-[#FAF7F0] border-t-[1.5px] border-[#1B2B20] px-6 py-4 flex flex-wrap items-center justify-between gap-4">
-                <div className="font-mono text-xs text-[#1B2B20]">
+              <div className="bg-[#FAF7F0] border-t-[1.5px] border-[#1B2B20] px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+                <div className="font-mono text-xs text-[#1B2B20] min-w-0">
                   <span className="font-bold text-[#B84724]">ACTIVE LEDGER:</span>{' '}
-                  <span>{tripSnapshot.itineraryTitle}</span>
+                  <span className="break-words">{tripSnapshot.itineraryTitle}</span>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 shrink-0">
                   <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#1B2B20]/70">
                     {currency}
                   </span>
@@ -522,12 +522,12 @@ export default function App() {
           </div>
         </section>
 
-        <div className="max-w-7xl mx-auto px-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
           <div className="copacabana-wave-divider" aria-hidden="true" />
         </div>
 
         {/* Section 1: Curated Packages, Aerial Approach & Ze Carioca Host */}
-        <section id="experiences" className="max-w-7xl mx-auto px-6 py-20">
+        <section id="experiences" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-20">
           <div className="mb-8">
             <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#B84724] mb-2">
               01 · Curated Brazilian Escapes
@@ -538,12 +538,12 @@ export default function App() {
           </div>
 
           {/* Variation 1 Sub-Nav Bar */}
-          <div className="bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] px-5 py-3.5 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] px-4 sm:px-5 py-3.5 mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <span className="font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#1B2B20]">
               Select Itinerary Category:
             </span>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3 w-full lg:w-auto">
               <div
                 role="group"
                 aria-label="Filter Rio packages"
@@ -609,8 +609,8 @@ export default function App() {
                   fallbackTitle="On Approach to Rio by LATAM Brasil"
                 />
               </div>
-              <div className="p-5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-t-[1.5px] border-[#1B2B20] bg-[#FAF7F0]">
-                <div>
+              <div className="p-4 sm:p-5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-t-[1.5px] border-[#1B2B20] bg-[#FAF7F0]">
+                <div className="min-w-0">
                   <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#B84724] mb-1">
                     Flight Approach · LATAM Brasil · Window Seat Included
                   </p>
@@ -618,13 +618,13 @@ export default function App() {
                     On Approach to Rio from the air
                   </h3>
                 </div>
-                <span className="font-mono text-xs font-bold text-[#164E36] tabular-nums whitespace-nowrap shrink-0">
+                <span className="font-mono text-xs font-bold text-[#164E36] tabular-nums sm:whitespace-nowrap shrink-0">
                   GIG Terminal · 20 min to Beach
                 </span>
               </div>
             </div>
 
-            <div className="lg:col-span-4 bg-[#EFE9DB] p-6 md:p-7 flex flex-col justify-between">
+            <div className="lg:col-span-4 bg-[#EFE9DB] p-4 sm:p-6 md:p-7 flex flex-col justify-between">
               <div>
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#B84724] mb-2">
                   Duckburg Charter Desk
@@ -665,23 +665,23 @@ export default function App() {
           </div>
 
           {/* Interactive Rio City Packages Broadsheet Grid */}
-          {filteredPackages.some((pkg) => !pkg.image) && (
-            <div className="grid md:grid-cols-3 border-[1.5px] border-[#1B2B20] bg-white divide-y-[1.5px] md:divide-y-0 md:divide-x-[1.5px] divide-[#1B2B20]">
-              {filteredPackages
-                .filter((pkg) => !pkg.image)
-                .map((pkg) => (
+          {filteredPackages.some((pkg) => !pkg.image) && (() => {
+            const rioCityPackages = filteredPackages.filter((pkg) => !pkg.image);
+            return (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {rioCityPackages.map((pkg, idx) => (
                   <article
                     key={pkg.id}
-                    className={`p-6 flex flex-col justify-between transition-colors ${
-                      selectedPackageId === pkg.id ? 'bg-[#FAF7F0]' : 'bg-white'
-                    }`}
+                    className={`p-4 sm:p-6 border-[1.5px] border-[#1B2B20] flex flex-col justify-between transition-colors ${
+                      selectedPackageId === pkg.id ? 'bg-[#FAF7F0] ring-1 ring-[#164E36]' : 'bg-white'
+                    } ${rioCityPackages.length === 3 && idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''}`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-3 font-mono text-[11px] pb-3 border-b border-[#1B2B20]/20">
-                        <span className="font-bold text-[#B84724] tabular-nums">
+                        <span className="font-bold text-[#B84724] tabular-nums shrink-0">
                           {pkg.code} · {pkg.durationDays} DAYS
                         </span>
-                        <span className="text-[#1B2B20]/75 truncate">{pkg.route}</span>
+                        <span className="text-[#1B2B20]/75 truncate min-w-0 text-right">{pkg.route}</span>
                       </div>
 
                       <h3 className="mt-4 font-display text-2xl font-bold text-[#1B2B20] leading-tight">
@@ -703,7 +703,7 @@ export default function App() {
                       </ul>
                     </div>
 
-                    <div className="mt-6 pt-4 border-t border-[#1B2B20]/20 flex items-center justify-between gap-4">
+                    <div className="mt-6 pt-4 border-t border-[#1B2B20]/20 flex flex-wrap items-center justify-between gap-3">
                       <div>
                         <span className="block font-mono text-[10px] uppercase tracking-wider text-[#1B2B20]/70">
                           Per traveler
@@ -716,7 +716,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => scrollToBooking(pkg.id)}
-                        className={`px-4 py-2 font-mono text-xs font-bold uppercase tracking-wider border-[1.5px] border-[#1B2B20] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36] ${
+                        className={`px-4 py-2.5 min-h-[42px] font-mono text-xs font-bold uppercase tracking-wider border-[1.5px] border-[#1B2B20] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36] ${
                           selectedPackageId === pkg.id
                             ? 'bg-[#164E36] text-white hover:bg-[#103A28]'
                             : 'bg-white text-[#1B2B20] hover:bg-[#EFE9DB]'
@@ -727,8 +727,9 @@ export default function App() {
                     </div>
                   </article>
                 ))}
-            </div>
-          )}
+              </div>
+            );
+          })()}
 
           {/* Regional Brazil Expeditions: Bahia by Train & Primary Amazon */}
           {filteredPackages.some((pkg) => Boolean(pkg.image)) && (
@@ -742,18 +743,18 @@ export default function App() {
                 </h3>
               </div>
 
-              <div className="grid md:grid-cols-2 border-[1.5px] border-[#1B2B20] bg-white divide-y-[1.5px] md:divide-y-0 md:divide-x-[1.5px] divide-[#1B2B20]">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {filteredPackages
                   .filter((pkg) => Boolean(pkg.image))
                   .map((pkg) => (
                     <article
                       key={pkg.id}
-                      className={`flex flex-col justify-between transition-colors ${
-                        selectedPackageId === pkg.id ? 'bg-[#FAF7F0]' : 'bg-white'
+                      className={`border-[1.5px] border-[#1B2B20] flex flex-col justify-between transition-colors ${
+                        selectedPackageId === pkg.id ? 'bg-[#FAF7F0] ring-1 ring-[#164E36]' : 'bg-white'
                       }`}
                     >
                       <div>
-                        <div className="p-5 pb-0">
+                        <div className="p-4 sm:p-5 pb-0">
                           <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EFE9DB] border border-[#1B2B20]">
                             <ResilientImage
                               src={pkg.image || ''}
@@ -771,12 +772,12 @@ export default function App() {
                           </div>
                         </div>
 
-                        <div className="p-6">
+                        <div className="p-4 sm:p-6">
                           <div className="flex items-center justify-between gap-3 font-mono text-[11px] pb-3 border-b border-[#1B2B20]/20">
-                            <span className="font-bold text-[#B84724] tabular-nums">
+                            <span className="font-bold text-[#B84724] tabular-nums shrink-0">
                               {pkg.code} · {pkg.durationDays} DAYS
                             </span>
-                            <span className="text-[#1B2B20]/75 truncate">{pkg.route}</span>
+                            <span className="text-[#1B2B20]/75 truncate min-w-0 text-right">{pkg.route}</span>
                           </div>
 
                           {pkg.catchphrase && (
@@ -829,7 +830,7 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="px-6 py-4 bg-[#EFE9DB] border-t border-[#1B2B20]/20 flex items-center justify-between gap-4">
+                      <div className="px-4 sm:px-6 py-4 bg-[#EFE9DB] border-t border-[#1B2B20]/20 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                         <div>
                           <span className="block font-mono text-[10px] uppercase tracking-wider text-[#1B2B20]/70">
                             Per traveler
@@ -842,7 +843,7 @@ export default function App() {
                         <button
                           type="button"
                           onClick={() => scrollToBooking(pkg.id)}
-                          className={`px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider border-[1.5px] border-[#1B2B20] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36] ${
+                          className={`px-4 sm:px-5 py-2.5 min-h-[42px] font-mono text-xs font-bold uppercase tracking-wider border-[1.5px] border-[#1B2B20] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36] ${
                             selectedPackageId === pkg.id
                               ? 'bg-[#164E36] text-white hover:bg-[#103A28]'
                               : 'bg-white text-[#1B2B20] hover:bg-[#FAF7F0]'
@@ -875,11 +876,11 @@ export default function App() {
         />
 
         {/* Section 4: Friendly Squawkers & Natural Beauty */}
-        <section id="wildlife" className="py-20 bg-[#EFE9DB] border-y-[1.5px] border-[#1B2B20]">
-          <div className="max-w-7xl mx-auto px-6">
+        <section id="wildlife" className="py-16 md:py-20 bg-[#EFE9DB] border-y-[1.5px] border-[#1B2B20]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6">
             <div className="grid lg:grid-cols-12 border-[1.5px] border-[#1B2B20] bg-white items-stretch">
-              <div className="lg:col-span-6 p-6 flex flex-col gap-4 border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20]">
-                <div className="relative flex-1 overflow-hidden border border-[#1B2B20] bg-[#FAF7F0] min-h-[280px]">
+              <div className="lg:col-span-6 p-4 sm:p-6 flex flex-col gap-4 border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20]">
+                <div className="relative flex-1 overflow-hidden border border-[#1B2B20] bg-[#FAF7F0] min-h-[240px] sm:min-h-[280px]">
                   <ResilientImage
                     src={activeBird.image}
                     alt={activeBird.imageAlt}
@@ -887,7 +888,7 @@ export default function App() {
                     className="w-full h-full object-cover"
                     fallbackTitle={activeBird.name}
                   />
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-5 py-4">
+                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent px-4 sm:px-5 py-4">
                     <p className="font-display text-lg font-bold text-white">
                       {activeBird.name}
                     </p>
@@ -898,7 +899,7 @@ export default function App() {
                 </div>
 
                 {/* Clickable Bird Photo Strip */}
-                <div className="grid grid-cols-4 gap-2.5" aria-label="Select bird photograph">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5" aria-label="Select bird photograph">
                   {BIRD_SPECIES.map((bird) => {
                     const isSelected = bird.id === activeBird.id;
                     return (
@@ -932,7 +933,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="lg:col-span-6 p-6 md:p-8 flex flex-col justify-between bg-[#FAF7F0]">
+              <div className="lg:col-span-6 p-4 sm:p-6 md:p-8 flex flex-col justify-between bg-[#FAF7F0]">
                 <div>
                   <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#B84724] mb-2">
                     04 · Natural Beauty &amp; Birdlife
@@ -948,7 +949,7 @@ export default function App() {
                 </div>
 
                 {/* Interactive Field Guide Switcher */}
-                <div className="mt-8 bg-white border-[1.5px] border-[#1B2B20] p-6">
+                <div className="mt-8 bg-white border-[1.5px] border-[#1B2B20] p-4 sm:p-6">
                   <div
                     role="tablist"
                     aria-label="Rio birdlife sanctuaries"
@@ -1030,7 +1031,7 @@ export default function App() {
         />
 
         {/* Section 6: Packing List & Traveler Proof */}
-        <section id="packing-list" className="max-w-7xl mx-auto px-6 py-20 border-t-[1.5px] border-[#1B2B20]">
+        <section id="packing-list" className="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-20 border-t-[1.5px] border-[#1B2B20]">
           <div className="max-w-2xl mb-12">
             <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#B84724] mb-2">
               06 · Duckburg Departure Prep
@@ -1041,15 +1042,15 @@ export default function App() {
           </div>
 
           <div className="grid lg:grid-cols-12 gap-8 items-start">
-            <div className="lg:col-span-7">
+            <div className="lg:col-span-7 min-w-0">
               <PackingChecklist
                 items={packingItems}
                 onItemsChange={setPackingItems}
               />
             </div>
 
-            <div className="lg:col-span-5 space-y-6">
-              <div className="bg-white border-[1.5px] border-[#1B2B20] p-6 md:p-7">
+            <div className="lg:col-span-5 space-y-6 min-w-0">
+              <div className="bg-white border-[1.5px] border-[#1B2B20] p-4 sm:p-6 md:p-7">
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#B84724] mb-4">
                   Traveler Notes from Duckburg &amp; Beyond
                 </p>
@@ -1071,7 +1072,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] p-6">
+              <div className="bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] p-4 sm:p-6">
                 <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#164E36] mb-1.5">
                   Official Agency Notice
                 </p>
@@ -1142,8 +1143,8 @@ export default function App() {
 
       {/* Broadsheet Dark Ink Footer */}
       <footer className="bg-[#1B2B20] text-[#F8F5EE] border-t-2 border-[#1B2B20] py-8">
-        <div className="max-w-7xl mx-auto px-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
-          <div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
+          <div className="min-w-0">
             <p className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#DDAA33]">
               Ze Carioca Traveling Agency — Av. Atlantica 1942, Copacabana, Rio de Janeiro
             </p>
@@ -1152,7 +1153,7 @@ export default function App() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#EFE9DB]/80">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#EFE9DB]/80">
             <a href="#experiences" className="hover:text-[#DDAA33] whitespace-nowrap">
               Experiences
             </a>

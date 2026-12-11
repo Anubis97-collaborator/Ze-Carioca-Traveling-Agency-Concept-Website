@@ -137,7 +137,7 @@ export function MexicoAirlinesSection({
       {/* Primary Split: On Approach Aerial Showcase (7 cols) + Airline Carrier & Fare Ledger (5 cols) */}
       <div className="grid lg:grid-cols-12 border-[1.5px] border-[#1B2B20] bg-white items-stretch">
         {/* Left: Featured On Approach Window View + City Approach Switcher Strip */}
-        <div className="lg:col-span-7 flex flex-col justify-between p-5 md:p-6 bg-[#EFE9DB] border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20] gap-4">
+        <div className="lg:col-span-7 flex flex-col justify-between p-4 sm:p-5 md:p-6 bg-[#EFE9DB] border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20] gap-4 min-w-0">
           <div className="bg-white border-[1.5px] border-[#1B2B20] overflow-hidden flex-1 flex flex-col">
             <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#EFE9DB]">
               <ResilientImage
@@ -147,7 +147,7 @@ export function MexicoAirlinesSection({
                 className="w-full h-full object-cover"
                 fallbackTitle={activeRoute.approachHeadline}
               />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-5 md:p-6">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 sm:p-5 md:p-6">
                 <p className="font-mono text-xs font-bold text-[#DDAA33] mb-1">
                   {activeRoute.airlineName} {activeRoute.flightCode} · DBK &rarr;{' '}
                   {activeRoute.airportCode} · {activeRoute.duration}
@@ -158,11 +158,11 @@ export function MexicoAirlinesSection({
               </div>
             </div>
 
-            <div className="p-5 border-t-[1.5px] border-[#1B2B20] flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#FAF7F0]">
-              <p className="text-xs md:text-sm text-[#1B2B20]/85 leading-relaxed">
+            <div className="p-4 sm:p-5 border-t-[1.5px] border-[#1B2B20] flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 bg-[#FAF7F0]">
+              <p className="text-xs md:text-sm text-[#1B2B20]/85 leading-relaxed min-w-0">
                 {activeRoute.approachViewNote}
               </p>
-              <span className="font-mono text-xs font-bold text-[#B84724] whitespace-nowrap shrink-0 tabular-nums">
+              <span className="font-mono text-xs font-bold text-[#B84724] sm:whitespace-nowrap shrink-0 tabular-nums">
                 {activeRoute.aircraft}
               </span>
             </div>
@@ -172,7 +172,7 @@ export function MexicoAirlinesSection({
           <div
             role="tablist"
             aria-label="Select Mexican city On Approach flight"
-            className="grid sm:grid-cols-2 lg:grid-cols-4 gap-2.5"
+            className="grid grid-cols-2 lg:grid-cols-4 gap-2.5"
           >
             {MEXICO_AIRLINE_ROUTES.map((route) => {
               const isSelected = route.id === activeRoute.id;
@@ -226,11 +226,11 @@ export function MexicoAirlinesSection({
         </div>
 
         {/* Right: Airline Fleet Visuals + Ticket Price, Taxes & Fees Calculator */}
-        <div className="lg:col-span-5 bg-[#FAF7F0] flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-[#FAF7F0] flex flex-col justify-between min-w-0">
           <div>
             {/* Dual Airline Fleet Showcase Strip */}
-            <div className="grid grid-cols-2 border-b-[1.5px] border-[#1B2B20] bg-[#EFE9DB]">
-              <div className="relative aspect-[16/9] overflow-hidden border-r-[1.5px] border-[#1B2B20]">
+            <div className="grid grid-cols-1 min-[440px]:grid-cols-2 border-b-[1.5px] border-[#1B2B20] bg-[#EFE9DB]">
+              <div className="relative aspect-[16/9] overflow-hidden border-b-[1.5px] min-[440px]:border-b-0 min-[440px]:border-r-[1.5px] border-[#1B2B20]">
                 <ResilientImage
                   src={MEXICO_AIRLINE_IMAGES.inFlightCarrier}
                   alt="Aeromexico commercial aircraft banking over Mexican volcanic mountain peaks en route from Duckburg"
@@ -260,18 +260,18 @@ export function MexicoAirlinesSection({
               </div>
             </div>
 
-            <div className="p-6">
-              <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#1B2B20]/20">
-                <div>
+            <div className="p-4 sm:p-6">
+              <div className="flex flex-wrap items-start justify-between gap-2 pb-4 border-b border-[#1B2B20]/20">
+                <div className="min-w-0">
                   <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-[#B84724]">
-                    <PlaneLanding className="w-3.5 h-3.5" aria-hidden="true" />
-                    {activeRoute.airportName}
+                    <PlaneLanding className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span className="break-words">{activeRoute.airportName}</span>
                   </p>
                   <h5 className="mt-1 font-display text-2xl font-bold text-[#1B2B20]">
                     Airfare &amp; Airport Fee Breakdown
                   </h5>
                 </div>
-                <span className="font-mono text-[11px] text-[#1B2B20]/75 whitespace-nowrap">
+                <span className="font-mono text-[11px] text-[#1B2B20]/75 sm:whitespace-nowrap">
                   {activeRoute.frequency}
                 </span>
               </div>
@@ -284,7 +284,7 @@ export function MexicoAirlinesSection({
                 <div
                   role="radiogroup"
                   aria-label="Mexico flight cabin class"
-                  className="grid grid-cols-3 gap-2"
+                  className="grid grid-cols-1 min-[420px]:grid-cols-3 gap-2"
                 >
                   {MEXICO_CABIN_CLASSES.map((cabin) => {
                     const active = cabin.id === activeCabin.id;
@@ -357,18 +357,18 @@ export function MexicoAirlinesSection({
               {/* Itemized Airfare + Taxes & Fees */}
               <dl className="mt-4 pt-4 border-t border-[#1B2B20]/20 space-y-2 text-xs">
                 <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[#1B2B20]/80">
+                  <dt className="text-[#1B2B20]/80 min-w-0">
                     One-way Ticket ({activeRoute.flightCode} · DBK &rarr; {activeRoute.airportCode})
                   </dt>
-                  <dd className="font-mono font-bold text-[#1B2B20] tabular-nums">
+                  <dd className="font-mono font-bold text-[#1B2B20] tabular-nums shrink-0">
                     {formatMoney(activeFare.baseUsd, activeFare.baseMxn)}
                   </dd>
                 </div>
 
                 {activeFare.cabinUsd > 0 && (
                   <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-[#1B2B20]/80">Cabin Upgrade ({activeCabin.shortLabel})</dt>
-                    <dd className="font-mono font-bold text-[#1B2B20] tabular-nums">
+                    <dt className="text-[#1B2B20]/80 min-w-0">Cabin Upgrade ({activeCabin.shortLabel})</dt>
+                    <dd className="font-mono font-bold text-[#1B2B20] tabular-nums shrink-0">
                       +{formatMoney(activeFare.cabinUsd, activeFare.cabinMxn)}
                     </dd>
                   </div>
@@ -376,32 +376,32 @@ export function MexicoAirlinesSection({
 
                 {activeFare.bagUsd > 0 && (
                   <div className="flex items-baseline justify-between gap-3">
-                    <dt className="text-[#1B2B20]/80">Checked Luggage / Sombrero Case</dt>
-                    <dd className="font-mono font-bold text-[#1B2B20] tabular-nums">
+                    <dt className="text-[#1B2B20]/80 min-w-0">Checked Luggage / Sombrero Case</dt>
+                    <dd className="font-mono font-bold text-[#1B2B20] tabular-nums shrink-0">
                       +{formatMoney(activeFare.bagUsd, activeFare.bagMxn)}
                     </dd>
                   </div>
                 )}
 
                 <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[#1B2B20]/80">Duckburg Airport Departure Fee (DBK)</dt>
-                  <dd className="font-mono text-[#1B2B20] tabular-nums">
+                  <dt className="text-[#1B2B20]/80 min-w-0">Duckburg Airport Departure Fee (DBK)</dt>
+                  <dd className="font-mono text-[#1B2B20] tabular-nums shrink-0">
                     +{formatMoney(activeRoute.duckburgTaxUsd, activeRoute.duckburgTaxMxn)}
                   </dd>
                 </div>
 
                 <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[#1B2B20]/80">
+                  <dt className="text-[#1B2B20]/80 min-w-0">
                     Mexico Airport Usage Tax (TUA · {activeRoute.airportCode})
                   </dt>
-                  <dd className="font-mono text-[#1B2B20] tabular-nums">
+                  <dd className="font-mono text-[#1B2B20] tabular-nums shrink-0">
                     +{formatMoney(activeRoute.tuaAirportFeeUsd, activeRoute.tuaAirportFeeMxn)}
                   </dd>
                 </div>
 
                 <div className="flex items-baseline justify-between gap-3">
-                  <dt className="text-[#1B2B20]/80">Fuel &amp; Airspace Navigation Surcharge</dt>
-                  <dd className="font-mono text-[#1B2B20] tabular-nums">
+                  <dt className="text-[#1B2B20]/80 min-w-0">Fuel &amp; Airspace Navigation Surcharge</dt>
+                  <dd className="font-mono text-[#1B2B20] tabular-nums shrink-0">
                     +{formatMoney(activeRoute.fuelNavigationUsd, activeRoute.fuelNavigationMxn)}
                   </dd>
                 </div>
@@ -409,11 +409,11 @@ export function MexicoAirlinesSection({
                 {activeFare.fareAdjustmentUsd !== 0 && (
                   <div className="flex items-baseline justify-between gap-3 pt-1 border-t border-dashed border-[#1B2B20]/20">
                     <dt
-                      className={
+                      className={`min-w-0 ${
                         isDiscountTier
                           ? 'font-semibold text-[#164E36]'
                           : 'font-semibold text-[#B84724]'
-                      }
+                      }`}
                     >
                       {activeGuestProfile.shortLabel} Airfare{' '}
                       {isDiscountTier ? 'Courtesy Discount' : 'Surcharge'} (
@@ -421,7 +421,7 @@ export function MexicoAirlinesSection({
                       {Math.round(activeGuestProfile.zeMarkupRate * 100)}%)
                     </dt>
                     <dd
-                      className={`font-mono font-bold tabular-nums ${
+                      className={`font-mono font-bold tabular-nums shrink-0 ${
                         isDiscountTier ? 'text-[#164E36]' : 'text-[#B84724]'
                       }`}
                     >
@@ -437,7 +437,7 @@ export function MexicoAirlinesSection({
             </div>
           </div>
 
-          <div className="px-6 py-4 bg-[#EFE9DB] border-t-[1.5px] border-[#1B2B20] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="px-4 sm:px-6 py-4 bg-[#EFE9DB] border-t-[1.5px] border-[#1B2B20] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <span className="block font-mono text-[10px] uppercase tracking-wider text-[#1B2B20]/70">
                 Per-Traveler Flight Total (Taxes &amp; TUA)
@@ -452,7 +452,7 @@ export function MexicoAirlinesSection({
               onClick={() =>
                 onApplyFlightToBooking(activeRoute.id, activeRoute.linkedMexicoDestinationId)
               }
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white bg-[#1B2B20] hover:bg-[#164E36] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B2B20]"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[42px] font-mono text-xs font-bold uppercase tracking-wider text-white bg-[#1B2B20] hover:bg-[#164E36] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#1B2B20]"
             >
               <Ticket className="w-3.5 h-3.5" aria-hidden="true" />
               Add Flight
