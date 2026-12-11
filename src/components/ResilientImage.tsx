@@ -41,10 +41,10 @@ export function ResilientImage({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center gap-3 bg-[#E9EEEA] text-[#354A40] p-6 text-center ${aspectClassName} ${className}`}
+        className={`flex flex-col items-center justify-center gap-3 bg-[#EFE9DB] text-[#1B2B20] p-6 text-center ${aspectClassName} ${className}`}
       >
-        <ImageOff className="w-7 h-7 text-[#0E6F4E]" aria-hidden="true" />
-        <p className="font-display text-base font-medium text-[#13221C]">
+        <ImageOff className="w-7 h-7 text-[#164E36]" aria-hidden="true" />
+        <p className="font-display text-base font-bold text-[#1B2B20]">
           {fallbackTitle || alt}
         </p>
       </div>

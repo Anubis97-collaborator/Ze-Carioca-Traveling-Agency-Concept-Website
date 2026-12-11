@@ -1392,8 +1392,14 @@ export interface MexicoPaymentRule {
   id: MexicoPaymentMethodId;
   label: string;
   shortLabel: string;
-  feeRate: 0;
+  feeRate: number;
+  ivaTaxRate: number;
+  ishLodgingTaxRate: number;
+  customsClearanceRate: number;
+  customsFixedUsd: number;
+  customsFixedMxn: number;
   panchitoRuleTitle: string;
+  taxBreakdownLabel: string;
   explanation: string;
 }
 
@@ -1403,36 +1409,60 @@ export const MEXICO_PAYMENT_METHODS: MexicoPaymentRule[] = [
     label: 'Cash (Mexican Pesos MXN or USD)',
     shortLabel: 'Cash (MXN / USD)',
     feeRate: 0,
-    panchitoRuleTitle: '0% Fee · Standard Front-Desk Rate',
+    ivaTaxRate: 0.16,
+    ishLodgingTaxRate: 0.035,
+    customsClearanceRate: 0.015,
+    customsFixedUsd: 12,
+    customsFixedMxn: 240,
+    panchitoRuleTitle: '16% IVA · 3.5% ISH · 1.5% Cash Customs ($12 stamp)',
+    taxBreakdownLabel: '0% card fee + 1.5% currency declaration',
     explanation:
-      'Paid directly at hotel reception at the published 1940s rack rate—no envelope tricks and no "Rio laziness surcharge" from Jose.',
+      'Paid at reception with statutory 16% Mexico IVA and 3.5% CDMX lodging tax (ISH), plus a 1.5% foreign banknote customs declaration and $12 port stamp (waived for women, kids & family tiers).',
   },
   {
     id: 'travelers-check',
-    label: "Traveler's Checks (Honored at Bank Parity)",
+    label: "Traveler's Checks (Bank Parity & Notary)",
     shortLabel: "Traveler's Checks",
-    feeRate: 0,
-    panchitoRuleTitle: '0% Fee · Full Bank Parity',
+    feeRate: 0.015,
+    ivaTaxRate: 0.16,
+    ishLodgingTaxRate: 0.035,
+    customsClearanceRate: 0.02,
+    customsFixedUsd: 18,
+    customsFixedMxn: 360,
+    panchitoRuleTitle: '16% IVA · 3.5% ISH · 2% Check Customs + 1.5% Bank ($18)',
+    taxBreakdownLabel: '1.5% bank clearing + 2% negotiable customs tariff',
     explanation:
-      'Unlike Ze’s +4% tram fee in Rio, CDMX hotels endorse and cash traveler’s checks right at the reception cage for zero extra charge.',
+      'Includes 16% IVA, 3.5% ISH lodging tax, 1.5% Banco de Mexico check clearing, and a 2% cross-border negotiable instrument customs tariff plus $18 notary endorsement.',
   },
   {
     id: 'credit-card',
     label: 'Credit Cards (Visa, Mastercard, Amex)',
     shortLabel: 'Credit Cards',
-    feeRate: 0,
-    panchitoRuleTitle: '0% Fee · No Card Machine Markup',
+    feeRate: 0.03,
+    ivaTaxRate: 0.16,
+    ishLodgingTaxRate: 0.035,
+    customsClearanceRate: 0.025,
+    customsFixedUsd: 15,
+    customsFixedMxn: 300,
+    panchitoRuleTitle: '16% IVA · 3.5% ISH · 2.5% Card Customs + 3% FX ($15)',
+    taxBreakdownLabel: '3% FX processing + 2.5% cross-border customs levy',
     explanation:
-      'Panchito keeps reception card terminals stocked and ready—guests pay the exact hotel bill with 0% processing surcharge.',
+      'Applies 16% IVA, 3.5% ISH hospitality tax, 3% international currency FX fee, and a 2.5% cross-border card customs import levy plus $15 registry stamp.',
   },
   {
     id: 'agency-draft',
     label: 'Prepaid Caballeros Hotel Voucher',
     shortLabel: 'Prepaid Voucher',
     feeRate: 0,
-    panchitoRuleTitle: '0% Fee · Verified Advance Settlement',
+    ivaTaxRate: 0.16,
+    ishLodgingTaxRate: 0.035,
+    customsClearanceRate: 0.01,
+    customsFixedUsd: 10,
+    customsFixedMxn: 200,
+    panchitoRuleTitle: '16% IVA · 3.5% ISH · 1% Consular Customs ($10)',
+    taxBreakdownLabel: '0% processing + 1% pre-cleared consular customs',
     explanation:
-      'Prepaid reservation issued in Mexico City or Guadalajara. Straightforward normal billing—no "put it on Donald’s tab" hazard fees allowed.',
+      'Pre-cleared reservation issued between Duckburg and Mexico City: carries standard 16% IVA, 3.5% ISH lodging tax, and a reduced 1% consular customs clearance plus $10 manifest stamp.',
   },
 ];
 
@@ -1678,6 +1708,9 @@ export interface DuckburgGuestProfile {
   zeGreeting: string;
   formulaNote: string;
   birdTariffsWaived: boolean;
+  hotelCustomsFeeUsd: number;
+  hotelCustomsFeeMxn: number;
+  hotelCustomsLabel: string;
   includedPerks: string[];
   exclusiveFees: DuckburgGuestFeeItem[];
 }
@@ -1698,6 +1731,9 @@ export const DUCKBURG_GUEST_PROFILES: DuckburgGuestProfile[] = [
     formulaNote:
       '(Base Tour + Lodge + Activities) × 0.85 Ladies’ Courtesy Rate ($0 Ze Bird Gouge)',
     birdTariffsWaived: true,
+    hotelCustomsFeeUsd: 0,
+    hotelCustomsFeeMxn: 0,
+    hotelCustomsLabel: 'Ladies’ Courtesy Customs Pass ($0 character border fee)',
     includedPerks: [
       '15% courtesy discount applied across Brazil & Mexico tour packages',
       'Complimentary lavender hair-bow humidity care & shaded plaza cafe seating',
@@ -1720,6 +1756,9 @@ export const DUCKBURG_GUEST_PROFILES: DuckburgGuestProfile[] = [
     formulaNote:
       '(Base Tour × 3 Kids + Lodge + Activities) × 0.65 Children’s Youth Rate ($0 Gouge)',
     birdTariffsWaived: true,
+    hotelCustomsFeeUsd: 0,
+    hotelCustomsFeeMxn: 0,
+    hotelCustomsLabel: 'Junior Woodchucks Youth Exemption ($0 character customs fee)',
     includedPerks: [
       '35% children’s discount for all three nephews across Brazil & Mexico excursions',
       'Youth cenote life-vests, Junior Woodchucks pyramid stamp & churro vouchers',
@@ -1742,6 +1781,9 @@ export const DUCKBURG_GUEST_PROFILES: DuckburgGuestProfile[] = [
     formulaNote:
       '(Base Tour × 2 + Lodge + Activities) × 0.78 Father-Son Family Bundle Rate',
     birdTariffsWaived: true,
+    hotelCustomsFeeUsd: 0,
+    hotelCustomsFeeMxn: 0,
+    hotelCustomsLabel: 'Family Road-Trip Customs Pass ($0 character customs fee)',
     includedPerks: [
       '22% combined family savings covering Goofy and his son Max',
       'Adjoining veranda hammocks, Lake Patzcuaro trout rods & Coba canopy trail bikes',
@@ -1764,6 +1806,9 @@ export const DUCKBURG_GUEST_PROFILES: DuckburgGuestProfile[] = [
     formulaNote:
       '(Base Tour × 4 + Lodge + Activities) × 0.72 Classic Mouse Family Quartet Rate',
     birdTariffsWaived: true,
+    hotelCustomsFeeUsd: 0,
+    hotelCustomsFeeMxn: 0,
+    hotelCustomsLabel: 'VIP Quartet Consular Pass ($0 character customs fee)',
     includedPerks: [
       '28% combined family discount blending Minnie’s ladies rate & Morty/Ferdie kids rates',
       'Connecting historic suites in 1940s CDMX, Copacabana Palace & Mayaland Bungalows',
@@ -1786,6 +1831,9 @@ export const DUCKBURG_GUEST_PROFILES: DuckburgGuestProfile[] = [
     formulaNote:
       '(Base Tour + Yucatan Lodge + Activities + Bird Tariffs + Donald Fees) × 1.18 Ze Deferral Rate',
     birdTariffsWaived: false,
+    hotelCustomsFeeUsd: 34,
+    hotelCustomsFeeMxn: 680,
+    hotelCustomsLabel: 'Sailor Customs Surety & Hotel Concierge Bond ($34/guest)',
     includedPerks: [
       'Deferred tab invoicing straight to Duckburg (with +18% convenience gouge)',
     ],
@@ -1831,6 +1879,9 @@ export const DUCKBURG_GUEST_PROFILES: DuckburgGuestProfile[] = [
     formulaNote:
       '(Base Tour + Yucatan Lodge + Activities + Bird Tariffs + Scrooge VIP Fees) × 1.35 Billionaire Rate',
     birdTariffsWaived: false,
+    hotelCustomsFeeUsd: 115,
+    hotelCustomsFeeMxn: 2300,
+    hotelCustomsLabel: 'Armored Gold Bullion & #1 Dime Customs Escort ($115/guest)',
     includedPerks: [
       'Armored luggage escort from Copacabana & Merida to Money Bin vault crates',
     ],
@@ -1884,10 +1935,295 @@ export const DUCKBURG_GUEST_PROFILES: DuckburgGuestProfile[] = [
     formulaNote:
       'Base Tour + Yucatan Lodge + Selected Activities + Toggleable Duckburg Bird Tariffs',
     birdTariffsWaived: false,
+    hotelCustomsFeeUsd: 18,
+    hotelCustomsFeeMxn: 360,
+    hotelCustomsLabel: 'Standard Duckburg Tourist Customs Entry Stamp ($18/guest)',
     includedPerks: [
       'Standard published itinerary fare without celebrity multipliers',
     ],
     exclusiveFees: [],
+  },
+];
+
+export interface MexicoHotelBillBreakdown {
+  roomBase: number;
+  characterRoomAdjustment: number;
+  adjustedRoomSubtotal: number;
+  ivaTax: number;
+  ishLodgingTax: number;
+  paymentProcessingFee: number;
+  paymentCustomsDuty: number;
+  paymentCustomsFixed: number;
+  characterCustomsFee: number;
+  totalTaxesAndCustoms: number;
+  grandTotal: number;
+}
+
+export function calculateMexicoHotelBill(params: {
+  nightlyRate: number;
+  nights: number;
+  paymentMethod: MexicoPaymentRule;
+  guestProfile: DuckburgGuestProfile;
+  partySize: number;
+  customsFixedInCurrency: number;
+  characterCustomsPerGuestInCurrency: number;
+}): MexicoHotelBillBreakdown {
+  const {
+    nightlyRate,
+    nights,
+    paymentMethod,
+    guestProfile,
+    partySize,
+    customsFixedInCurrency,
+    characterCustomsPerGuestInCurrency,
+  } = params;
+
+  const roomBase = nightlyRate * nights;
+  const characterRoomAdjustment = Math.round(roomBase * guestProfile.zeMarkupRate);
+  const adjustedRoomSubtotal = roomBase + characterRoomAdjustment;
+
+  const ivaTax = Math.round(adjustedRoomSubtotal * paymentMethod.ivaTaxRate);
+  const ishLodgingTax = Math.round(
+    adjustedRoomSubtotal * paymentMethod.ishLodgingTaxRate
+  );
+  const paymentProcessingFee = Math.round(
+    adjustedRoomSubtotal * paymentMethod.feeRate
+  );
+  const paymentCustomsDuty = Math.round(
+    adjustedRoomSubtotal * paymentMethod.customsClearanceRate
+  );
+  const paymentCustomsFixed = guestProfile.birdTariffsWaived
+    ? 0
+    : customsFixedInCurrency;
+  const characterCustomsFee = characterCustomsPerGuestInCurrency * partySize;
+
+  const totalTaxesAndCustoms =
+    ivaTax +
+    ishLodgingTax +
+    paymentProcessingFee +
+    paymentCustomsDuty +
+    paymentCustomsFixed +
+    characterCustomsFee;
+
+  const grandTotal = adjustedRoomSubtotal + totalTaxesAndCustoms;
+
+  return {
+    roomBase,
+    characterRoomAdjustment,
+    adjustedRoomSubtotal,
+    ivaTax,
+    ishLodgingTax,
+    paymentProcessingFee,
+    paymentCustomsDuty,
+    paymentCustomsFixed,
+    characterCustomsFee,
+    totalTaxesAndCustoms,
+    grandTotal,
+  };
+}
+
+export type MexicoFlightId = 'flight-mex' | 'flight-cun' | 'flight-gdl' | 'flight-ver';
+export type MexicoCabinId = 'economy' | 'plus' | 'first';
+
+export interface MexicoAirlineRoute {
+  id: MexicoFlightId;
+  airportCode: 'MEX' | 'CUN' | 'GDL' | 'VER';
+  cityName: string;
+  airportName: string;
+  airlineName: string;
+  flightCode: string;
+  aircraft: string;
+  duration: string;
+  frequency: string;
+  wingConnection: string;
+  linkedMexicoDestinationId: string;
+  baseFareUsd: number;
+  baseFareMxn: number;
+  duckburgTaxUsd: number;
+  duckburgTaxMxn: number;
+  tuaAirportFeeUsd: number;
+  tuaAirportFeeMxn: number;
+  fuelNavigationUsd: number;
+  fuelNavigationMxn: number;
+  carrierImage: string;
+  carrierImageAlt: string;
+  approachImage: string;
+  approachImageAlt: string;
+  approachHeadline: string;
+  approachViewNote: string;
+}
+
+export interface MexicoCabinClass {
+  id: MexicoCabinId;
+  label: string;
+  shortLabel: string;
+  addonUsd: number;
+  addonMxn: number;
+  perks: string;
+  includesCheckedBag: boolean;
+}
+
+export const MEXICO_AIRLINE_IMAGES = {
+  inFlightCarrier: '/src/assets/images/mexico_airline_duckburg_carrier_1796976510859.jpg',
+  terminalFleet: '/src/assets/images/mexico_airline_terminal_fleet_1796976509577.jpg',
+} as const;
+
+export const MEXICO_CABIN_CLASSES: MexicoCabinClass[] = [
+  {
+    id: 'economy',
+    label: 'Window On-Approach Economy',
+    shortLabel: 'Window Economy',
+    addonUsd: 0,
+    addonMxn: 0,
+    perks: 'Guaranteed window seat for aerial city approach + 10kg carry-on bag',
+    includesCheckedBag: false,
+  },
+  {
+    id: 'plus',
+    label: 'Caballeros Plus (Extra Legroom)',
+    shortLabel: 'Caballeros Plus',
+    addonUsd: 95,
+    addonMxn: 1900,
+    perks: 'Extra legroom window row, Zone 1 Duckburg boarding & 1st checked bag free',
+    includesCheckedBag: true,
+  },
+  {
+    id: 'first',
+    label: 'Serape Premier First Class',
+    shortLabel: 'Premier First',
+    addonUsd: 240,
+    addonMxn: 4800,
+    perks: 'Wide recliner suite, hot Mexican breakfast, 2 checked bags & lounge access',
+    includesCheckedBag: true,
+  },
+];
+
+export const MEXICO_CHECKED_BAG_FEE = {
+  usd: 30,
+  mxn: 600,
+  label: 'Checked Suitcase / Hardshell Sombrero Case (23kg)',
+} as const;
+
+export const MEXICO_AIRLINE_ROUTES: MexicoAirlineRoute[] = [
+  {
+    id: 'flight-mex',
+    airportCode: 'MEX',
+    cityName: 'Mexico City (CDMX)',
+    airportName: 'Aeropuerto Internacional Benito Juarez',
+    airlineName: 'Aeromexico',
+    flightCode: 'AM 412',
+    aircraft: 'Boeing 737 MAX 9',
+    duration: '4h 55m Direct',
+    frequency: '3 Daily from Duckburg (DBK)',
+    wingConnection: 'Wing 02 · Aztec & CDMX Landmarks',
+    linkedMexicoDestinationId: 'mexico-cdmx',
+    baseFareUsd: 340,
+    baseFareMxn: 6800,
+    duckburgTaxUsd: 28,
+    duckburgTaxMxn: 560,
+    tuaAirportFeeUsd: 54,
+    tuaAirportFeeMxn: 1080,
+    fuelNavigationUsd: 36,
+    fuelNavigationMxn: 720,
+    carrierImage: MEXICO_AIRLINE_IMAGES.inFlightCarrier,
+    carrierImageAlt:
+      'Aeromexico commercial jetliner flying from Duckburg Airport past snow-capped Mexican volcanoes at golden hour',
+    approachImage: '/src/assets/images/mexico_approach_cdmx_1796976509462.jpg',
+    approachImageAlt:
+      'Aerial On Approach view from passenger airplane window descending into Mexico City over Paseo de la Reforma, Chapultepec Park, and Popocatepetl volcano',
+    approachHeadline: 'On Approach to Mexico City (MEX) from the air',
+    approachViewNote:
+      'Port-side descent directly across Chapultepec Castle, Paseo de la Reforma, and snow-capped Popocatepetl before touching down at Terminal 2.',
+  },
+  {
+    id: 'flight-cun',
+    airportCode: 'CUN',
+    cityName: 'Cancun & Yucatan Riviera',
+    airportName: 'Cancun International Airport (Gateway to Chichen Itza & Tulum)',
+    airlineName: 'Aeromexico Maya',
+    flightCode: 'AM 580',
+    aircraft: 'Boeing 787-8 Dreamliner',
+    duration: '4h 30m Direct',
+    frequency: '2 Daily from Duckburg (DBK)',
+    wingConnection: 'Wing 03 · Yucatan Mayan Jungle',
+    linkedMexicoDestinationId: 'mexico-mayan-chichen',
+    baseFareUsd: 385,
+    baseFareMxn: 7700,
+    duckburgTaxUsd: 28,
+    duckburgTaxMxn: 560,
+    tuaAirportFeeUsd: 58,
+    tuaAirportFeeMxn: 1160,
+    fuelNavigationUsd: 39,
+    fuelNavigationMxn: 780,
+    carrierImage: MEXICO_AIRLINE_IMAGES.terminalFleet,
+    carrierImageAlt:
+      'Aeromexico and Volaris commercial jets docked at sunlit Mexico international boarding gates with mountain horizon',
+    approachImage: '/src/assets/images/mexico_approach_yucatan_1796976509252.jpg',
+    approachImageAlt:
+      'Aerial On Approach view from airplane window descending over Cancun turquoise Caribbean coral reefs and emerald Yucatan Mayan rainforest canopy',
+    approachHeadline: 'On Approach to Cancun & Yucatan Peninsula (CUN) from the air',
+    approachViewNote:
+      'Sweep over turquoise Caribbean barrier reefs, Nichupte Lagoon, and the vast emerald Yucatan canopy leading straight toward Chichen Itza and Coba.',
+  },
+  {
+    id: 'flight-gdl',
+    airportCode: 'GDL',
+    cityName: 'Guadalajara & Jalisco',
+    airportName: 'Miguel Hidalgo y Costilla International Airport',
+    airlineName: 'Aeromexico / Volaris Express',
+    flightCode: 'AM 240',
+    aircraft: 'Airbus A320neo',
+    duration: '4h 40m Direct',
+    frequency: '2 Daily from Duckburg (DBK)',
+    wingConnection: 'Wing 01 · Spanish Colonial & Panchito Roots',
+    linkedMexicoDestinationId: 'mexico-colonial-guanajuato',
+    baseFareUsd: 320,
+    baseFareMxn: 6400,
+    duckburgTaxUsd: 28,
+    duckburgTaxMxn: 560,
+    tuaAirportFeeUsd: 49,
+    tuaAirportFeeMxn: 980,
+    fuelNavigationUsd: 34,
+    fuelNavigationMxn: 680,
+    carrierImage: MEXICO_AIRLINE_IMAGES.terminalFleet,
+    carrierImageAlt:
+      'Mexican commercial fleet including Aeromexico and Volaris airliners lined up on sunlit terminal tarmac',
+    approachImage: '/src/assets/images/mexico_approach_guadalajara_1796976510080.jpg',
+    approachImageAlt:
+      'Aerial On Approach view from airplane window looking down on Guadalajara Cathedral twin spires, terracotta plazas, and Sierra Madre mountains',
+    approachHeadline: 'On Approach to Guadalajara & Jalisco (GDL) from the air',
+    approachViewNote:
+      'Glide past the Sierra Madre highlands straight above Guadalajara Cathedral’s golden twin spires and historic Plaza de Armas.',
+  },
+  {
+    id: 'flight-ver',
+    airportCode: 'VER',
+    cityName: 'Veracruz Colonial Port',
+    airportName: 'General Heriberto Jara International Airport',
+    airlineName: 'Aeromexico Connect',
+    flightCode: 'AM 718',
+    aircraft: 'Embraer E190 Regional Jet',
+    duration: '5h 15m Express',
+    frequency: 'Daily Gulf Charter from Duckburg (DBK)',
+    wingConnection: 'Wing 01 · Spanish Colonial Gulf Coast',
+    linkedMexicoDestinationId: 'mexico-veracruz',
+    baseFareUsd: 355,
+    baseFareMxn: 7100,
+    duckburgTaxUsd: 28,
+    duckburgTaxMxn: 560,
+    tuaAirportFeeUsd: 46,
+    tuaAirportFeeMxn: 920,
+    fuelNavigationUsd: 37,
+    fuelNavigationMxn: 740,
+    carrierImage: MEXICO_AIRLINE_IMAGES.inFlightCarrier,
+    carrierImageAlt:
+      'Aeromexico Connect jetliner banking above golden clouds toward Veracruz Gulf Coast',
+    approachImage: '/src/assets/images/mexico_approach_veracruz_1796976512868.jpg',
+    approachImageAlt:
+      'Aerial On Approach view from airplane window descending over Veracruz Gulf harbor, San Juan de Ulua stone sea fortress, and palm Malecon',
+    approachHeadline: 'On Approach to Veracruz Port (VER) from the air',
+    approachViewNote:
+      'Low banking turn over the turquoise Gulf harbor showcasing 1565 San Juan de Ulua fortress and palm-lined Malecon boardwalk.',
   },
 ];
 

@@ -14,7 +14,6 @@ export function TopBar({ onBookClick }: TopBarProps) {
     { href: '#hotels', label: '1940s Hotels' },
     { href: '#mexico', label: 'Mexico' },
     { href: '#packing-list', label: 'Packing List' },
-    { href: '#drive-vault', label: 'Drive Vault' },
   ];
 
   const handleMobileNav = () => {
@@ -22,24 +21,24 @@ export function TopBar({ onBookClick }: TopBarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#FAF9F6]/95 backdrop-blur-sm border-b border-[#E2E7E1]">
+    <header className="sticky top-0 z-40 bg-[#F8F5EE]/95 backdrop-blur-sm border-b-2 border-[#1B2B20]">
       <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
         <a
           href="#top"
-          className="font-display text-lg font-semibold tracking-tight text-[#13221C] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E6F4E] rounded"
+          className="font-display text-xl md:text-2xl font-bold uppercase tracking-tight text-[#1B2B20] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164E36]"
         >
           Ze Carioca Traveling Agency
         </a>
 
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-7 text-sm font-medium text-[#4B5B53]"
+          className="hidden lg:flex items-center gap-6 font-mono text-[11px] font-bold uppercase tracking-[0.1em] text-[#1B2B20]"
         >
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="hover:text-[#13221C] hover:underline underline-offset-4 decoration-[#0E6F4E] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E6F4E] rounded px-1 py-1"
+              className="hover:text-[#B84724] hover:underline underline-offset-4 decoration-[#B84724] transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164E36] px-1 py-1"
             >
               {link.label}
             </a>
@@ -50,7 +49,7 @@ export function TopBar({ onBookClick }: TopBarProps) {
           <button
             type="button"
             onClick={onBookClick}
-            className="px-4 py-2.5 text-xs font-semibold text-white bg-[#0E6F4E] hover:bg-[#0A593E] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0E6F4E]"
+            className="px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-white bg-[#164E36] hover:bg-[#103A28] border-[1.5px] border-[#1B2B20] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36]"
           >
             Plan Your Trip
           </button>
@@ -60,7 +59,7 @@ export function TopBar({ onBookClick }: TopBarProps) {
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="md:hidden p-2.5 text-[#13221C] hover:bg-[#F2F4F1] rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E6F4E]"
+            className="lg:hidden p-2 text-[#1B2B20] bg-white hover:bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164E36]"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -70,14 +69,14 @@ export function TopBar({ onBookClick }: TopBarProps) {
       {mobileOpen && (
         <nav
           aria-label="Mobile navigation"
-          className="md:hidden border-t border-[#E2E7E1] bg-[#FAF9F6] px-6 py-4 flex flex-col gap-2"
+          className="lg:hidden border-t-[1.5px] border-[#1B2B20] bg-[#EFE9DB] px-6 py-4 flex flex-col gap-1"
         >
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
               onClick={handleMobileNav}
-              className="py-2.5 text-sm font-medium text-[#13221C] hover:text-[#0E6F4E] whitespace-nowrap"
+              className="py-2.5 font-mono text-xs font-bold uppercase tracking-[0.1em] text-[#1B2B20] hover:text-[#B84724] border-b border-[#1B2B20]/15 last:border-b-0 whitespace-nowrap"
             >
               {link.label}
             </a>

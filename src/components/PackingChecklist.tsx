@@ -88,25 +88,25 @@ export function PackingChecklist({
   };
 
   return (
-    <div className="bg-white border border-[#E2E7E1] rounded-xl p-6 md:p-8">
-      <div className="flex flex-wrap items-baseline justify-between gap-4 pb-5 border-b border-[#E2E7E1]">
+    <div className="bg-white border-[1.5px] border-[#1B2B20] p-6 md:p-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-4 pb-5 border-b-[1.5px] border-[#1B2B20]">
         <div>
-          <p className="text-xs font-medium text-[#4B5B53] mb-1">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#B84724] mb-1">
             Interactive Departure Checklist
           </p>
-          <h3 className="font-display text-2xl font-semibold text-[#13221C]">
+          <h3 className="font-display text-2xl md:text-3xl font-bold text-[#1B2B20]">
             Essential Packing List for Duckburg Tourists
           </h3>
         </div>
 
         <div className="flex items-center gap-4">
-          <span className="font-mono text-sm font-medium text-[#0E6F4E] tabular-nums">
+          <span className="font-mono text-sm font-bold text-[#164E36] tabular-nums">
             {packedCount} / {items.length} packed
           </span>
           <button
             type="button"
             onClick={handleReset}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#4B5B53] hover:text-[#13221C] hover:bg-[#F2F4F1] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E6F4E]"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#1B2B20] bg-[#FAF7F0] hover:bg-[#EFE9DB] border border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164E36]"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Reset List
@@ -114,7 +114,7 @@ export function PackingChecklist({
         </div>
       </div>
 
-      <ul className="divide-y divide-[#E2E7E1]">
+      <ul className="divide-y divide-[#1B2B20]/15">
         {items.map((item) => (
           <li
             key={item.id}
@@ -124,13 +124,13 @@ export function PackingChecklist({
               type="button"
               onClick={() => toggleItem(item.id)}
               aria-pressed={item.packed}
-              className="flex items-start gap-3.5 text-left flex-1 min-h-[44px] py-1 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E6F4E] rounded"
+              className="flex items-start gap-3.5 text-left flex-1 min-h-[44px] py-1 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164E36]"
             >
               <span
-                className={`mt-0.5 w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors duration-150 ${
+                className={`mt-0.5 w-5 h-5 border-[1.5px] flex items-center justify-center shrink-0 transition-colors duration-150 ${
                   item.packed
-                    ? 'bg-[#0E6F4E] border-[#0E6F4E] text-white'
-                    : 'bg-white border-[#C4CEC6] group-hover:border-[#0E6F4E]'
+                    ? 'bg-[#164E36] border-[#1B2B20] text-[#F8F5EE]'
+                    : 'bg-white border-[#1B2B20] group-hover:bg-[#EFE9DB]'
                 }`}
               >
                 {item.packed && <Check className="w-3.5 h-3.5" aria-hidden="true" />}
@@ -140,13 +140,13 @@ export function PackingChecklist({
                 <span
                   className={`text-base font-medium transition-colors ${
                     item.packed
-                      ? 'line-through text-[#6E7D75]'
-                      : 'text-[#13221C]'
+                      ? 'line-through text-[#425246]'
+                      : 'text-[#1B2B20]'
                   }`}
                 >
                   {item.title}
                 </span>
-                <span className="text-sm text-[#4B5B53]">{item.note}</span>
+                <span className="text-xs text-[#425246]">{item.note}</span>
               </span>
             </button>
 
@@ -155,7 +155,7 @@ export function PackingChecklist({
                 type="button"
                 onClick={() => removeItem(item.id)}
                 aria-label={`Remove ${item.title}`}
-                className="p-2.5 text-[#6E7D75] hover:text-[#B42318] hover:bg-[#FEF3F2] rounded-lg transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E6F4E]"
+                className="p-2.5 text-[#425246] hover:text-[#B84724] hover:bg-[#FAF7F0] border border-transparent hover:border-[#B84724] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164E36]"
               >
                 <Trash2 className="w-4 h-4" aria-hidden="true" />
               </button>
@@ -164,10 +164,10 @@ export function PackingChecklist({
         ))}
       </ul>
 
-      <form onSubmit={handleAddItem} className="mt-6 pt-5 border-t border-[#E2E7E1]">
+      <form onSubmit={handleAddItem} className="mt-6 pt-5 border-t-[1.5px] border-[#1B2B20]">
         <label
           htmlFor="custom-packing-input"
-          className="block text-xs font-medium text-[#4B5B53] mb-2"
+          className="block font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#425246] mb-2"
         >
           Add your own Rio essential
         </label>
@@ -181,18 +181,18 @@ export function PackingChecklist({
               if (inputError) setInputError('');
             }}
             placeholder="e.g., Film camera or Brazilian Portuguese phrasebook"
-            className="flex-1 min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
+            className="flex-1 min-h-[44px] px-3.5 py-2 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36] focus:ring-2 focus:ring-[#164E36]/20"
           />
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 text-sm font-semibold text-white bg-[#13221C] hover:bg-[#243930] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#13221C]"
+            className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#F8F5EE] bg-[#164E36] hover:bg-[#103A28] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36]"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             Add Item
           </button>
         </div>
         {inputError && (
-          <p role="alert" className="mt-2 text-xs font-medium text-[#B42318]">
+          <p role="alert" className="mt-2 text-xs font-semibold text-[#B84724]">
             {inputError}
           </p>
         )}

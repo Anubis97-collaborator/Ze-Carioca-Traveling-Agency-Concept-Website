@@ -135,29 +135,29 @@ export function ZeMexicoSurchargeLedger({
         role="radio"
         aria-checked={isSelected}
         onClick={() => onSelectDuckburgGuest(profile.id)}
-        className={`p-4 rounded-xl border text-left transition-colors flex flex-col justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD43B] ${
+        className={`p-4 border-[1.5px] text-left transition-colors flex flex-col justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDAA33] ${
           isSelected
-            ? 'bg-[#0B421D] border-[#FFD43B] ring-1 ring-[#FFD43B]/40'
-            : 'bg-[#0E5225]/70 border-[#2B8548] hover:bg-[#0E5225]'
+            ? 'bg-[#0D3021] border-[#DDAA33] ring-1 ring-[#DDAA33]'
+            : 'bg-[#103A28] border-white/25 hover:border-white/60'
         }`}
       >
         <div>
           <div className="flex items-start justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 font-display text-lg font-semibold text-white leading-snug">
+            <span className="inline-flex items-center gap-1.5 font-display text-xl font-bold text-[#F8F5EE] leading-snug">
               {profile.id === 'scrooge' && (
-                <Crown className="w-4 h-4 text-[#FFD43B] shrink-0" aria-hidden="true" />
+                <Crown className="w-4 h-4 text-[#DDAA33] shrink-0" aria-hidden="true" />
               )}
               {profile.rateCategory === 'women-children' && (
-                <HeartHandshake className="w-4 h-4 text-[#6CE095] shrink-0" aria-hidden="true" />
+                <HeartHandshake className="w-4 h-4 text-[#9FE2B4] shrink-0" aria-hidden="true" />
               )}
               {profile.rateCategory === 'family' && (
-                <Users className="w-4 h-4 text-[#6CE095] shrink-0" aria-hidden="true" />
+                <Users className="w-4 h-4 text-[#9FE2B4] shrink-0" aria-hidden="true" />
               )}
               {profile.name}
             </span>
             <span
-              className={`font-mono text-xs font-semibold tabular-nums shrink-0 ${
-                isProfileDiscount ? 'text-[#6CE095]' : 'text-[#FFE066]'
+              className={`font-mono text-xs font-bold tabular-nums shrink-0 ${
+                isProfileDiscount ? 'text-[#9FE2B4]' : 'text-[#DDAA33]'
               }`}
             >
               {profile.zeMarkupRate > 0
@@ -167,14 +167,14 @@ export function ZeMexicoSurchargeLedger({
                 : '0%'}
             </span>
           </div>
-          <p className="mt-1 text-xs text-[#C5E8CE]">{profile.subtitle}</p>
+          <p className="mt-1 text-xs text-[#D7E6DB]">{profile.subtitle}</p>
         </div>
 
         <div className="mt-3 pt-2.5 border-t border-white/15 flex items-baseline justify-between gap-2 text-xs">
-          <span className="text-[#DDF2E3] truncate">{profile.partyComposition}</span>
+          <span className="text-[#F8F5EE]/90 truncate">{profile.partyComposition}</span>
           <span
-            className={`font-mono font-semibold tabular-nums shrink-0 ${
-              isProfileDiscount ? 'text-[#6CE095]' : 'text-[#FFE066]'
+            className={`font-mono font-bold tabular-nums shrink-0 ${
+              isProfileDiscount ? 'text-[#9FE2B4]' : 'text-[#DDAA33]'
             }`}
           >
             {profile.birdTariffsWaived
@@ -189,17 +189,17 @@ export function ZeMexicoSurchargeLedger({
   };
 
   return (
-    <div className="mt-12 bg-[#136930] text-white border border-[#0E5225] rounded-xl p-6 md:p-8">
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-white/15">
+    <div className="mt-12 bg-[#164E36] text-[#F8F5EE] border-[1.5px] border-[#1B2B20] p-6 md:p-8">
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-white/20">
         <div className="max-w-2xl">
-          <p className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FFE066] mb-1.5">
+          <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#DDAA33] mb-1.5">
             <Feather className="w-3.5 h-3.5" aria-hidden="true" />
             Duckburg, Women, Kids &amp; Family Pricing · Ze Carioca&rsquo;s Travel Roster
           </p>
-          <h4 className="font-display text-2xl font-semibold text-white leading-snug">
+          <h4 className="font-display text-2xl md:text-3xl font-bold text-[#F8F5EE] leading-tight">
             {activeProfile.zeGreeting}
           </h4>
-          <p className="mt-2 text-xs md:text-sm text-[#EFF8F1] leading-relaxed">
+          <p className="mt-2 text-xs md:text-sm text-[#E4EFE7] leading-relaxed">
             Compare special Women &amp; Children discounts for{' '}
             <strong className="font-semibold text-white">Daisy Duck</strong> and{' '}
             <strong className="font-semibold text-white">Huey, Dewey &amp; Louie</strong>, Disney Family Bundles for{' '}
@@ -212,7 +212,7 @@ export function ZeMexicoSurchargeLedger({
           <button
             type="button"
             onClick={onSelectAllBirdFees}
-            className="px-3.5 py-2 text-xs font-semibold text-[#13221C] bg-[#FFD43B] hover:bg-[#FFE066] rounded-lg transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#1B2B20] bg-[#DDAA33] hover:bg-[#E8BA4A] border border-[#1B2B20] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
           >
             Charge All 6 (+{formatMoney(260, 5200)})
           </button>
@@ -223,7 +223,7 @@ export function ZeMexicoSurchargeLedger({
               selectedBirdFeeIds.length === DEFAULT_MEXICO_BIRD_FEE_IDS.length &&
               DEFAULT_MEXICO_BIRD_FEE_IDS.every((id) => selectedBirdFeeIds.includes(id))
             }
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#0E5225] hover:bg-[#0B421D] disabled:opacity-50 border border-[#2B8548] rounded-lg transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD43B]"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#F8F5EE] bg-[#103A28] hover:bg-[#0D3021] disabled:opacity-50 border border-white/30 transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDAA33]"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Ze&rsquo;s Defaults
@@ -233,16 +233,16 @@ export function ZeMexicoSurchargeLedger({
 
       {/* Step 1: Categorized Guest, Women, Kids & Family Selector */}
       <div
-        className="mt-6 space-y-5"
+        className="mt-6 space-y-6"
         role="radiogroup"
         aria-label="Traveler pricing tiers and family bundles"
       >
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#6CE095]">
-              1A. Women &amp; Children Rates · Daisy Duck (-15%) &amp; Huey, Dewey &amp; Louie (-35%)
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#9FE2B4]">
+              1A · Women &amp; Children Rates · Daisy Duck (-15%) &amp; Huey, Dewey &amp; Louie (-35%)
             </p>
-            <span className="font-mono text-[11px] text-[#DDF2E3]">
+            <span className="font-mono text-[11px] text-[#E4EFE7]">
               Adult Bird Gouges Waived
             </span>
           </div>
@@ -253,10 +253,10 @@ export function ZeMexicoSurchargeLedger({
 
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#6CE095]">
-              1B. Classic Family Bundles · Goofy &amp; Max (-22%) · Mickey, Minnie, Morty &amp; Ferdie (-28%)
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#9FE2B4]">
+              1B · Classic Family Bundles · Goofy &amp; Max (-22%) · Mickey, Minnie, Morty &amp; Ferdie (-28%)
             </p>
-            <span className="font-mono text-[11px] text-[#DDF2E3]">
+            <span className="font-mono text-[11px] text-[#E4EFE7]">
               Combined Multi-Guest Family Savings
             </span>
           </div>
@@ -267,10 +267,10 @@ export function ZeMexicoSurchargeLedger({
 
         <div>
           <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-            <p className="text-xs font-semibold uppercase tracking-wider text-[#FFE066]">
-              1C. Classic Duckburg Adult Tiers · Donald (+18%), Scrooge (+35%) &amp; Standard
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#DDAA33]">
+              1C · Classic Duckburg Adult Tiers · Donald (+18%), Scrooge (+35%) &amp; Standard
             </p>
-            <span className="font-mono text-[11px] text-[#FFE066]">
+            <span className="font-mono text-[11px] text-[#DDAA33]">
               {activeProfile.zeMarkupLabel}
             </span>
           </div>
@@ -282,10 +282,10 @@ export function ZeMexicoSurchargeLedger({
 
       {/* Step 2: Perks / Exclusive Fees Breakdown + Live Yucatan Quote */}
       <div className="mt-6 grid lg:grid-cols-12 gap-5 items-stretch">
-        <div className="lg:col-span-7 bg-[#0B421D]/75 border border-[#2B8548] rounded-xl p-5 flex flex-col justify-between">
+        <div className="lg:col-span-7 bg-[#103A28] border-[1.5px] border-white/25 p-5 flex flex-col justify-between">
           <div>
-            <p className="font-mono text-[11px] text-[#FFE066] uppercase tracking-wider">
-              2. {activeProfile.name} ·{' '}
+            <p className="font-mono text-[11px] font-bold text-[#DDAA33] uppercase tracking-[0.12em]">
+              2 · {activeProfile.name} ·{' '}
               {activeProfile.exclusiveFees.length > 0
                 ? 'Exclusive Gouge Breakdown'
                 : 'Included Courtesy Benefits & Perks'}
@@ -295,28 +295,27 @@ export function ZeMexicoSurchargeLedger({
                 {activeProfile.exclusiveFees.map((item) => (
                   <div
                     key={item.id}
-                    className="flex items-start justify-between gap-4 pb-3 border-b border-white/10 last:pb-0 last:border-b-0"
+                    className="flex items-start justify-between gap-4 pb-3 border-b border-white/15 last:pb-0 last:border-b-0"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-white">{item.label}</p>
-                      <p className="mt-0.5 text-xs text-[#C5E8CE] leading-relaxed">
+                      <p className="text-sm font-semibold text-[#F8F5EE]">{item.label}</p>
+                      <p className="mt-0.5 text-xs text-[#D7E6DB] leading-relaxed">
                         {item.excuse}
                       </p>
                     </div>
-                    <span className="font-mono text-sm font-semibold text-[#FFE066] tabular-nums shrink-0">
+                    <span className="font-mono text-sm font-bold text-[#DDAA33] tabular-nums shrink-0">
                       +{formatMoney(item.feeUsd, item.feeMxn)}/guest
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <ul className="mt-3 space-y-2.5 text-xs md:text-sm text-[#EFF8F1]">
+              <ul className="mt-3 space-y-2.5 text-xs md:text-sm text-[#F8F5EE]">
                 {activeProfile.includedPerks.map((perk) => (
                   <li key={perk} className="flex items-start gap-2.5">
-                    <Check
-                      className="w-4 h-4 text-[#6CE095] shrink-0 mt-0.5"
-                      aria-hidden="true"
-                    />
+                    <span className="font-mono font-bold text-[#9FE2B4] shrink-0" aria-hidden="true">
+                      —
+                    </span>
                     <span>{perk}</span>
                   </li>
                 ))}
@@ -324,23 +323,23 @@ export function ZeMexicoSurchargeLedger({
             )}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-[#FFE066]">
+          <div className="mt-4 pt-3 border-t border-white/15 flex flex-wrap items-center justify-between gap-2 text-xs text-[#DDAA33]">
             <span className="font-mono">Formula: {activeProfile.formulaNote}</span>
           </div>
         </div>
 
         {/* Live Yucatan Billing Preview Calculator */}
-        <div className="lg:col-span-5 bg-[#083316] border border-[#2B8548] rounded-xl p-5 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-[#0A261A] border-[1.5px] border-white/25 p-5 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/15">
-              <p className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[#FFE066] uppercase tracking-wider">
+              <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#DDAA33] uppercase tracking-[0.12em]">
                 <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
                 Live Yucatan Sample ({activeProfile.shortLabel} · {partySize}x)
               </p>
             </div>
 
             <dl className="mt-3 space-y-2 text-xs">
-              <div className="flex items-baseline justify-between gap-3 text-[#DDF2E3]">
+              <div className="flex items-baseline justify-between gap-3 text-[#E4EFE7]">
                 <dt>
                   Mayan expedition ({partySize}{' '}
                   {partySize === 1 ? 'traveler' : 'travelers'})
@@ -349,7 +348,7 @@ export function ZeMexicoSurchargeLedger({
                   {formatMoney(tourBaseGroupUsd, tourBaseGroupMxn)}
                 </dd>
               </div>
-              <div className="flex items-baseline justify-between gap-3 text-[#DDF2E3]">
+              <div className="flex items-baseline justify-between gap-3 text-[#E4EFE7]">
                 <dt className="truncate">
                   {yucatanLodgeName} ({yucatanNights}N)
                 </dt>
@@ -357,7 +356,7 @@ export function ZeMexicoSurchargeLedger({
                   {formatMoney(yucatanLodgeStayUsd, yucatanLodgeStayMxn)}
                 </dd>
               </div>
-              <div className="flex items-baseline justify-between gap-3 text-[#DDF2E3]">
+              <div className="flex items-baseline justify-between gap-3 text-[#E4EFE7]">
                 <dt>
                   Jungle activities ({selectedYucatanActivityCount} &times; {partySize}x)
                 </dt>
@@ -367,7 +366,7 @@ export function ZeMexicoSurchargeLedger({
               </div>
               <div
                 className={`flex items-baseline justify-between gap-3 ${
-                  activeProfile.birdTariffsWaived ? 'text-[#6CE095]' : 'text-[#FFE066]'
+                  activeProfile.birdTariffsWaived ? 'text-[#9FE2B4]' : 'text-[#DDAA33]'
                 }`}
               >
                 <dt>
@@ -384,7 +383,7 @@ export function ZeMexicoSurchargeLedger({
                 </dd>
               </div>
               {exclusiveGroupUsd > 0 && (
-                <div className="flex items-baseline justify-between gap-3 text-[#FFE066]">
+                <div className="flex items-baseline justify-between gap-3 text-[#DDAA33]">
                   <dt>{activeProfile.shortLabel} exclusive fees</dt>
                   <dd className="font-mono tabular-nums">
                     +{formatMoney(exclusiveGroupUsd, exclusiveGroupMxn)}
@@ -392,8 +391,8 @@ export function ZeMexicoSurchargeLedger({
                 </div>
               )}
               <div
-                className={`flex items-baseline justify-between gap-3 pt-1 border-t border-white/10 ${
-                  isDiscount ? 'text-[#6CE095]' : 'text-[#FFD43B]'
+                className={`flex items-baseline justify-between gap-3 pt-1 border-t border-white/15 ${
+                  isDiscount ? 'text-[#9FE2B4]' : 'text-[#DDAA33]'
                 }`}
               >
                 <dt>
@@ -412,13 +411,13 @@ export function ZeMexicoSurchargeLedger({
             </dl>
           </div>
 
-          <div className="mt-4 pt-3 border-t border-white/20 flex items-baseline justify-between gap-3">
-            <span className="text-xs font-medium text-[#EFF8F1]">
+          <div className="mt-4 pt-3 border-t border-white/25 flex items-baseline justify-between gap-3">
+            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#F8F5EE]">
               Yucatan Total ({partySize} {partySize === 1 ? 'Guest' : 'Guests'}):
             </span>
             <span
-              className={`font-mono text-2xl font-semibold tabular-nums ${
-                isDiscount ? 'text-[#6CE095]' : 'text-[#FFD43B]'
+              className={`font-mono text-2xl font-bold tabular-nums ${
+                isDiscount ? 'text-[#9FE2B4]' : 'text-[#DDAA33]'
               }`}
             >
               {formatMoney(finalYucatanTotalUsd, finalYucatanTotalMxn)}
@@ -430,11 +429,11 @@ export function ZeMexicoSurchargeLedger({
       {/* Step 3: 6 Toggleable Duckburg Bird Surcharges */}
       <div className="mt-6">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[#FFE066]">
-            3. Toggle Ze&rsquo;s 6 Invented Avian Surcharges
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#DDAA33]">
+            3 · Toggle Ze&rsquo;s 6 Invented Avian Surcharges
           </p>
           {activeProfile.birdTariffsWaived && (
-            <span className="text-xs text-[#6CE095] font-medium">
+            <span className="font-mono text-[11px] text-[#9FE2B4] font-bold uppercase">
               Automatically waived ($0) for {activeProfile.name}
             </span>
           )}
@@ -449,21 +448,21 @@ export function ZeMexicoSurchargeLedger({
                 role="checkbox"
                 aria-checked={isChecked}
                 onClick={() => onToggleBirdFee(fee.id)}
-                className={`p-4 rounded-xl border text-left transition-colors flex flex-col justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFD43B] ${
+                className={`p-4 border-[1.5px] text-left transition-colors flex flex-col justify-between cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDAA33] ${
                   isChecked
-                    ? 'bg-[#0E5225] border-[#FFD43B]'
-                    : 'bg-[#0B421D]/60 border-[#2B8548] opacity-80 hover:opacity-100'
+                    ? 'bg-[#0D3021] border-[#DDAA33]'
+                    : 'bg-[#103A28]/70 border-white/25 opacity-85 hover:opacity-100'
                 }`}
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="font-mono text-[11px] text-[#FFE066] uppercase tracking-wider">
+                    <span className="font-mono text-[11px] text-[#DDAA33] uppercase tracking-[0.08em]">
                       {fee.category}
                     </span>
                     <span
-                      className={`w-5 h-5 rounded flex items-center justify-center border ${
+                      className={`w-5 h-5 flex items-center justify-center border ${
                         isChecked
-                          ? 'bg-[#FFD43B] border-[#FFD43B] text-[#13221C]'
+                          ? 'bg-[#DDAA33] border-[#DDAA33] text-[#1B2B20]'
                           : 'border-white/40 text-transparent'
                       }`}
                     >
@@ -471,16 +470,16 @@ export function ZeMexicoSurchargeLedger({
                     </span>
                   </div>
 
-                  <p className="text-sm font-semibold text-white leading-snug">
+                  <p className="text-sm font-semibold text-[#F8F5EE] leading-snug">
                     {fee.label}
                   </p>
-                  <p className="mt-1.5 text-xs text-[#C5E8CE] leading-relaxed">
+                  <p className="mt-1.5 text-xs text-[#D7E6DB] leading-relaxed">
                     {fee.zeExcuse}
                   </p>
                 </div>
 
                 <div className="mt-4 pt-3 border-t border-white/15 flex items-baseline justify-between gap-2">
-                  <span className="text-[11px] text-[#DDF2E3]">
+                  <span className="font-mono text-[11px] text-[#E4EFE7]">
                     {activeProfile.birdTariffsWaived
                       ? 'Waived for Women/Kids/Family'
                       : isChecked
@@ -488,10 +487,10 @@ export function ZeMexicoSurchargeLedger({
                       : 'Waived for now'}
                   </span>
                   <span
-                    className={`font-mono text-base font-semibold tabular-nums ${
+                    className={`font-mono text-base font-bold tabular-nums ${
                       activeProfile.birdTariffsWaived
-                        ? 'text-[#6CE095] line-through'
-                        : 'text-[#FFE066]'
+                        ? 'text-[#9FE2B4] line-through'
+                        : 'text-[#DDAA33]'
                     }`}
                   >
                     +{formatMoney(fee.feeUsd, fee.feeMxn)}
@@ -504,9 +503,9 @@ export function ZeMexicoSurchargeLedger({
       </div>
 
       {/* Live Gouge / Courtesy Tally Bar */}
-      <div className="mt-6 pt-5 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <p className="text-xs text-[#DDF2E3]">
-          <strong className="font-semibold text-[#FFE066]">
+      <div className="mt-6 pt-5 border-t border-white/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <p className="text-xs text-[#E4EFE7]">
+          <strong className="font-semibold text-[#DDAA33]">
             {activeProfile.name}
           </strong>{' '}
           ({activeProfile.partyComposition}) ·{' '}
@@ -520,12 +519,12 @@ export function ZeMexicoSurchargeLedger({
           .
         </p>
         <div className="flex items-baseline gap-3 shrink-0">
-          <span className="text-xs text-[#C5E8CE]">
+          <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-[#D7E6DB]">
             {isDiscount ? 'Family / Courtesy Discount:' : 'Per-Duck Direct Fees:'}
           </span>
           <span
-            className={`font-mono text-2xl font-semibold tabular-nums ${
-              isDiscount ? 'text-[#6CE095]' : 'text-[#FFE066]'
+            className={`font-mono text-2xl font-bold tabular-nums ${
+              isDiscount ? 'text-[#9FE2B4]' : 'text-[#DDAA33]'
             }`}
           >
             {isDiscount

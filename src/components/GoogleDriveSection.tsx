@@ -415,20 +415,20 @@ export function GoogleDriveSection({
   return (
     <section
       id="drive-vault"
-      className="py-20 bg-white border-t border-[#E2E7E1]"
+      className="py-20 bg-white border-t-[1.5px] border-[#1B2B20]"
     >
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10">
           <div className="max-w-2xl">
-            <p className="text-xs font-medium text-[#0E6F4E] mb-2">
-              08. Google Drive Travel Vault
+            <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#164E36] mb-2">
+              08 · Google Drive Travel Vault
             </p>
-            <h2 className="font-display text-3xl md:text-4xl font-semibold text-[#13221C] tracking-tight [text-wrap:balance]">
+            <h2 className="font-display text-3xl md:text-4xl font-bold text-[#1B2B20] tracking-[-0.02em] leading-[0.98] [text-wrap:balance]">
               Save itineraries, packing lists &amp; tickets to Google Drive
             </h2>
-            <p className="mt-2.5 text-sm md:text-base text-[#4B5B53] leading-relaxed">
+            <p className="mt-2.5 text-sm md:text-base text-[#425246] leading-relaxed">
               Back up your Rio and Mexico itinerary drafts, Duckburg departure checklists, or passport documents in a dedicated{' '}
-              <strong className="font-semibold text-[#13221C]">
+              <strong className="font-semibold text-[#1B2B20]">
                 {AGENCY_DRIVE_FOLDER_NAME}
               </strong>{' '}
               folder in your Google Drive.
@@ -436,17 +436,17 @@ export function GoogleDriveSection({
           </div>
 
           {isAuthenticated && driveUser && (
-            <div className="flex flex-wrap items-center gap-3 bg-[#FAF9F6] border border-[#E2E7E1] rounded-xl px-4 py-3">
+            <div className="flex flex-wrap items-center gap-3 bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] px-4 py-3">
               <div className="text-xs">
-                <p className="font-semibold text-[#13221C]">
+                <p className="font-semibold text-[#1B2B20]">
                   {driveUser.displayName || 'Google Account Connected'}
                 </p>
-                <p className="text-[#4B5B53]">{driveUser.email}</p>
+                <p className="font-mono text-[11px] text-[#425246]">{driveUser.email}</p>
               </div>
               <button
                 type="button"
                 onClick={onSignOut}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#13221C] bg-white hover:bg-[#F2F4F1] border border-[#D4DCD5] rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#1B2B20] bg-white hover:bg-[#EFE9DB] border border-[#1B2B20] transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                 Sign Out
@@ -458,14 +458,14 @@ export function GoogleDriveSection({
         {(authError || errorMessage) && (
           <div
             role="alert"
-            className="mb-6 p-4 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] text-sm text-[#B42318] flex items-start justify-between gap-4"
+            className="mb-6 p-4 bg-[#FAF7F0] border-[1.5px] border-[#B84724] text-sm text-[#B84724] flex items-start justify-between gap-4"
           >
-            <span>{authError || errorMessage}</span>
+            <span className="font-medium">{authError || errorMessage}</span>
             <button
               type="button"
               onClick={() => setErrorMessage(null)}
               aria-label="Dismiss error"
-              className="p-1 text-[#B42318] hover:bg-[#FEE4E2] rounded cursor-pointer"
+              className="p-1 text-[#B84724] hover:bg-[#EFE9DB] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -475,15 +475,15 @@ export function GoogleDriveSection({
         {(statusMessage || externalSavedNotice) && (
           <div
             role="status"
-            className="mb-6 p-4 rounded-xl bg-[#EFF8F1] border border-[#B7DFC2] text-sm text-[#0E6F4E] flex items-start justify-between gap-4"
+            className="mb-6 p-4 bg-[#EFE9DB] border-[1.5px] border-[#164E36] text-sm text-[#164E36] flex items-start justify-between gap-4"
           >
-            <span>{statusMessage || externalSavedNotice}</span>
+            <span className="font-medium">{statusMessage || externalSavedNotice}</span>
             {statusMessage && (
               <button
                 type="button"
                 onClick={() => setStatusMessage(null)}
                 aria-label="Dismiss notice"
-                className="p-1 text-[#0E6F4E] hover:bg-[#DDF2E3] rounded cursor-pointer"
+                className="p-1 text-[#164E36] hover:bg-white cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -492,18 +492,18 @@ export function GoogleDriveSection({
         )}
 
         {!isAuthenticated ? (
-          <div className="bg-[#FAF9F6] border border-[#E2E7E1] rounded-2xl p-8 md:p-10 grid lg:grid-cols-12 gap-8 items-center">
+          <div className="bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] p-8 md:p-10 grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8">
-              <p className="inline-flex items-center gap-1.5 font-mono text-xs text-[#0E6F4E] uppercase tracking-wider mb-2">
+              <p className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-[#164E36] uppercase tracking-[0.14em] mb-2">
                 <FolderOpen className="w-4 h-4" aria-hidden="true" />
                 Personal Travel Folder Sync
               </p>
-              <h3 className="font-display text-2xl font-semibold text-[#13221C]">
+              <h3 className="font-display text-2xl md:text-3xl font-bold text-[#1B2B20]">
                 Sign in with Google to access your travel files
               </h3>
-              <p className="mt-2.5 text-sm text-[#4B5B53] leading-relaxed max-w-2xl">
+              <p className="mt-2.5 text-sm text-[#425246] leading-relaxed max-w-2xl">
                 Connect your Google account with permission to export your current{' '}
-                <strong className="font-medium text-[#13221C]">
+                <strong className="font-semibold text-[#1B2B20]">
                   {tripSnapshot.itineraryTitle}
                 </strong>{' '}
                 summary, save your checked Duckburg packing list, and view, edit, rename, or organize travel documents stored in Google Drive.
@@ -517,12 +517,12 @@ export function GoogleDriveSection({
         ) : (
           <div className="space-y-8">
             {/* Quick-Export & Upload Actions */}
-            <div className="bg-[#FAF9F6] border border-[#E2E7E1] rounded-xl p-5 md:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div className="bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] p-5 md:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <p className="text-xs font-medium text-[#0E6F4E]">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#164E36]">
                   Ready to archive in &ldquo;{AGENCY_DRIVE_FOLDER_NAME}&rdquo;
                 </p>
-                <p className="mt-1 text-sm font-medium text-[#13221C]">
+                <p className="mt-1 text-sm font-semibold text-[#1B2B20]">
                   Active Trip: {tripSnapshot.itineraryTitle}
                 </p>
               </div>
@@ -538,7 +538,7 @@ export function GoogleDriveSection({
                       'Overwrite existing itinerary summary'
                     )
                   }
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#0E6F4E] hover:bg-[#0A593E] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#F8F5EE] bg-[#164E36] hover:bg-[#103A28] border border-[#1B2B20] disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <Save className="w-3.5 h-3.5" aria-hidden="true" />
                   Save Active Itinerary
@@ -554,7 +554,7 @@ export function GoogleDriveSection({
                       'Overwrite existing Duckburg packing checklist'
                     )
                   }
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-[#13221C] bg-white hover:bg-[#F2F4F1] disabled:opacity-60 border border-[#D4DCD5] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#1B2B20] bg-white hover:bg-[#EFE9DB] disabled:opacity-60 border border-[#1B2B20] transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <FileText className="w-3.5 h-3.5" aria-hidden="true" />
                   Save Packing Checklist
@@ -571,7 +571,7 @@ export function GoogleDriveSection({
                   type="button"
                   disabled={isMutating}
                   onClick={() => uploadInputRef.current?.click()}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-semibold text-white bg-[#13221C] hover:bg-[#243930] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#F8F5EE] bg-[#1B2B20] hover:bg-[#164E36] border border-[#1B2B20] disabled:opacity-60 transition-colors whitespace-nowrap cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                   Upload Ticket / File
@@ -581,20 +581,20 @@ export function GoogleDriveSection({
 
             {/* Drive Browser + File Preview Split */}
             <div className="grid lg:grid-cols-12 gap-8 items-start">
-              <div className="lg:col-span-7 bg-[#FAF9F6] border border-[#E2E7E1] rounded-xl p-5 md:p-6">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E2E7E1]">
+              <div className="lg:col-span-7 bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] p-5 md:p-6">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b-[1.5px] border-[#1B2B20]">
                   <div
                     role="group"
                     aria-label="Filter Drive view"
-                    className="inline-flex items-center gap-1 p-1 bg-white border border-[#E2E7E1] rounded-lg self-start"
+                    className="inline-flex items-center gap-1.5 self-start"
                   >
                     <button
                       type="button"
                       onClick={() => setScopeFilter('folder')}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] border border-[#1B2B20] transition-colors whitespace-nowrap cursor-pointer ${
                         scopeFilter === 'folder'
-                          ? 'bg-[#0E6F4E] text-white'
-                          : 'text-[#4B5B53] hover:text-[#13221C]'
+                          ? 'bg-[#164E36] text-[#F8F5EE]'
+                          : 'bg-white text-[#1B2B20] hover:bg-[#EFE9DB]'
                       }`}
                     >
                       Travel Folder
@@ -602,10 +602,10 @@ export function GoogleDriveSection({
                     <button
                       type="button"
                       onClick={() => setScopeFilter('all')}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
+                      className={`px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] border border-[#1B2B20] transition-colors whitespace-nowrap cursor-pointer ${
                         scopeFilter === 'all'
-                          ? 'bg-[#0E6F4E] text-white'
-                          : 'text-[#4B5B53] hover:text-[#13221C]'
+                          ? 'bg-[#164E36] text-[#F8F5EE]'
+                          : 'bg-white text-[#1B2B20] hover:bg-[#EFE9DB]'
                       }`}
                     >
                       All Google Drive
@@ -615,7 +615,7 @@ export function GoogleDriveSection({
                   <form onSubmit={handleSearchSubmit} className="flex items-center gap-2">
                     <div className="relative flex-1 sm:w-56">
                       <Search
-                        className="w-3.5 h-3.5 text-[#4B5B53] absolute left-3 top-1/2 -translate-y-1/2"
+                        className="w-3.5 h-3.5 text-[#425246] absolute left-3 top-1/2 -translate-y-1/2"
                         aria-hidden="true"
                       />
                       <input
@@ -624,14 +624,14 @@ export function GoogleDriveSection({
                         onChange={(e) => setSearchTerm(e.target.value)}
                         placeholder="Search Drive files..."
                         aria-label="Search Drive files"
-                        className="w-full min-h-[38px] pl-8 pr-3 py-1.5 text-xs text-[#13221C] bg-white border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E]"
+                        className="w-full min-h-[38px] pl-8 pr-3 py-1.5 text-xs text-[#1B2B20] bg-white border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36]"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={isLoadingFiles}
                       aria-label="Refresh Drive files"
-                      className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 text-xs font-medium text-[#13221C] bg-white hover:bg-[#F2F4F1] border border-[#D4DCD5] rounded-lg transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#1B2B20] bg-white hover:bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] transition-colors cursor-pointer"
                     >
                       <RefreshCw
                         className={`w-3.5 h-3.5 ${isLoadingFiles ? 'animate-spin' : ''}`}
@@ -643,34 +643,34 @@ export function GoogleDriveSection({
                 </div>
 
                 {isLoadingFiles ? (
-                  <p className="py-12 text-center text-sm text-[#4B5B53]">
+                  <p className="py-12 text-center font-mono text-xs text-[#425246]">
                     Loading files from Google Drive...
                   </p>
                 ) : files.length === 0 ? (
                   <div className="py-12 text-center">
-                    <p className="text-sm font-medium text-[#13221C]">
+                    <p className="text-sm font-semibold text-[#1B2B20]">
                       No files found in this view yet.
                     </p>
-                    <p className="mt-1 text-xs text-[#4B5B53]">
+                    <p className="mt-1 text-xs text-[#425246]">
                       Use &ldquo;Save Active Itinerary&rdquo; above or switch to &ldquo;All Google Drive&rdquo; to browse your existing files.
                     </p>
                   </div>
                 ) : (
-                  <ul className="divide-y divide-[#E2E7E1]">
+                  <ul className="divide-y divide-[#1B2B20]/15">
                     {files.map((file) => {
                       const isPreviewing = previewFile?.id === file.id;
                       return (
                         <li
                           key={file.id}
-                          className={`py-3.5 px-2 -mx-2 rounded-lg transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                            isPreviewing ? 'bg-white' : ''
+                          className={`py-3.5 px-2 -mx-2 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+                            isPreviewing ? 'bg-white border-l-2 border-[#164E36]' : ''
                           }`}
                         >
                           <div className="min-w-0">
-                            <p className="text-sm font-semibold text-[#13221C] truncate">
+                            <p className="text-sm font-semibold text-[#1B2B20] truncate">
                               {file.name}
                             </p>
-                            <p className="mt-0.5 font-mono text-[11px] text-[#4B5B53] tabular-nums">
+                            <p className="mt-0.5 font-mono text-[11px] text-[#425246] tabular-nums">
                               {humanMimeLabel(file.mimeType)} · {formatFileSize(file.size)} ·{' '}
                               {formatDate(file.modifiedTime)}
                             </p>
@@ -680,7 +680,7 @@ export function GoogleDriveSection({
                             <button
                               type="button"
                               onClick={() => handlePreviewFile(file)}
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-[#13221C] bg-white hover:bg-[#E9EEEA] border border-[#D4DCD5] rounded-md transition-colors cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 font-mono text-[11px] font-bold uppercase text-[#1B2B20] bg-white hover:bg-[#EFE9DB] border border-[#1B2B20] transition-colors cursor-pointer"
                             >
                               <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                               View
@@ -689,7 +689,7 @@ export function GoogleDriveSection({
                               type="button"
                               onClick={() => openRenameDialog(file)}
                               aria-label={`Rename ${file.name}`}
-                              className="p-1.5 text-[#4B5B53] hover:text-[#13221C] hover:bg-white border border-transparent hover:border-[#D4DCD5] rounded-md transition-colors cursor-pointer"
+                              className="p-1.5 text-[#425246] hover:text-[#1B2B20] hover:bg-white border border-transparent hover:border-[#1B2B20] transition-colors cursor-pointer"
                             >
                               <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -699,7 +699,7 @@ export function GoogleDriveSection({
                                 target="_blank"
                                 rel="noopener noreferrer"
                                 aria-label={`Open ${file.name} in Google Drive`}
-                                className="p-1.5 text-[#4B5B53] hover:text-[#0E6F4E] hover:bg-white border border-transparent hover:border-[#D4DCD5] rounded-md transition-colors"
+                                className="p-1.5 text-[#425246] hover:text-[#164E36] hover:bg-white border border-transparent hover:border-[#1B2B20] transition-colors"
                               >
                                 <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                               </a>
@@ -708,7 +708,7 @@ export function GoogleDriveSection({
                               type="button"
                               onClick={() => setPendingConfirm({ type: 'delete', file })}
                               aria-label={`Delete ${file.name}`}
-                              className="p-1.5 text-[#4B5B53] hover:text-[#B42318] hover:bg-[#FEF3F2] border border-transparent hover:border-[#FECDCA] rounded-md transition-colors cursor-pointer"
+                              className="p-1.5 text-[#425246] hover:text-[#B84724] hover:bg-white border border-transparent hover:border-[#B84724] transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                             </button>
@@ -721,15 +721,15 @@ export function GoogleDriveSection({
               </div>
 
               {/* Preview / Inline Editor Pane */}
-              <div className="lg:col-span-5 bg-[#FAF9F6] border border-[#E2E7E1] rounded-xl p-5 md:p-6">
+              <div className="lg:col-span-5 bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] p-5 md:p-6">
                 {previewFile ? (
                   <div>
-                    <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#E2E7E1]">
+                    <div className="flex items-start justify-between gap-3 pb-4 border-b-[1.5px] border-[#1B2B20]">
                       <div className="min-w-0">
-                        <p className="font-mono text-[11px] text-[#0E6F4E] uppercase tracking-wider">
+                        <p className="font-mono text-[11px] font-bold text-[#164E36] uppercase tracking-[0.12em]">
                           {humanMimeLabel(previewFile.mimeType)}
                         </p>
-                        <h3 className="mt-1 font-display text-lg font-semibold text-[#13221C] truncate">
+                        <h3 className="mt-1 font-display text-xl font-bold text-[#1B2B20] truncate">
                           {previewFile.name}
                         </h3>
                       </div>
@@ -740,7 +740,7 @@ export function GoogleDriveSection({
                             setIsEditingPreview((prev) => !prev);
                             setEditedText(previewText);
                           }}
-                          className="px-3 py-1.5 text-xs font-medium text-[#13221C] bg-white hover:bg-[#F2F4F1] border border-[#D4DCD5] rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                          className="px-3 py-1.5 font-mono text-[11px] font-bold uppercase text-[#1B2B20] bg-white hover:bg-[#FAF7F0] border border-[#1B2B20] transition-colors whitespace-nowrap cursor-pointer"
                         >
                           {isEditingPreview ? 'Cancel Edit' : 'Edit Content'}
                         </button>
@@ -748,7 +748,7 @@ export function GoogleDriveSection({
                     </div>
 
                     {isLoadingPreview ? (
-                      <p className="py-10 text-center text-xs text-[#4B5B53]">
+                      <p className="py-10 text-center font-mono text-xs text-[#425246]">
                         Reading file from Google Drive...
                       </p>
                     ) : isEditingPreview ? (
@@ -757,7 +757,7 @@ export function GoogleDriveSection({
                           rows={12}
                           value={editedText}
                           onChange={(e) => setEditedText(e.target.value)}
-                          className="w-full p-3 font-mono text-xs text-[#13221C] bg-white border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E]"
+                          className="w-full p-3 font-mono text-xs text-[#1B2B20] bg-white border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36]"
                         />
                         <div className="flex justify-end gap-2">
                           <button
@@ -769,7 +769,7 @@ export function GoogleDriveSection({
                                 nextContent: editedText,
                               })
                             }
-                            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0E6F4E] hover:bg-[#0A593E] rounded-lg transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#F8F5EE] bg-[#164E36] hover:bg-[#103A28] border border-[#1B2B20] transition-colors cursor-pointer"
                           >
                             <Save className="w-3.5 h-3.5" aria-hidden="true" />
                             Save Changes to Drive
@@ -777,7 +777,7 @@ export function GoogleDriveSection({
                         </div>
                       </div>
                     ) : (
-                      <pre className="mt-4 p-4 bg-white border border-[#E2E7E1] rounded-lg font-mono text-xs text-[#354A40] whitespace-pre-wrap break-words max-h-[380px] overflow-y-auto leading-relaxed">
+                      <pre className="mt-4 p-4 bg-white border-[1.5px] border-[#1B2B20] font-mono text-xs text-[#1B2B20] whitespace-pre-wrap break-words max-h-[380px] overflow-y-auto leading-relaxed">
                         {previewText}
                       </pre>
                     )}
@@ -785,13 +785,13 @@ export function GoogleDriveSection({
                 ) : (
                   <div className="py-12 text-center">
                     <FileText
-                      className="w-8 h-8 text-[#96A59C] mx-auto mb-3"
+                      className="w-8 h-8 text-[#425246] mx-auto mb-3"
                       aria-hidden="true"
                     />
-                    <p className="text-sm font-medium text-[#13221C]">
+                    <p className="text-sm font-semibold text-[#1B2B20]">
                       Select any file to preview
                     </p>
-                    <p className="mt-1 text-xs text-[#4B5B53] max-w-xs mx-auto">
+                    <p className="mt-1 text-xs text-[#425246] max-w-xs mx-auto">
                       View itinerary drafts, Google Docs, Google Sheets, or edit your saved text travel notes directly.
                     </p>
                   </div>
@@ -808,39 +808,39 @@ export function GoogleDriveSection({
           role="dialog"
           aria-modal="true"
           aria-labelledby="rename-modal-title"
-          className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#1B2B20]/65 flex items-center justify-center p-4"
         >
           <form
             onSubmit={submitRenameDraft}
-            className="w-full max-w-md bg-white border border-[#E2E7E1] rounded-xl p-6 shadow-xl"
+            className="w-full max-w-md bg-[#F8F5EE] border-2 border-[#1B2B20] p-6"
           >
             <h3
               id="rename-modal-title"
-              className="font-display text-xl font-semibold text-[#13221C]"
+              className="font-display text-2xl font-bold text-[#1B2B20]"
             >
               Rename Google Drive File
             </h3>
-            <p className="mt-1.5 text-xs text-[#4B5B53]">
-              Current name: <strong className="text-[#13221C]">{renameTarget.name}</strong>
+            <p className="mt-1.5 text-xs text-[#425246]">
+              Current name: <strong className="text-[#1B2B20]">{renameTarget.name}</strong>
             </p>
             <input
               type="text"
               value={renameDraft}
               onChange={(e) => setRenameDraft(e.target.value)}
               autoFocus
-              className="mt-4 w-full min-h-[42px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E]"
+              className="mt-4 w-full min-h-[42px] px-3.5 py-2 text-sm text-[#1B2B20] bg-white border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36]"
             />
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setRenameTarget(null)}
-                className="px-4 py-2 text-xs font-medium text-[#4B5B53] hover:text-[#13221C] bg-[#F2F4F1] rounded-lg cursor-pointer"
+                className="px-4 py-2 font-mono text-[11px] font-bold uppercase text-[#1B2B20] bg-white hover:bg-[#EFE9DB] border border-[#1B2B20] cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-4 py-2 text-xs font-semibold text-white bg-[#0E6F4E] hover:bg-[#0A593E] rounded-lg cursor-pointer"
+                className="px-4 py-2 font-mono text-[11px] font-bold uppercase text-[#F8F5EE] bg-[#164E36] hover:bg-[#103A28] border border-[#1B2B20] cursor-pointer"
               >
                 Review Rename
               </button>
@@ -855,22 +855,22 @@ export function GoogleDriveSection({
           role="dialog"
           aria-modal="true"
           aria-labelledby="confirm-drive-action-title"
-          className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#1B2B20]/70 flex items-center justify-center p-4"
         >
-          <div className="w-full max-w-md bg-white border border-[#E2E7E1] rounded-xl p-6 shadow-xl">
+          <div className="w-full max-w-md bg-[#F8F5EE] border-2 border-[#1B2B20] p-6">
             <div className="flex items-start gap-3">
               <AlertTriangle
                 className={`w-6 h-6 shrink-0 mt-0.5 ${
                   pendingConfirm.type === 'delete'
-                    ? 'text-[#B42318]'
-                    : 'text-[#A63A24]'
+                    ? 'text-[#B84724]'
+                    : 'text-[#164E36]'
                 }`}
                 aria-hidden="true"
               />
               <div>
                 <h3
                   id="confirm-drive-action-title"
-                  className="font-display text-xl font-semibold text-[#13221C]"
+                  className="font-display text-2xl font-bold text-[#1B2B20]"
                 >
                   {pendingConfirm.type === 'delete' &&
                     `Delete "${pendingConfirm.file.name}" from Google Drive?`}
@@ -881,7 +881,7 @@ export function GoogleDriveSection({
                   {pendingConfirm.type === 'edit-save' &&
                     `Update contents of "${pendingConfirm.file.name}"?`}
                 </h3>
-                <p className="mt-2 text-sm text-[#4B5B53] leading-relaxed">
+                <p className="mt-2 text-sm text-[#425246] leading-relaxed">
                   {pendingConfirm.type === 'delete' &&
                     'This will permanently remove the file from your Google Drive and cannot be undone.'}
                   {pendingConfirm.type === 'rename' &&
@@ -898,7 +898,7 @@ export function GoogleDriveSection({
               <button
                 type="button"
                 onClick={() => setPendingConfirm(null)}
-                className="px-4 py-2 text-xs font-medium text-[#13221C] bg-[#F2F4F1] hover:bg-[#E2E7E1] rounded-lg transition-colors cursor-pointer"
+                className="px-4 py-2 font-mono text-[11px] font-bold uppercase text-[#1B2B20] bg-white hover:bg-[#EFE9DB] border border-[#1B2B20] transition-colors cursor-pointer"
               >
                 Cancel
               </button>
@@ -906,10 +906,10 @@ export function GoogleDriveSection({
                 type="button"
                 disabled={isMutating}
                 onClick={executeConfirmedAction}
-                className={`px-4 py-2 text-xs font-semibold text-white rounded-lg transition-colors cursor-pointer ${
+                className={`px-4 py-2 font-mono text-[11px] font-bold uppercase text-[#F8F5EE] border border-[#1B2B20] transition-colors cursor-pointer ${
                   pendingConfirm.type === 'delete'
-                    ? 'bg-[#B42318] hover:bg-[#912018]'
-                    : 'bg-[#0E6F4E] hover:bg-[#0A593E]'
+                    ? 'bg-[#B84724] hover:bg-[#99391B]'
+                    : 'bg-[#164E36] hover:bg-[#103A28]'
                 }`}
               >
                 {pendingConfirm.type === 'delete' ? 'Confirm Delete' : 'Confirm Update'}

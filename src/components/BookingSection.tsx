@@ -12,12 +12,18 @@ import {
 } from 'lucide-react';
 import { GoogleSignInButton } from './GoogleSignInButton';
 import {
+  calculateMexicoHotelBill,
   DUCKBURG_GUEST_PROFILES,
   DuckburgGuestId,
+  MEXICO_AIRLINE_ROUTES,
   MEXICO_BIRD_SURCHARGES,
+  MEXICO_CABIN_CLASSES,
+  MEXICO_CHECKED_BAG_FEE,
   MEXICO_DESTINATIONS,
   MEXICO_HOTELS_1940S,
   MEXICO_PAYMENT_METHODS,
+  MexicoCabinId,
+  MexicoFlightId,
   MexicoPaymentMethodId,
   PAYMENT_METHODS,
   PaymentMethodId,
@@ -50,6 +56,12 @@ interface BookingSectionProps {
   mexicoPaymentMethodId: MexicoPaymentMethodId;
   onSelectMexicoPaymentMethod: (id: MexicoPaymentMethodId) => void;
   selectedBirdFeeIds: string[];
+  selectedMexicoFlightId: MexicoFlightId | '';
+  onSelectMexicoFlight: (id: MexicoFlightId | '') => void;
+  selectedMexicoCabinId: MexicoCabinId;
+  onSelectMexicoCabin: (id: MexicoCabinId) => void;
+  includeMexicoCheckedBag: boolean;
+  onToggleMexicoCheckedBag: () => void;
   travelers: number;
   onTravelersChange: Dispatch<SetStateAction<number>>;
   currency: 'USD' | 'BRL';
@@ -69,11 +81,14 @@ interface BookingReceipt {
   hotelNights: number;
   mexicoLegTitle: string | null;
   mexicoWingLabel: string | null;
+  mexicoFlightSummary: string | null;
   mexicoStayName: string | null;
   mexicoStayNights: number;
   isYucatanWing: boolean;
   yucatanActivitiesCount: number;
   mexicoPaymentLabel: string;
+  mexicoPaymentBreakdown: string | null;
+  mexicoHotelTaxesAndCustomsFormatted: string | null;
   duckburgGuestName: string;
   zeMultiplierRate: number;
   rateAdjustmentAmount: number;
@@ -107,6 +122,12 @@ export function BookingSection({
   mexicoPaymentMethodId,
   onSelectMexicoPaymentMethod,
   selectedBirdFeeIds,
+  selectedMexicoFlightId,
+  onSelectMexicoFlight,
+  selectedMexicoCabinId,
+  onSelectMexicoCabin,
+  includeMexicoCheckedBag,
+  onToggleMexicoCheckedBag,
   travelers,
   onTravelersChange,
   currency,
@@ -164,6 +185,12 @@ export function BookingSection({
   const activeBirdFees = MEXICO_BIRD_SURCHARGES.filter((fee) =>
     selectedBirdFeeIds.includes(fee.id)
   );
+  const activeMexicoFlight = selectedMexicoFlightId
+    ? MEXICO_AIRLINE_ROUTES.find((r) => r.id === selectedMexicoFlightId) || null
+    : null;
+  const activeMexicoCabin =
+    MEXICO_CABIN_CLASSES.find((c) => c.id === selectedMexicoCabinId) ||
+    MEXICO_CABIN_CLASSES[0];
 
   const isDiscountTier = activeDuckburgProfile.zeMarkupRate < 0;
 
@@ -205,10 +232,27 @@ export function BookingSection({
         ) * travelers
       : 0;
 
-  const mexicoCdmxHotelSubtotal =
+  const mexicoCdmxHotelBill =
     activeMexico && !isYucatanWing
-      ? convertUsd(activeMexicoHotel.nightlyUsd) * mexicoHotelNights
-      : 0;
+      ? calculateMexicoHotelBill({
+          nightlyRate: convertUsd(activeMexicoHotel.nightlyUsd),
+          nights: mexicoHotelNights,
+          paymentMethod: activeMexicoPayment,
+          guestProfile: activeDuckburgProfile,
+          partySize: travelers,
+          customsFixedInCurrency: convertUsd(activeMexicoPayment.customsFixedUsd),
+          characterCustomsPerGuestInCurrency: convertUsd(
+            activeDuckburgProfile.hotelCustomsFeeUsd
+          ),
+        })
+      : null;
+
+  const mexicoCdmxHotelSubtotal = mexicoCdmxHotelBill
+    ? mexicoCdmxHotelBill.roomBase
+    : 0;
+  const mexicoCdmxTaxesAndCustomsSubtotal = mexicoCdmxHotelBill
+    ? mexicoCdmxHotelBill.totalTaxesAndCustoms
+    : 0;
 
   const birdFeeSubtotal =
     activeMexico && !activeDuckburgProfile.birdTariffsWaived
@@ -238,8 +282,41 @@ export function BookingSection({
   const zeGuestMultiplierAmount = Math.round(
     mexicoMultiplierBase * activeDuckburgProfile.zeMarkupRate
   );
+
+  // Mexico airline calculations (DBK -> MEX/CUN/GDL/VER)
+  const mexicoFlightBaseSubtotal =
+    activeMexico && activeMexicoFlight
+      ? convertUsd(activeMexicoFlight.baseFareUsd + activeMexicoCabin.addonUsd) *
+        travelers
+      : 0;
+  const mexicoFlightBagSubtotal =
+    activeMexico &&
+    activeMexicoFlight &&
+    !activeMexicoCabin.includesCheckedBag &&
+    includeMexicoCheckedBag
+      ? convertUsd(MEXICO_CHECKED_BAG_FEE.usd) * travelers
+      : 0;
+  const mexicoFlightTaxesSubtotal =
+    activeMexico && activeMexicoFlight
+      ? convertUsd(
+          activeMexicoFlight.duckburgTaxUsd +
+            activeMexicoFlight.tuaAirportFeeUsd +
+            activeMexicoFlight.fuelNavigationUsd
+        ) * travelers
+      : 0;
+  const mexicoFlightRateAdjustment =
+    activeMexico && activeMexicoFlight
+      ? Math.round(mexicoFlightBaseSubtotal * activeDuckburgProfile.zeMarkupRate)
+      : 0;
+  const mexicoFlightTotalBeforeAdjustment =
+    mexicoFlightBaseSubtotal + mexicoFlightBagSubtotal + mexicoFlightTaxesSubtotal;
+
+  const mexicoCombinedMultiplierAmount =
+    zeGuestMultiplierAmount +
+    mexicoFlightRateAdjustment +
+    (mexicoCdmxHotelBill ? mexicoCdmxHotelBill.characterRoomAdjustment : 0);
   const totalMexicoAdjustment =
-    birdFeeSubtotal + guestExclusiveSubtotal + zeGuestMultiplierAmount;
+    birdFeeSubtotal + guestExclusiveSubtotal + mexicoCombinedMultiplierAmount;
   const totalCombinedAdjustment = brazilRateDiscount + totalMexicoAdjustment;
 
   const totalEstimate =
@@ -252,6 +329,8 @@ export function BookingSection({
     yucatanStaySubtotal +
     yucatanActivitiesSubtotal +
     mexicoCdmxHotelSubtotal +
+    mexicoCdmxTaxesAndCustomsSubtotal +
+    mexicoFlightTotalBeforeAdjustment +
     totalMexicoAdjustment;
 
   const formatMoney = (amount: number) => {
@@ -307,6 +386,10 @@ export function BookingSection({
       hotelNights,
       mexicoLegTitle: activeMexico ? activeMexico.title : null,
       mexicoWingLabel: activeMexico ? activeMexico.wingLabel : null,
+      mexicoFlightSummary:
+        activeMexico && activeMexicoFlight
+          ? `${activeMexicoFlight.airlineName} ${activeMexicoFlight.flightCode} (DBK -> ${activeMexicoFlight.airportCode} · ${activeMexicoCabin.shortLabel})`
+          : null,
       mexicoStayName: activeMexico
         ? isYucatanWing
           ? activeYucatanLodge.name
@@ -316,6 +399,12 @@ export function BookingSection({
       isYucatanWing: Boolean(isYucatanWing),
       yucatanActivitiesCount: isYucatanWing ? activeYucatanActivities.length : 0,
       mexicoPaymentLabel: activeMexicoPayment.shortLabel,
+      mexicoPaymentBreakdown: mexicoCdmxHotelBill
+        ? activeMexicoPayment.taxBreakdownLabel
+        : null,
+      mexicoHotelTaxesAndCustomsFormatted: mexicoCdmxHotelBill
+        ? `+${formatMoney(mexicoCdmxHotelBill.totalTaxesAndCustoms)}`
+        : null,
       duckburgGuestName: activeDuckburgProfile.name,
       zeMultiplierRate: activeDuckburgProfile.zeMarkupRate,
       rateAdjustmentAmount: totalCombinedAdjustment,
@@ -357,9 +446,15 @@ export function BookingSection({
       receipt.mexicoLegTitle
         ? `Mexico Wing & Route: ${receipt.mexicoWingLabel} · ${receipt.mexicoLegTitle}`
         : 'Mexico Leg: None',
+      receipt.mexicoFlightSummary
+        ? `Mexico Flight: ${receipt.mexicoFlightSummary}`
+        : 'Mexico Flight: Own transport / Land-only',
       receipt.mexicoStayName
         ? `Mexico Stay: ${receipt.mexicoStayName} (${receipt.mexicoStayNights} nights)`
         : 'Mexico Stay: None',
+      receipt.mexicoHotelTaxesAndCustomsFormatted
+        ? `CDMX Hotel Taxes & Payment Customs (${receipt.mexicoPaymentLabel} · ${receipt.mexicoPaymentBreakdown}): ${receipt.mexicoHotelTaxesAndCustomsFormatted}`
+        : '',
       receipt.rateAdjustmentFormatted
         ? receipt.rateAdjustmentAmount < 0
           ? `Women, Kids & Family Savings (${receipt.duckburgGuestName} · ${Math.round(
@@ -399,73 +494,81 @@ export function BookingSection({
   return (
     <section
       id="book"
-      className="py-20 border-t border-[#E2E7E1] bg-[#F2F4F1]"
+      className="py-20 border-t-[1.5px] border-[#1B2B20] bg-[#EFE9DB]"
     >
       <div className="max-w-7xl mx-auto px-6">
         <div className="max-w-2xl mb-12">
-          <p className="text-xs font-medium text-[#0E6F4E] mb-2">
-            07. Reservations &amp; Departures
+          <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#B84724] mb-2">
+            07 · Reservations &amp; Departures
           </p>
-          <h2 className="font-display text-3xl md:text-4xl font-semibold text-[#13221C] tracking-tight [text-wrap:balance]">
+          <h2 className="font-display text-3xl md:text-4xl font-bold text-[#1B2B20] tracking-[-0.02em] leading-[0.98] [text-wrap:balance]">
             Reserve your Three Caballeros itinerary
           </h2>
-          <p className="mt-3 text-base text-[#4B5B53] leading-relaxed">
+          <p className="mt-3 text-base text-[#425246] leading-relaxed">
             Pick a Brazil escape, add any of the 3 Mexico wings, and choose your traveler pricing tier—from Daisy Duck&rsquo;s ladies&rsquo; rate, Huey, Dewey &amp; Louie&rsquo;s youth fare, Goofy &amp; Max or Mickey&rsquo;s family bundles, to Donald &amp; Scrooge&rsquo;s classic Duckburg tab.
           </p>
         </div>
 
         <div className="grid lg:grid-cols-12 gap-8 items-start">
-          <div className="lg:col-span-7 bg-white border border-[#E2E7E1] rounded-xl p-6 md:p-8">
+          <div className="lg:col-span-7 bg-white border-[1.5px] border-[#1B2B20] p-6 md:p-8">
             {receipt ? (
               <div className="py-4">
-                <div className="flex items-start gap-3.5 pb-6 border-b border-[#E2E7E1]">
+                <div className="flex items-start gap-3.5 pb-6 border-b-[1.5px] border-[#1B2B20]">
                   <CheckCircle2
-                    className="w-7 h-7 text-[#0E6F4E] shrink-0 mt-0.5"
+                    className="w-7 h-7 text-[#164E36] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="font-mono text-xs font-medium text-[#0E6F4E] mb-1">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#164E36] mb-1">
                       Inquiry Confirmed · Reference {receipt.reference}
                     </p>
-                    <h3 className="font-display text-2xl font-semibold text-[#13221C]">
+                    <h3 className="font-display text-2xl md:text-3xl font-bold text-[#1B2B20]">
                       Bem-vindo &amp; Bienvenidos, {receipt.travelerName}!
                     </h3>
-                    <p className="mt-2 text-sm text-[#4B5B53]">
+                    <p className="mt-2 text-sm text-[#425246]">
                       Ze Carioca and Panchito have prepared your provisional passenger manifest and itinerary summary for{' '}
-                      <span className="font-medium text-[#13221C]">{receipt.email}</span>.
+                      <span className="font-semibold text-[#1B2B20]">{receipt.email}</span>.
                     </p>
                   </div>
                 </div>
 
-                <dl className="grid sm:grid-cols-2 gap-4 py-6 border-b border-[#E2E7E1] text-sm">
+                <dl className="grid sm:grid-cols-2 gap-4 py-6 border-b-[1.5px] border-[#1B2B20] text-sm">
                   <div>
-                    <dt className="text-xs text-[#4B5B53]">Brazil Package</dt>
-                    <dd className="mt-1 font-medium text-[#13221C]">{receipt.packageTitle}</dd>
+                    <dt className="font-mono text-[11px] uppercase text-[#425246]">Brazil Package</dt>
+                    <dd className="mt-1 font-semibold text-[#1B2B20]">{receipt.packageTitle}</dd>
                   </div>
                   {receipt.hotelName && (
                     <div>
-                      <dt className="text-xs text-[#4B5B53]">1940s Rio Hotel</dt>
-                      <dd className="mt-1 font-medium text-[#13221C]">
+                      <dt className="font-mono text-[11px] uppercase text-[#425246]">1940s Rio Hotel</dt>
+                      <dd className="mt-1 font-semibold text-[#1B2B20]">
                         {receipt.hotelName} ({receipt.hotelNights} nights)
                       </dd>
                     </div>
                   )}
                   <div>
-                    <dt className="text-xs text-[#4B5B53]">Mexico Wing &amp; Route</dt>
-                    <dd className="mt-1 font-medium text-[#13221C]">
+                    <dt className="font-mono text-[11px] uppercase text-[#425246]">Mexico Wing &amp; Route</dt>
+                    <dd className="mt-1 font-semibold text-[#1B2B20]">
                       {receipt.mexicoLegTitle
                         ? `${receipt.mexicoWingLabel} · ${receipt.mexicoLegTitle}`
                         : 'Brazil Only'}
                     </dd>
                   </div>
+                  {receipt.mexicoFlightSummary && (
+                    <div>
+                      <dt className="font-mono text-[11px] uppercase text-[#425246]">Mexico Airline (from DBK)</dt>
+                      <dd className="mt-1 font-semibold text-[#1B2B20]">
+                        {receipt.mexicoFlightSummary}
+                      </dd>
+                    </div>
+                  )}
                   {receipt.mexicoStayName && (
                     <div>
-                      <dt className="text-xs text-[#4B5B53]">
+                      <dt className="font-mono text-[11px] uppercase text-[#425246]">
                         {receipt.isYucatanWing
                           ? 'Yucatan Jungle Hotel / Lodge'
-                          : '1940s CDMX Hotel (0% Jose Fee)'}
+                          : '1940s CDMX Hotel'}
                       </dt>
-                      <dd className="mt-1 font-medium text-[#13221C]">
+                      <dd className="mt-1 font-semibold text-[#1B2B20]">
                         {receipt.mexicoStayName} ({receipt.mexicoStayNights} nights
                         {receipt.isYucatanWing
                           ? ` · ${receipt.yucatanActivitiesCount} activities`
@@ -474,9 +577,24 @@ export function BookingSection({
                       </dd>
                     </div>
                   )}
+                  {receipt.mexicoHotelTaxesAndCustomsFormatted && (
+                    <div>
+                      <dt className="font-mono text-[11px] uppercase text-[#425246]">
+                        CDMX Hotel Taxes &amp; Customs ({receipt.mexicoPaymentLabel})
+                      </dt>
+                      <dd className="mt-1 font-mono font-bold text-[#B84724] tabular-nums">
+                        {receipt.mexicoHotelTaxesAndCustomsFormatted}
+                      </dd>
+                      {receipt.mexicoPaymentBreakdown && (
+                        <p className="mt-0.5 text-[11px] text-[#425246]">
+                          {receipt.mexicoPaymentBreakdown}
+                        </p>
+                      )}
+                    </div>
+                  )}
                   {receipt.rateAdjustmentFormatted && (
                     <div>
-                      <dt className="text-xs text-[#4B5B53]">
+                      <dt className="font-mono text-[11px] uppercase text-[#425246]">
                         {receipt.rateAdjustmentAmount < 0
                           ? `Courtesy / Family Savings (${receipt.duckburgGuestName} · ${Math.round(
                               receipt.zeMultiplierRate * 100
@@ -486,10 +604,10 @@ export function BookingSection({
                             )}%)`}
                       </dt>
                       <dd
-                        className={`mt-1 font-mono font-semibold tabular-nums ${
+                        className={`mt-1 font-mono font-bold tabular-nums ${
                           receipt.rateAdjustmentAmount < 0
-                            ? 'text-[#0E6F4E]'
-                            : 'text-[#136930]'
+                            ? 'text-[#164E36]'
+                            : 'text-[#B84724]'
                         }`}
                       >
                         {receipt.rateAdjustmentAmount < 0 ? '-' : '+'}
@@ -499,26 +617,26 @@ export function BookingSection({
                   )}
                   {receipt.paymentLabel && (
                     <div>
-                      <dt className="text-xs text-[#4B5B53]">Brazil Payment Preference</dt>
-                      <dd className="mt-1 font-medium text-[#13221C]">{receipt.paymentLabel}</dd>
+                      <dt className="font-mono text-[11px] uppercase text-[#425246]">Brazil Payment Preference</dt>
+                      <dd className="mt-1 font-semibold text-[#1B2B20]">{receipt.paymentLabel}</dd>
                     </div>
                   )}
                   <div>
-                    <dt className="text-xs text-[#4B5B53]">Departure Date</dt>
-                    <dd className="mt-1 font-mono font-medium text-[#13221C] tabular-nums">
+                    <dt className="font-mono text-[11px] uppercase text-[#425246]">Departure Date</dt>
+                    <dd className="mt-1 font-mono font-semibold text-[#1B2B20] tabular-nums">
                       {receipt.departureDate}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-[#4B5B53]">Combined Estimate ({receipt.travelers}x)</dt>
-                    <dd className="mt-1 font-mono font-semibold text-[#0E6F4E] tabular-nums">
+                    <dt className="font-mono text-[11px] uppercase text-[#425246]">Combined Estimate ({receipt.travelers}x)</dt>
+                    <dd className="mt-1 font-mono text-lg font-bold text-[#164E36] tabular-nums">
                       {receipt.totalFormatted}
                     </dd>
                   </div>
                 </dl>
 
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                  <p className="text-xs italic text-[#4B5B53]">
+                  <p className="text-xs italic text-[#425246]">
                     *Return tickets to Duckburg remain subject to Samba and Posada duration.
                   </p>
                   <div className="flex flex-wrap items-center gap-3">
@@ -527,9 +645,9 @@ export function BookingSection({
                         type="button"
                         disabled={isSavingReceipt}
                         onClick={handleSaveConfirmedReceipt}
-                        className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#13221C] bg-[#F2F4F1] hover:bg-[#E2E7E1] disabled:opacity-60 border border-[#D4DCD5] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-2 px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#1B2B20] bg-[#FAF7F0] hover:bg-[#EFE9DB] disabled:opacity-60 border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
-                        <HardDriveUpload className="w-4 h-4 text-[#0E6F4E]" aria-hidden="true" />
+                        <HardDriveUpload className="w-4 h-4 text-[#164E36]" aria-hidden="true" />
                         {isSavingReceipt ? 'Saving...' : 'Save to Google Drive'}
                       </button>
                     ) : (
@@ -544,14 +662,14 @@ export function BookingSection({
                     <button
                       type="button"
                       onClick={() => setReceipt(null)}
-                      className="px-4 py-2.5 text-sm font-semibold text-white bg-[#0E6F4E] hover:bg-[#0A593E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0E6F4E]"
+                      className="px-4 py-2.5 font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#F8F5EE] bg-[#164E36] hover:bg-[#103A28] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36]"
                     >
                       Modify Inquiry
                     </button>
                   </div>
                 </div>
                 {receiptDriveMessage && (
-                  <p className="mt-3 text-xs font-medium text-[#0E6F4E]">
+                  <p className="mt-3 font-mono text-xs font-bold text-[#164E36]">
                     {receiptDriveMessage}
                   </p>
                 )}
@@ -562,7 +680,7 @@ export function BookingSection({
                   <div>
                     <label
                       htmlFor="traveler-name"
-                      className="block text-sm font-medium text-[#13221C] mb-1.5"
+                      className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
                     >
                       Traveler Full Name
                     </label>
@@ -577,10 +695,10 @@ export function BookingSection({
                         if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
                       }}
                       placeholder="e.g., Donald Duck or Scrooge McDuck"
-                      className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
+                      className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36] focus:ring-2 focus:ring-[#164E36]/20"
                     />
                     {errors.name && (
-                      <p role="alert" className="mt-1.5 text-xs font-medium text-[#B42318]">
+                      <p role="alert" className="mt-1.5 text-xs font-semibold text-[#B84724]">
                         {errors.name}
                       </p>
                     )}
@@ -589,7 +707,7 @@ export function BookingSection({
                   <div>
                     <label
                       htmlFor="traveler-email"
-                      className="block text-sm font-medium text-[#13221C] mb-1.5"
+                      className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
                     >
                       Email Address
                     </label>
@@ -603,10 +721,10 @@ export function BookingSection({
                         if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
                       }}
                       placeholder="traveler@duckburg.org"
-                      className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
+                      className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36] focus:ring-2 focus:ring-[#164E36]/20"
                     />
                     {errors.email && (
-                      <p role="alert" className="mt-1.5 text-xs font-medium text-[#B42318]">
+                      <p role="alert" className="mt-1.5 text-xs font-semibold text-[#B84724]">
                         {errors.email}
                       </p>
                     )}
@@ -617,7 +735,7 @@ export function BookingSection({
                   <div>
                     <label
                       htmlFor="package-select"
-                      className="block text-sm font-medium text-[#13221C] mb-1.5"
+                      className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
                     >
                       Brazil Experience Package
                     </label>
@@ -628,7 +746,7 @@ export function BookingSection({
                         onSelectPackage(e.target.value);
                         if (errors.route) setErrors((prev) => ({ ...prev, route: undefined }));
                       }}
-                      className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
+                      className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36] focus:ring-2 focus:ring-[#164E36]/20"
                     >
                       <option value="">
                         None — Pure Mexico Only (Skip Rio Package &amp; Hotel)
@@ -644,7 +762,7 @@ export function BookingSection({
                   <div>
                     <label
                       htmlFor="mexico-select"
-                      className="block text-sm font-medium text-[#13221C] mb-1.5"
+                      className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
                     >
                       Mexico Wing (Colonial · Aztec · Mayan)
                     </label>
@@ -655,7 +773,7 @@ export function BookingSection({
                         onSelectMexico(e.target.value);
                         if (errors.route) setErrors((prev) => ({ ...prev, route: undefined }));
                       }}
-                      className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
+                      className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36] focus:ring-2 focus:ring-[#164E36]/20"
                     >
                       <option value="">None — Brazil Only</option>
                       {MEXICO_DESTINATIONS.map((dest) => (
@@ -668,7 +786,7 @@ export function BookingSection({
                 </div>
 
                 {errors.route && (
-                  <p role="alert" className="text-xs font-medium text-[#B42318]">
+                  <p role="alert" className="text-xs font-semibold text-[#B84724]">
                     {errors.route}
                   </p>
                 )}
@@ -678,7 +796,7 @@ export function BookingSection({
                     <div>
                       <label
                         htmlFor="hotel-select"
-                        className="block text-sm font-medium text-[#13221C] mb-1.5"
+                        className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
                       >
                         1940s Rio Hotel ({hotelNights} nights)
                       </label>
@@ -686,7 +804,7 @@ export function BookingSection({
                         id="hotel-select"
                         value={activeHotel.id}
                         onChange={(e) => onSelectHotel(e.target.value)}
-                        className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
+                        className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36] focus:ring-2 focus:ring-[#164E36]/20"
                       >
                         {RIO_HOTELS_1940S.map((hotel) => (
                           <option key={hotel.id} value={hotel.id}>
@@ -699,7 +817,7 @@ export function BookingSection({
                     <div>
                       <label
                         htmlFor="payment-select"
-                        className="block text-sm font-medium text-[#13221C] mb-1.5"
+                        className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
                       >
                         Rio Hotel Payment (Ze Rules)
                       </label>
@@ -707,7 +825,7 @@ export function BookingSection({
                         id="payment-select"
                         value={activePayment.id}
                         onChange={(e) => onSelectPaymentMethod(e.target.value as PaymentMethodId)}
-                        className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
+                        className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36] focus:ring-2 focus:ring-[#164E36]/20"
                       >
                         {PAYMENT_METHODS.map((method) => (
                           <option key={method.id} value={method.id}>
@@ -722,7 +840,7 @@ export function BookingSection({
                 <div>
                   <label
                     htmlFor="duckburg-guest-select"
-                    className="block text-sm font-medium text-[#13221C] mb-1.5"
+                    className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
                   >
                     Traveler Pricing Tier (Women · Children · Family Bundles · Duckburg)
                   </label>
@@ -732,7 +850,7 @@ export function BookingSection({
                     onChange={(e) =>
                       onSelectDuckburgGuest(e.target.value as DuckburgGuestId)
                     }
-                    className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
+                    className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36] focus:ring-2 focus:ring-[#164E36]/20"
                   >
                     <optgroup label="Women &amp; Children Courtesy Rates (0% Ze Gouge)">
                       {womenChildrenTiers.map((profile) => (
@@ -760,10 +878,10 @@ export function BookingSection({
                       ))}
                     </optgroup>
                   </select>
-                  <p className="mt-1.5 text-xs text-[#4B5B53]">
+                  <p className="mt-1.5 font-mono text-[11px] text-[#425246]">
                     <span
-                      className={`font-medium ${
-                        isDiscountTier ? 'text-[#0E6F4E]' : 'text-[#13221C]'
+                      className={`font-bold ${
+                        isDiscountTier ? 'text-[#164E36]' : 'text-[#1B2B20]'
                       }`}
                     >
                       {activeDuckburgProfile.zeMarkupLabel}
@@ -773,12 +891,80 @@ export function BookingSection({
                 </div>
 
                 {activeMexico && (
-                  <div className="space-y-5 pt-4 border-t border-[#E2E7E1]">
+                  <div className="space-y-5 pt-4 border-t-[1.5px] border-[#1B2B20]">
+                    <div className="grid sm:grid-cols-2 gap-5">
+                      <div>
+                        <label
+                          htmlFor="mexico-flight-select"
+                          className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
+                        >
+                          Flight from Duckburg (DBK) to Mexico
+                        </label>
+                        <select
+                          id="mexico-flight-select"
+                          value={selectedMexicoFlightId}
+                          onChange={(e) =>
+                            onSelectMexicoFlight(e.target.value as MexicoFlightId | '')
+                          }
+                          className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36] focus:ring-2 focus:ring-[#164E36]/20"
+                        >
+                          <option value="">
+                            Land-Only (Own Serape / Already in Mexico)
+                          </option>
+                          {MEXICO_AIRLINE_ROUTES.map((route) => (
+                            <option key={route.id} value={route.id}>
+                              {route.airportCode} · {route.airlineName} {route.flightCode} ({formatMoney(convertUsd(route.baseFareUsd))} + taxes)
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      {activeMexicoFlight && (
+                        <div>
+                          <label
+                            htmlFor="mexico-cabin-select"
+                            className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
+                          >
+                            Flight Cabin &amp; Checked Bag
+                          </label>
+                          <select
+                            id="mexico-cabin-select"
+                            value={activeMexicoCabin.id}
+                            onChange={(e) =>
+                              onSelectMexicoCabin(e.target.value as MexicoCabinId)
+                            }
+                            className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36] focus:ring-2 focus:ring-[#164E36]/20"
+                          >
+                            {MEXICO_CABIN_CLASSES.map((cabin) => (
+                              <option key={cabin.id} value={cabin.id}>
+                                {cabin.label} ({cabin.addonUsd === 0 ? '+$0' : `+${formatMoney(convertUsd(cabin.addonUsd))}`})
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                    </div>
+
+                    {activeMexicoFlight && !activeMexicoCabin.includesCheckedBag && (
+                      <label className="flex items-center justify-between gap-3 px-3.5 py-2.5 bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] cursor-pointer text-xs text-[#1B2B20]">
+                        <span>
+                          Include {MEXICO_CHECKED_BAG_FEE.label} (+
+                          {formatMoney(convertUsd(MEXICO_CHECKED_BAG_FEE.usd))}/guest)
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={includeMexicoCheckedBag}
+                          onChange={onToggleMexicoCheckedBag}
+                          className="w-4 h-4 accent-[#164E36]"
+                        />
+                      </label>
+                    )}
+
                     {isYucatanWing ? (
                       <div>
                         <label
                           htmlFor="yucatan-lodge-select"
-                          className="block text-sm font-medium text-[#13221C] mb-1.5"
+                          className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
                         >
                           Yucatan Jungle Hotel / Rest House ({yucatanNights} nights)
                         </label>
@@ -786,7 +972,7 @@ export function BookingSection({
                           id="yucatan-lodge-select"
                           value={activeYucatanLodge.id}
                           onChange={(e) => onSelectYucatanLodge(e.target.value)}
-                          className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
+                          className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36] focus:ring-2 focus:ring-[#164E36]/20"
                         >
                           {YUCATAN_LODGES.map((lodge) => (
                             <option key={lodge.id} value={lodge.id}>
@@ -800,15 +986,15 @@ export function BookingSection({
                         <div>
                           <label
                             htmlFor="mexico-hotel-select"
-                            className="block text-sm font-medium text-[#13221C] mb-1.5"
+                            className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
                           >
-                            1940s CDMX Hotel ({mexicoHotelNights} nights · 0% fee)
+                            1940s CDMX Hotel ({mexicoHotelNights} nights)
                           </label>
                           <select
                             id="mexico-hotel-select"
                             value={activeMexicoHotel.id}
                             onChange={(e) => onSelectMexicoHotel(e.target.value)}
-                            className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#A63A24] focus:ring-2 focus:ring-[#A63A24]/20"
+                            className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#B84724] focus:ring-2 focus:ring-[#B84724]/20"
                           >
                             {MEXICO_HOTELS_1940S.map((hotel) => (
                               <option key={hotel.id} value={hotel.id}>
@@ -821,9 +1007,9 @@ export function BookingSection({
                         <div>
                           <label
                             htmlFor="mexico-payment-select"
-                            className="block text-sm font-medium text-[#13221C] mb-1.5"
+                            className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
                           >
-                            Mexico Front-Desk Settlement (0% Jose Fee)
+                            Mexico Hotel Payment, Taxes &amp; Customs
                           </label>
                           <select
                             id="mexico-payment-select"
@@ -831,11 +1017,11 @@ export function BookingSection({
                             onChange={(e) =>
                               onSelectMexicoPaymentMethod(e.target.value as MexicoPaymentMethodId)
                             }
-                            className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#A63A24] focus:ring-2 focus:ring-[#A63A24]/20"
+                            className="w-full min-h-[44px] px-3.5 py-2 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#B84724] focus:ring-2 focus:ring-[#B84724]/20"
                           >
                             {MEXICO_PAYMENT_METHODS.map((method) => (
                               <option key={method.id} value={method.id}>
-                                {method.shortLabel} (0% standard fee)
+                                {method.shortLabel} ({method.taxBreakdownLabel})
                               </option>
                             ))}
                           </select>
@@ -849,7 +1035,7 @@ export function BookingSection({
                   <div>
                     <label
                       htmlFor="departure-date"
-                      className="block text-sm font-medium text-[#13221C] mb-1.5"
+                      className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
                     >
                       Preferred Departure
                     </label>
@@ -861,10 +1047,10 @@ export function BookingSection({
                         setDepartureDate(e.target.value);
                         if (errors.date) setErrors((prev) => ({ ...prev, date: undefined }));
                       }}
-                      className="w-full min-h-[44px] px-3.5 py-2 font-mono text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
+                      className="w-full min-h-[44px] px-3.5 py-2 font-mono text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36] focus:ring-2 focus:ring-[#164E36]/20"
                     />
                     {errors.date && (
-                      <p role="alert" className="mt-1.5 text-xs font-medium text-[#B42318]">
+                      <p role="alert" className="mt-1.5 text-xs font-semibold text-[#B84724]">
                         {errors.date}
                       </p>
                     )}
@@ -873,7 +1059,7 @@ export function BookingSection({
                   <div>
                     <label
                       htmlFor="party-size"
-                      className="block text-sm font-medium text-[#13221C] mb-1.5"
+                      className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
                     >
                       Travelers
                     </label>
@@ -882,7 +1068,7 @@ export function BookingSection({
                         type="button"
                         aria-label="Decrease travelers"
                         onClick={() => onTravelersChange((n) => Math.max(1, n - 1))}
-                        className="w-11 h-11 flex items-center justify-center border border-[#D4DCD5] bg-[#FAF9F6] hover:bg-[#E9EEEA] rounded-lg text-base font-semibold text-[#13221C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E6F4E]"
+                        className="w-11 h-11 flex items-center justify-center border-[1.5px] border-[#1B2B20] bg-[#FAF7F0] hover:bg-[#EFE9DB] font-mono text-base font-bold text-[#1B2B20] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164E36]"
                       >
                         -
                       </button>
@@ -898,13 +1084,13 @@ export function BookingSection({
                             onTravelersChange(Math.min(12, Math.max(1, val)));
                           }
                         }}
-                        className="flex-1 min-h-[44px] text-center font-mono text-sm font-medium text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg tabular-nums focus:outline-none focus:border-[#0E6F4E]"
+                        className="flex-1 min-h-[44px] text-center font-mono text-sm font-bold text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] tabular-nums focus:outline-none focus:border-[#164E36]"
                       />
                       <button
                         type="button"
                         aria-label="Increase travelers"
                         onClick={() => onTravelersChange((n) => Math.min(12, n + 1))}
-                        className="w-11 h-11 flex items-center justify-center border border-[#D4DCD5] bg-[#FAF9F6] hover:bg-[#E9EEEA] rounded-lg text-base font-semibold text-[#13221C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0E6F4E]"
+                        className="w-11 h-11 flex items-center justify-center border-[1.5px] border-[#1B2B20] bg-[#FAF7F0] hover:bg-[#EFE9DB] font-mono text-base font-bold text-[#1B2B20] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164E36]"
                       >
                         +
                       </button>
@@ -915,7 +1101,7 @@ export function BookingSection({
                 <div>
                   <label
                     htmlFor="booking-notes"
-                    className="block text-sm font-medium text-[#13221C] mb-1.5"
+                    className="block font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] mb-1.5"
                   >
                     Special Requests (Optional)
                   </label>
@@ -925,17 +1111,17 @@ export function BookingSection({
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     placeholder="Window seats on LATAM Brasil, Xochimilco trajinera requests, or Yucatan cenote snorkel sizes..."
-                    className="w-full px-3.5 py-2.5 text-sm text-[#13221C] bg-[#FAF9F6] border border-[#D4DCD5] rounded-lg focus:outline-none focus:border-[#0E6F4E] focus:ring-2 focus:ring-[#0E6F4E]/20"
+                    className="w-full px-3.5 py-2.5 text-sm text-[#1B2B20] bg-[#FAF7F0] border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36] focus:ring-2 focus:ring-[#164E36]/20"
                   />
                 </div>
 
                 <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
-                  <span className="text-xs text-[#4B5B53]">
+                  <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-[#425246]">
                     Instant itinerary draft · Zero upfront deposit
                   </span>
                   <button
                     type="submit"
-                    className="px-6 py-3 text-sm font-semibold text-white bg-[#0E6F4E] hover:bg-[#0A593E] rounded-lg transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#0E6F4E]"
+                    className="px-6 py-3 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#F8F5EE] bg-[#164E36] hover:bg-[#103A28] border-[1.5px] border-[#1B2B20] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36]"
                   >
                     Request Itinerary
                   </button>
@@ -944,13 +1130,13 @@ export function BookingSection({
             )}
           </div>
 
-          <aside className="lg:col-span-5 bg-[#13221C] text-[#FAF9F6] rounded-xl p-6 md:p-8">
-            <div className="flex items-center justify-between gap-4 pb-5 border-b border-white/15">
+          <aside className="lg:col-span-5 bg-[#1B2B20] text-[#F8F5EE] border-[1.5px] border-[#1B2B20] p-6 md:p-8">
+            <div className="flex items-center justify-between gap-4 pb-5 border-b border-white/20">
               <div>
-                <p className="font-mono text-xs text-[#D99B16] uppercase tracking-wider">
+                <p className="font-mono text-[11px] font-bold text-[#DDAA33] uppercase tracking-[0.14em]">
                   Boarding &amp; Stay Summary
                 </p>
-                <h3 className="font-display text-2xl font-semibold mt-1">
+                <h3 className="font-display text-2xl md:text-3xl font-bold text-[#F8F5EE] mt-1">
                   {activePackage && activeMexico
                     ? 'Brazil & Mexico Grand Tour'
                     : activeMexico
@@ -960,73 +1146,85 @@ export function BookingSection({
                     : 'Duckburg to Rio'}
                 </h3>
               </div>
-              <Plane className="w-6 h-6 text-[#D99B16] shrink-0" aria-hidden="true" />
+              <Plane className="w-6 h-6 text-[#DDAA33] shrink-0" aria-hidden="true" />
             </div>
 
-            <div className="py-6 space-y-4 border-b border-white/15 text-sm">
+            <div className="py-6 space-y-4 border-b border-white/20 text-sm">
               {activePackage ? (
                 <>
                   <div className="flex items-center justify-between gap-4">
-                    <span className="text-white/70">Brazil Route</span>
-                    <span className="font-mono text-white tabular-nums text-right">
+                    <span className="text-[#D7E6DB]">Brazil Route</span>
+                    <span className="font-mono text-[#F8F5EE] tabular-nums text-right">
                       {activePackage.route}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-4">
-                    <span className="text-white/70 inline-flex items-center gap-1.5">
-                      <Building2 className="w-4 h-4 text-white/60" aria-hidden="true" />
+                    <span className="text-[#D7E6DB] inline-flex items-center gap-1.5">
+                      <Building2 className="w-4 h-4 text-[#DDAA33]" aria-hidden="true" />
                       1940s Rio Hotel
                     </span>
-                    <span className="text-white font-medium text-right">
+                    <span className="text-[#F8F5EE] font-medium text-right">
                       {activeHotel.name} ({hotelNights}N)
                     </span>
                   </div>
                 </>
               ) : (
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-white/70">Brazil Leg</span>
-                  <span className="font-mono text-[#FFE066] text-right">
+                  <span className="text-[#D7E6DB]">Brazil Leg</span>
+                  <span className="font-mono text-[#DDAA33] text-right">
                     Skipped (Pure Mexico)
                   </span>
                 </div>
               )}
 
               <div className="flex items-center justify-between gap-4">
-                <span className="text-white/70 inline-flex items-center gap-1.5">
-                  <Compass className="w-4 h-4 text-white/60" aria-hidden="true" />
+                <span className="text-[#D7E6DB] inline-flex items-center gap-1.5">
+                  <Compass className="w-4 h-4 text-[#DDAA33]" aria-hidden="true" />
                   Mexico Wing
                 </span>
-                <span className="text-white font-medium text-right">
+                <span className="text-[#F8F5EE] font-medium text-right">
                   {activeMexico
                     ? `${activeMexico.wingLabel} · ${activeMexico.title}`
                     : 'Not selected'}
                 </span>
               </div>
 
+              {activeMexico && activeMexicoFlight && (
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-[#D7E6DB] inline-flex items-center gap-1.5">
+                    <Plane className="w-4 h-4 text-[#DDAA33]" aria-hidden="true" />
+                    Mexico Flight
+                  </span>
+                  <span className="text-[#F8F5EE] font-medium text-right tabular-nums">
+                    DBK &rarr; {activeMexicoFlight.airportCode} · {activeMexicoFlight.flightCode} ({activeMexicoCabin.shortLabel})
+                  </span>
+                </div>
+              )}
+
               {activeMexico && (
                 <div className="flex items-center justify-between gap-4">
-                  <span className="text-white/70 inline-flex items-center gap-1.5">
+                  <span className="text-[#D7E6DB] inline-flex items-center gap-1.5">
                     {isYucatanWing ? (
-                      <Trees className="w-4 h-4 text-[#6CE095]" aria-hidden="true" />
+                      <Trees className="w-4 h-4 text-[#9FE2B4]" aria-hidden="true" />
                     ) : (
-                      <Building2 className="w-4 h-4 text-white/60" aria-hidden="true" />
+                      <Building2 className="w-4 h-4 text-[#DDAA33]" aria-hidden="true" />
                     )}
                     {isYucatanWing ? 'Yucatan Jungle Stay' : 'CDMX 1940s Hotel'}
                   </span>
-                  <span className="text-white font-medium text-right">
+                  <span className="text-[#F8F5EE] font-medium text-right">
                     {isYucatanWing
                       ? `${activeYucatanLodge.name} (${yucatanNights}N)`
-                      : `${activeMexicoHotel.name} (${mexicoHotelNights}N · 0% fee)`}
+                      : `${activeMexicoHotel.name} (${mexicoHotelNights}N · ${activeMexicoPayment.shortLabel})`}
                   </span>
                 </div>
               )}
 
               <div className="flex items-center justify-between gap-4">
-                <span className="text-white/70 inline-flex items-center gap-1.5">
-                  <CreditCard className="w-4 h-4 text-white/60" aria-hidden="true" />
+                <span className="text-[#D7E6DB] inline-flex items-center gap-1.5">
+                  <CreditCard className="w-4 h-4 text-[#DDAA33]" aria-hidden="true" />
                   Billing Tier
                 </span>
-                <span className="text-white font-medium text-right">
+                <span className="text-[#F8F5EE] font-medium text-right">
                   {activeMexico || isDiscountTier
                     ? `${activeDuckburgProfile.shortLabel} (${
                         activeDuckburgProfile.zeMarkupRate > 0 ? '+' : ''
@@ -1038,22 +1236,22 @@ export function BookingSection({
               </div>
 
               <div className="flex items-center justify-between gap-4">
-                <span className="text-white/70 inline-flex items-center gap-1.5">
-                  <Calendar className="w-4 h-4 text-white/60" aria-hidden="true" />
+                <span className="text-[#D7E6DB] inline-flex items-center gap-1.5">
+                  <Calendar className="w-4 h-4 text-[#DDAA33]" aria-hidden="true" />
                   Total Duration
                 </span>
-                <span className="font-mono text-white tabular-nums">
+                <span className="font-mono text-[#F8F5EE] tabular-nums">
                   {(activePackage ? activePackage.durationDays : 0) +
                     (activeMexico ? activeMexico.durationDays : 0)}{' '}
                   Days
                 </span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span className="text-white/70 inline-flex items-center gap-1.5">
-                  <Users className="w-4 h-4 text-white/60" aria-hidden="true" />
+                <span className="text-[#D7E6DB] inline-flex items-center gap-1.5">
+                  <Users className="w-4 h-4 text-[#DDAA33]" aria-hidden="true" />
                   Party Size
                 </span>
-                <span className="font-mono text-white tabular-nums">
+                <span className="font-mono text-[#F8F5EE] tabular-nums">
                   {travelers} {travelers === 1 ? 'Guest' : 'Guests'}
                 </span>
               </div>
@@ -1062,18 +1260,18 @@ export function BookingSection({
             <div className="pt-6 space-y-2.5">
               {activePackage && (
                 <>
-                  <div className="flex items-baseline justify-between gap-4 text-xs text-white/70">
+                  <div className="flex items-baseline justify-between gap-4 text-xs text-[#D7E6DB]">
                     <span>Brazil package ({travelers}x)</span>
                     <span className="font-mono tabular-nums">{formatMoney(packageSubtotal)}</span>
                   </div>
-                  <div className="flex items-baseline justify-between gap-4 text-xs text-white/70">
+                  <div className="flex items-baseline justify-between gap-4 text-xs text-[#D7E6DB]">
                     <span>Rio hotel &amp; Ze&rsquo;s laid-back fee</span>
                     <span className="font-mono tabular-nums">
                       {formatMoney(hotelSubtotal + zeFee + paymentAdjustment)}
                     </span>
                   </div>
                   {brazilRateDiscount < 0 && (
-                    <div className="flex items-baseline justify-between gap-4 text-xs text-[#6CE095]">
+                    <div className="flex items-baseline justify-between gap-4 text-xs text-[#9FE2B4]">
                       <span>
                         {activeDuckburgProfile.shortLabel} Brazil discount (
                         {Math.round(activeDuckburgProfile.zeMarkupRate * 100)}%)
@@ -1088,14 +1286,14 @@ export function BookingSection({
 
               {activeMexico && (
                 <>
-                  <div className="flex items-baseline justify-between gap-4 text-xs text-[#FFE066]">
+                  <div className="flex items-baseline justify-between gap-4 text-xs text-[#DDAA33]">
                     <span>Mexico leg ({travelers}x)</span>
                     <span className="font-mono tabular-nums">{formatMoney(mexicoSubtotal)}</span>
                   </div>
 
                   {isYucatanWing ? (
                     <>
-                      <div className="flex items-baseline justify-between gap-4 text-xs text-[#6CE095]">
+                      <div className="flex items-baseline justify-between gap-4 text-xs text-[#9FE2B4]">
                         <span>
                           {activeYucatanLodge.name} ({yucatanNights}N)
                         </span>
@@ -1103,7 +1301,7 @@ export function BookingSection({
                           {formatMoney(yucatanStaySubtotal)}
                         </span>
                       </div>
-                      <div className="flex items-baseline justify-between gap-4 text-xs text-[#6CE095]">
+                      <div className="flex items-baseline justify-between gap-4 text-xs text-[#9FE2B4]">
                         <span>
                           Yucatan activities ({activeYucatanActivities.length}x · {travelers} guests)
                         </span>
@@ -1113,23 +1311,84 @@ export function BookingSection({
                       </div>
                     </>
                   ) : (
-                    <div className="flex items-baseline justify-between gap-4 text-xs text-[#6CE095]">
-                      <span>CDMX hotel ({mexicoHotelNights}N · 0% Jose markup)</span>
-                      <span className="font-mono tabular-nums">
-                        {formatMoney(mexicoCdmxHotelSubtotal)}
-                      </span>
-                    </div>
+                    mexicoCdmxHotelBill && (
+                      <>
+                        <div className="flex items-baseline justify-between gap-4 text-xs text-[#9FE2B4]">
+                          <span>CDMX hotel room ({mexicoHotelNights}N)</span>
+                          <span className="font-mono tabular-nums">
+                            {formatMoney(mexicoCdmxHotelSubtotal)}
+                          </span>
+                        </div>
+                        <div className="flex items-baseline justify-between gap-4 text-xs text-[#D7E6DB]">
+                          <span>CDMX lodging taxes (16% IVA + 3.5% ISH)</span>
+                          <span className="font-mono tabular-nums">
+                            +{formatMoney(mexicoCdmxHotelBill.ivaTax + mexicoCdmxHotelBill.ishLodgingTax)}
+                          </span>
+                        </div>
+                        <div className="flex items-baseline justify-between gap-4 text-xs text-[#DDAA33]">
+                          <span>
+                            {activeMexicoPayment.shortLabel} customs &amp; FX
+                            {activeDuckburgProfile.birdTariffsWaived ? ' (stamp waived)' : ''}
+                          </span>
+                          <span className="font-mono tabular-nums">
+                            +
+                            {formatMoney(
+                              mexicoCdmxHotelBill.paymentProcessingFee +
+                                mexicoCdmxHotelBill.paymentCustomsDuty +
+                                mexicoCdmxHotelBill.paymentCustomsFixed
+                            )}
+                          </span>
+                        </div>
+                        <div
+                          className={`flex items-baseline justify-between gap-4 text-xs ${
+                            mexicoCdmxHotelBill.characterCustomsFee === 0
+                              ? 'text-[#9FE2B4]'
+                              : 'text-[#DDAA33]'
+                          }`}
+                        >
+                          <span>
+                            Character customs ({activeDuckburgProfile.shortLabel} · {travelers}x)
+                          </span>
+                          <span className="font-mono tabular-nums">
+                            {mexicoCdmxHotelBill.characterCustomsFee === 0
+                              ? `${formatMoney(0)} (Waived)`
+                              : `+${formatMoney(mexicoCdmxHotelBill.characterCustomsFee)}`}
+                          </span>
+                        </div>
+                      </>
+                    )
+                  )}
+
+                  {activeMexicoFlight && (
+                    <>
+                      <div className="flex items-baseline justify-between gap-4 text-xs text-[#DDAA33]">
+                        <span>
+                          Airfare DBK &rarr; {activeMexicoFlight.airportCode} ({activeMexicoCabin.shortLabel} · {travelers}x)
+                        </span>
+                        <span className="font-mono tabular-nums">
+                          {formatMoney(mexicoFlightBaseSubtotal + mexicoFlightBagSubtotal)}
+                        </span>
+                      </div>
+                      <div className="flex items-baseline justify-between gap-4 text-xs text-[#D7E6DB]">
+                        <span>
+                          DBK departure + {activeMexicoFlight.airportCode} TUA &amp; fuel fees ({travelers}x)
+                        </span>
+                        <span className="font-mono tabular-nums">
+                          +{formatMoney(mexicoFlightTaxesSubtotal)}
+                        </span>
+                      </div>
+                    </>
                   )}
 
                   {activeDuckburgProfile.birdTariffsWaived ? (
-                    <div className="flex items-baseline justify-between gap-4 text-xs text-[#6CE095]">
+                    <div className="flex items-baseline justify-between gap-4 text-xs text-[#9FE2B4]">
                       <span>
                         Ze bird tariffs (waived for {activeDuckburgProfile.shortLabel})
                       </span>
                       <span className="font-mono tabular-nums">{formatMoney(0)}</span>
                     </div>
                   ) : (
-                    <div className="flex items-baseline justify-between gap-4 text-xs text-[#FFD43B]">
+                    <div className="flex items-baseline justify-between gap-4 text-xs text-[#DDAA33]">
                       <span>
                         Ze avian &amp; {activeDuckburgProfile.shortLabel} fees ({activeBirdFees.length} bird tariffs)
                       </span>
@@ -1139,25 +1398,25 @@ export function BookingSection({
                     </div>
                   )}
 
-                  {zeGuestMultiplierAmount < 0 ? (
-                    <div className="flex items-baseline justify-between gap-4 text-xs text-[#6CE095]">
+                  {mexicoCombinedMultiplierAmount < 0 ? (
+                    <div className="flex items-baseline justify-between gap-4 text-xs text-[#9FE2B4]">
                       <span>
-                        {activeDuckburgProfile.shortLabel} Mexico discount (
+                        {activeDuckburgProfile.shortLabel} Mexico, hotel &amp; airfare discount (
                         {Math.round(activeDuckburgProfile.zeMarkupRate * 100)}%)
                       </span>
                       <span className="font-mono tabular-nums">
-                        {formatMoney(zeGuestMultiplierAmount)}
+                        {formatMoney(mexicoCombinedMultiplierAmount)}
                       </span>
                     </div>
                   ) : (
-                    zeGuestMultiplierAmount > 0 && (
-                      <div className="flex items-baseline justify-between gap-4 text-xs text-[#FFD43B]">
+                    mexicoCombinedMultiplierAmount > 0 && (
+                      <div className="flex items-baseline justify-between gap-4 text-xs text-[#DDAA33]">
                         <span>
                           Ze {Math.round(activeDuckburgProfile.zeMarkupRate * 100)}%{' '}
-                          {activeDuckburgProfile.shortLabel} gouge
+                          {activeDuckburgProfile.shortLabel} Mexico, hotel &amp; flight gouge
                         </span>
                         <span className="font-mono tabular-nums">
-                          +{formatMoney(zeGuestMultiplierAmount)}
+                          +{formatMoney(mexicoCombinedMultiplierAmount)}
                         </span>
                       </div>
                     )
@@ -1165,13 +1424,15 @@ export function BookingSection({
                 </>
               )}
 
-              <div className="pt-3 border-t border-white/15 flex items-baseline justify-between gap-4">
-                <span className="text-sm text-white/85">Combined Estimate</span>
-                <span className="font-mono text-3xl font-semibold text-white tabular-nums">
+              <div className="pt-4 border-t border-white/20 flex items-baseline justify-between gap-4">
+                <span className="font-mono text-xs uppercase tracking-[0.08em] text-[#F8F5EE]">
+                  Combined Estimate
+                </span>
+                <span className="font-mono text-3xl font-bold text-[#DDAA33] tabular-nums">
                   {formatMoney(totalEstimate)}
                 </span>
               </div>
-              <p className="pt-1 text-xs text-white/65 leading-relaxed">
+              <p className="pt-1 text-xs text-[#D7E6DB] leading-relaxed">
                 Includes hotel transfers, Copacabana orientation, and Three Caballeros concierge support across Brazil &amp; Mexico.
               </p>
             </div>
