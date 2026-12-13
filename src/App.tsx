@@ -35,6 +35,7 @@ import { ZeBioSection } from './components/ZeBioSection';
 import { HotelsSection } from './components/HotelsSection';
 import { MexicoSection } from './components/MexicoSection';
 import { FloatingSambaNotes } from './components/FloatingSambaNotes';
+import { mariachiAudio } from './lib/mariachiAudio';
 import { sambaAudio, SambaVariant } from './lib/sambaAudio';
 import {
   ActiveTripSnapshot,
@@ -197,6 +198,7 @@ export default function App() {
     setSambaSoundEnabled((prev) => {
       const next = !prev;
       if (next) {
+        mariachiAudio.stop();
         sambaAudio.unlockAndChime();
         if (hoveredPackageId) {
           sambaAudio.start(hoveredPackageId as SambaVariant);
@@ -211,6 +213,7 @@ export default function App() {
   const handlePackageCardEnter = (pkgId: string) => {
     setHoveredPackageId(pkgId);
     if (sambaSoundEnabled) {
+      mariachiAudio.stop();
       sambaAudio.start(pkgId as SambaVariant);
     }
   };

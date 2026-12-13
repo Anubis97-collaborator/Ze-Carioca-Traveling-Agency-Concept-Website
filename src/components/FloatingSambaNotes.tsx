@@ -1,5 +1,6 @@
 interface FloatingSambaNotesProps {
   active: boolean;
+  theme?: 'samba' | 'mariachi';
 }
 
 interface NoteSpec {
@@ -8,7 +9,8 @@ interface NoteSpec {
   positionClass: string;
   animClass: string;
   delay: string;
-  colorClass: string;
+  sambaColorClass: string;
+  mariachiColorClass: string;
   sizeClass: string;
 }
 
@@ -19,7 +21,8 @@ const NOTE_SPECS: NoteSpec[] = [
     positionClass: 'top-3 right-4',
     animClass: 'samba-note-float-a',
     delay: '0ms',
-    colorClass: 'text-[#B84724]',
+    sambaColorClass: 'text-[#B84724]',
+    mariachiColorClass: 'text-[#B84724]',
     sizeClass: 'w-6 h-6',
   },
   {
@@ -28,7 +31,8 @@ const NOTE_SPECS: NoteSpec[] = [
     positionClass: 'top-8 right-12',
     animClass: 'samba-note-float-b',
     delay: '320ms',
-    colorClass: 'text-[#164E36]',
+    sambaColorClass: 'text-[#164E36]',
+    mariachiColorClass: 'text-[#164E36]',
     sizeClass: 'w-5 h-5',
   },
   {
@@ -37,7 +41,8 @@ const NOTE_SPECS: NoteSpec[] = [
     positionClass: 'top-4 left-6',
     animClass: 'samba-note-float-c',
     delay: '560ms',
-    colorClass: 'text-[#DDAA33]',
+    sambaColorClass: 'text-[#DDAA33]',
+    mariachiColorClass: 'text-[#DDAA33]',
     sizeClass: 'w-6 h-6',
   },
   {
@@ -46,7 +51,8 @@ const NOTE_SPECS: NoteSpec[] = [
     positionClass: 'bottom-14 right-6',
     animClass: 'samba-note-float-a',
     delay: '840ms',
-    colorClass: 'text-[#1B2B20]',
+    sambaColorClass: 'text-[#1B2B20]',
+    mariachiColorClass: 'text-[#164E36]',
     sizeClass: 'w-5 h-5',
   },
   {
@@ -55,16 +61,18 @@ const NOTE_SPECS: NoteSpec[] = [
     positionClass: 'bottom-12 left-10',
     animClass: 'samba-note-float-b',
     delay: '1120ms',
-    colorClass: 'text-[#B84724]',
+    sambaColorClass: 'text-[#B84724]',
+    mariachiColorClass: 'text-[#B84724]',
     sizeClass: 'w-6 h-6',
   },
   {
     id: 'n6',
-    variant: 'eighth',
+    variant: 'double',
     positionClass: 'top-16 right-8',
     animClass: 'samba-note-float-c',
     delay: '1420ms',
-    colorClass: 'text-[#164E36]',
+    sambaColorClass: 'text-[#164E36]',
+    mariachiColorClass: 'text-[#DDAA33]',
     sizeClass: 'w-5 h-5',
   },
 ];
@@ -160,7 +168,10 @@ function MusicalNoteGlyph({
   );
 }
 
-export function FloatingSambaNotes({ active }: FloatingSambaNotesProps) {
+export function FloatingSambaNotes({
+  active,
+  theme = 'samba',
+}: FloatingSambaNotesProps) {
   if (!active) return null;
 
   return (
@@ -168,15 +179,19 @@ export function FloatingSambaNotes({ active }: FloatingSambaNotesProps) {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-20 overflow-visible"
     >
-      {NOTE_SPECS.map((note) => (
-        <span
-          key={note.id}
-          style={{ animationDelay: note.delay }}
-          className={`absolute ${note.positionClass} ${note.colorClass} ${note.animClass} drop-shadow-[1px_1px_0_rgba(248,245,238,0.95)]`}
-        >
-          <MusicalNoteGlyph variant={note.variant} className={note.sizeClass} />
-        </span>
-      ))}
+      {NOTE_SPECS.map((note) => {
+        const colorClass =
+          theme === 'mariachi' ? note.mariachiColorClass : note.sambaColorClass;
+        return (
+          <span
+            key={note.id}
+            style={{ animationDelay: note.delay }}
+            className={`absolute ${note.positionClass} ${colorClass} ${note.animClass} drop-shadow-[1px_1px_0_rgba(248,245,238,0.95)]`}
+          >
+            <MusicalNoteGlyph variant={note.variant} className={note.sizeClass} />
+          </span>
+        );
+      })}
     </div>
   );
 }

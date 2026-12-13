@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   BedDouble,
   Binoculars,
   Check,
   Compass,
   Landmark,
+  Music,
   Sparkles,
   Trees,
   Utensils,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 import {
   DUCKBURG_GUEST_PROFILES,
@@ -22,6 +25,9 @@ import {
   YUCATAN_ACTIVITIES,
   YUCATAN_LODGES,
 } from '../data/travelData';
+import { FloatingSambaNotes } from './FloatingSambaNotes';
+import { mariachiAudio, MariachiVariant } from '../lib/mariachiAudio';
+import { sambaAudio } from '../lib/sambaAudio';
 import { MexicoAirlinesSection } from './MexicoAirlinesSection';
 import { MexicoExplorerSubsections } from './MexicoExplorerSubsections';
 import { PanchitoBioBlock } from './PanchitoBioBlock';
@@ -93,6 +99,48 @@ export function MexicoSection({
 }: MexicoSectionProps) {
   const [filterCategory, setFilterCategory] = useState<MexicoCategory>('all');
   const [mexicoCurrency, setMexicoCurrency] = useState<'USD' | 'MXN'>('USD');
+  const [mariachiSoundEnabled, setMariachiSoundEnabled] = useState<boolean>(false);
+  const [hoveredDestId, setHoveredDestId] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      mariachiAudio.stop();
+    };
+  }, []);
+
+  const handleToggleMariachiSound = () => {
+    setMariachiSoundEnabled((prev) => {
+      const next = !prev;
+      if (next) {
+        sambaAudio.stop();
+        mariachiAudio.unlockAndChime();
+        if (hoveredDestId) {
+          mariachiAudio.start(hoveredDestId as MariachiVariant);
+        }
+      } else {
+        mariachiAudio.stop();
+      }
+      return next;
+    });
+  };
+
+  const handleDestCardEnter = (destId: string) => {
+    setHoveredDestId(destId);
+    if (mariachiSoundEnabled) {
+      sambaAudio.stop();
+      mariachiAudio.start(destId as MariachiVariant);
+    }
+  };
+
+  const handleDestCardLeave = (destId: string) => {
+    setHoveredDestId((current) => {
+      if (current === destId) {
+        mariachiAudio.stop();
+        return null;
+      }
+      return current;
+    });
+  };
 
   const visibleWings =
     filterCategory === 'all'
@@ -249,6 +297,26 @@ export function MexicoSection({
                   </button>
                 ))}
               </div>
+
+              <button
+                type="button"
+                aria-pressed={mariachiSoundEnabled}
+                onClick={handleToggleMariachiSound}
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 min-h-[36px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36] ${
+                  mariachiSoundEnabled
+                    ? 'bg-[#164E36] text-white hover:bg-[#103A28]'
+                    : 'bg-white text-[#1B2B20] hover:bg-[#EFE9DB]'
+                }`}
+              >
+                {mariachiSoundEnabled ? (
+                  <Volume2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <VolumeX className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>
+                  {mariachiSoundEnabled ? 'Mariachi Sound: On' : 'Mariachi Sound: Off'}
+                </span>
+              </button>
             </div>
           </div>
 
@@ -320,21 +388,65 @@ export function MexicoSection({
                   </div>
 
                   {/* Wing Destination Routes Grid */}
-                  <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
+                  <div className="mt-6 pt-4 border-b border-[#1B2B20]/20 pb-3 flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 font-mono text-xs text-[#1B2B20]/85 min-w-0">
+                      <Music className="w-4 h-4 text-[#B84724] shrink-0" aria-hidden="true" />
+                      <span>
+                        Hover any Mexican package card for floating musical notes
+                        {mariachiSoundEnabled
+                          ? ' & live classic Mariachi rhythm'
+                          : ' · turn on Mariachi Sound to listen'}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      aria-pressed={mariachiSoundEnabled}
+                      onClick={handleToggleMariachiSound}
+                      className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] font-mono text-[11px] font-bold uppercase tracking-wider border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B84724] ${
+                        mariachiSoundEnabled
+                          ? 'bg-[#B84724] text-white hover:bg-[#99391B]'
+                          : 'bg-[#FAF7F0] text-[#1B2B20] hover:bg-white'
+                      }`}
+                    >
+                      {mariachiSoundEnabled ? (
+                        <Volume2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <VolumeX className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>
+                        {mariachiSoundEnabled ? 'Mariachi Audio On' : 'Enable Mariachi Audio'}
+                      </span>
+                    </button>
+                  </div>
+
+                  <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-8">
                     {wingDestinations.map((dest) => {
                       const isSelected = selectedMexicoId === dest.id;
+                      const isHovered = hoveredDestId === dest.id;
                       const pricing = computePackageTotal(dest.priceUsd, dest.priceMxn);
 
                       return (
                         <article
                           key={dest.id}
-                          className={`bg-white flex flex-col justify-between transition-colors border-[1.5px] min-w-0 ${
+                          onMouseEnter={() => handleDestCardEnter(dest.id)}
+                          onMouseLeave={() => handleDestCardLeave(dest.id)}
+                          onFocus={() => handleDestCardEnter(dest.id)}
+                          onBlur={(e) => {
+                            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                              handleDestCardLeave(dest.id);
+                            }
+                          }}
+                          className={`relative flex flex-col justify-between transition-[transform,border-color,background-color,box-shadow] duration-200 border-[1.5px] min-w-0 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#1B2B20] ${
                             isSelected
-                              ? 'border-[#B84724] ring-1 ring-[#B84724]'
-                              : 'border-[#1B2B20] hover:border-[#B84724]'
+                              ? 'bg-[#FAF7F0] border-[#B84724] ring-1 ring-[#B84724]'
+                              : isHovered
+                                ? 'bg-[#FAF7F0] border-[#B84724]'
+                                : 'bg-white border-[#1B2B20] hover:border-[#B84724]'
                           }`}
                         >
-                          <div>
+                          <FloatingSambaNotes active={isHovered} theme="mariachi" />
+
+                          <div className="relative z-10">
                             <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EFE9DB] border-b-[1.5px] border-[#1B2B20]">
                               <ResilientImage
                                 src={dest.image}
@@ -360,7 +472,11 @@ export function MexicoSection({
                                   {dest.code} · {dest.durationDays} DAYS
                                 </span>
                                 <span className="font-mono text-[11px] uppercase tracking-[0.06em] truncate min-w-0 text-right">
-                                  {dest.region}
+                                  {isHovered
+                                    ? mariachiSoundEnabled
+                                      ? 'Playing Mariachi Beat'
+                                      : 'Mariachi Rhythm Ready'
+                                    : dest.region}
                                 </span>
                               </div>
 
@@ -421,7 +537,7 @@ export function MexicoSection({
                             </div>
                           </div>
 
-                          <div className="px-4 sm:px-6 md:px-7 py-4 sm:py-5 bg-[#FAF7F0] border-t-[1.5px] border-[#1B2B20] flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+                          <div className="relative z-10 px-4 sm:px-6 md:px-7 py-4 sm:py-5 bg-[#FAF7F0] border-t-[1.5px] border-[#1B2B20] flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                             <div className="min-w-0">
                               <span className="block font-mono text-[11px] text-[#425246] tabular-nums">
                                 Base {formatMoney(dest.priceUsd, dest.priceMxn)}{' '}
