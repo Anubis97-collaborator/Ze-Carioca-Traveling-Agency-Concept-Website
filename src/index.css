@@ -32,6 +32,78 @@
   background-position: left center;
 }
 
+@keyframes samba-note-float-a {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.75) rotate(-8deg);
+  }
+  18% {
+    opacity: 0.95;
+    transform: translate3d(6px, -6px, 0) scale(1) rotate(6deg);
+  }
+  65% {
+    opacity: 0.9;
+    transform: translate3d(-5px, -30px, 0) scale(1.06) rotate(-7deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(8px, -52px, 0) scale(0.92) rotate(10deg);
+  }
+}
+
+@keyframes samba-note-float-b {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.72) rotate(10deg);
+  }
+  20% {
+    opacity: 0.95;
+    transform: translate3d(-7px, -4px, 0) scale(1) rotate(-6deg);
+  }
+  68% {
+    opacity: 0.88;
+    transform: translate3d(6px, -28px, 0) scale(1.05) rotate(8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-6px, -50px, 0) scale(0.9) rotate(-10deg);
+  }
+}
+
+@keyframes samba-note-float-c {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.78) rotate(-4deg);
+  }
+  22% {
+    opacity: 0.92;
+    transform: translate3d(4px, -8px, 0) scale(1.02) rotate(7deg);
+  }
+  70% {
+    opacity: 0.85;
+    transform: translate3d(10px, -26px, 0) scale(1.06) rotate(-5deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-4px, -46px, 0) scale(0.88) rotate(8deg);
+  }
+}
+
+.samba-note-float-a {
+  animation: samba-note-float-a 2.2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.samba-note-float-b {
+  animation: samba-note-float-b 2.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.samba-note-float-c {
+  animation: samba-note-float-c 2.6s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

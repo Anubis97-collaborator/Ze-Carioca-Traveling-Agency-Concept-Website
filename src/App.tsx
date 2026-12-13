@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { User } from 'firebase/auth';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, Music, Volume2, VolumeX } from 'lucide-react';
 import {
   AGENCY_IMAGES,
   BIRD_SPECIES,
@@ -34,6 +34,8 @@ import { BookingSection } from './components/BookingSection';
 import { ZeBioSection } from './components/ZeBioSection';
 import { HotelsSection } from './components/HotelsSection';
 import { MexicoSection } from './components/MexicoSection';
+import { FloatingSambaNotes } from './components/FloatingSambaNotes';
+import { sambaAudio, SambaVariant } from './lib/sambaAudio';
 import {
   ActiveTripSnapshot,
   GoogleDriveSection,
@@ -53,6 +55,8 @@ import {
 export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<PackageCategory>('all');
   const [currency, setCurrency] = useState<'USD' | 'BRL'>('USD');
+  const [sambaSoundEnabled, setSambaSoundEnabled] = useState<boolean>(false);
+  const [hoveredPackageId, setHoveredPackageId] = useState<string | null>(null);
   const [activeBirdId, setActiveBirdId] = useState<string>(BIRD_SPECIES[0].id);
   const [selectedPackageId, setSelectedPackageId] = useState<string>(RIO_PACKAGES[0].id);
   const [selectedHotelId, setSelectedHotelId] = useState<string>(RIO_HOTELS_1940S[0].id);
@@ -181,6 +185,44 @@ export default function App() {
       }
       throw err;
     }
+  };
+
+  useEffect(() => {
+    return () => {
+      sambaAudio.stop();
+    };
+  }, []);
+
+  const handleToggleSambaSound = () => {
+    setSambaSoundEnabled((prev) => {
+      const next = !prev;
+      if (next) {
+        sambaAudio.unlockAndChime();
+        if (hoveredPackageId) {
+          sambaAudio.start(hoveredPackageId as SambaVariant);
+        }
+      } else {
+        sambaAudio.stop();
+      }
+      return next;
+    });
+  };
+
+  const handlePackageCardEnter = (pkgId: string) => {
+    setHoveredPackageId(pkgId);
+    if (sambaSoundEnabled) {
+      sambaAudio.start(pkgId as SambaVariant);
+    }
+  };
+
+  const handlePackageCardLeave = (pkgId: string) => {
+    setHoveredPackageId((current) => {
+      if (current === pkgId) {
+        sambaAudio.stop();
+        return null;
+      }
+      return current;
+    });
   };
 
   const nameInputRef = useRef<HTMLInputElement | null>(null);
@@ -594,6 +636,24 @@ export default function App() {
                   </button>
                 ))}
               </div>
+
+              <button
+                type="button"
+                aria-pressed={sambaSoundEnabled}
+                onClick={handleToggleSambaSound}
+                className={`inline-flex items-center gap-2 px-3.5 py-1.5 min-h-[36px] font-mono text-[11px] font-bold uppercase tracking-wider border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#B84724] ${
+                  sambaSoundEnabled
+                    ? 'bg-[#B84724] text-white hover:bg-[#99391B]'
+                    : 'bg-white text-[#1B2B20] hover:bg-[#EFE9DB]'
+                }`}
+              >
+                {sambaSoundEnabled ? (
+                  <Volume2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <VolumeX className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>{sambaSoundEnabled ? 'Samba Sound: On' : 'Samba Sound: Off'}</span>
+              </button>
             </div>
           </div>
 
@@ -668,65 +728,117 @@ export default function App() {
           {filteredPackages.some((pkg) => !pkg.image) && (() => {
             const rioCityPackages = filteredPackages.filter((pkg) => !pkg.image);
             return (
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                {rioCityPackages.map((pkg, idx) => (
-                  <article
-                    key={pkg.id}
-                    className={`p-4 sm:p-6 border-[1.5px] border-[#1B2B20] flex flex-col justify-between transition-colors ${
-                      selectedPackageId === pkg.id ? 'bg-[#FAF7F0] ring-1 ring-[#164E36]' : 'bg-white'
-                    } ${rioCityPackages.length === 3 && idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''}`}
+              <div>
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-[#1B2B20]/20 pb-3">
+                  <div className="flex items-center gap-2 font-mono text-xs text-[#1B2B20]/85 min-w-0">
+                    <Music className="w-4 h-4 text-[#B84724] shrink-0" aria-hidden="true" />
+                    <span>
+                      Hover any Rio package card for floating musical notes
+                      {sambaSoundEnabled ? ' & live classic samba rhythm' : ' · turn on Samba Sound to listen'}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    aria-pressed={sambaSoundEnabled}
+                    onClick={handleToggleSambaSound}
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] font-mono text-[11px] font-bold uppercase tracking-wider border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36] ${
+                      sambaSoundEnabled
+                        ? 'bg-[#164E36] text-white hover:bg-[#103A28]'
+                        : 'bg-[#FAF7F0] text-[#1B2B20] hover:bg-[#EFE9DB]'
+                    }`}
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-3 font-mono text-[11px] pb-3 border-b border-[#1B2B20]/20">
-                        <span className="font-bold text-[#B84724] tabular-nums shrink-0">
-                          {pkg.code} · {pkg.durationDays} DAYS
-                        </span>
-                        <span className="text-[#1B2B20]/75 truncate min-w-0 text-right">{pkg.route}</span>
-                      </div>
+                    {sambaSoundEnabled ? (
+                      <Volume2 className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <VolumeX className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{sambaSoundEnabled ? 'Samba Audio On' : 'Enable Samba Audio'}</span>
+                  </button>
+                </div>
 
-                      <h3 className="mt-4 font-display text-2xl font-bold text-[#1B2B20] leading-tight">
-                        {pkg.title}
-                      </h3>
-                      <p className="mt-2 text-sm text-[#1B2B20]/85 leading-relaxed">
-                        {pkg.summary}
-                      </p>
-
-                      <ul className="mt-4 space-y-2 text-xs text-[#1B2B20]/85">
-                        {pkg.inclusions.map((inc) => (
-                          <li key={inc} className="flex items-start gap-2">
-                            <span className="font-mono text-[#B84724] font-bold shrink-0" aria-hidden="true">
-                              —
-                            </span>
-                            <span>{inc}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="mt-6 pt-4 border-t border-[#1B2B20]/20 flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <span className="block font-mono text-[10px] uppercase tracking-wider text-[#1B2B20]/70">
-                          Per traveler
-                        </span>
-                        <span className="font-mono text-2xl font-bold text-[#164E36] tabular-nums">
-                          {formatPrice(pkg.priceUsd, pkg.priceBrl)}
-                        </span>
-                      </div>
-
-                      <button
-                        type="button"
-                        onClick={() => scrollToBooking(pkg.id)}
-                        className={`px-4 py-2.5 min-h-[42px] font-mono text-xs font-bold uppercase tracking-wider border-[1.5px] border-[#1B2B20] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36] ${
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {rioCityPackages.map((pkg, idx) => {
+                    const isHovered = hoveredPackageId === pkg.id;
+                    return (
+                      <article
+                        key={pkg.id}
+                        onMouseEnter={() => handlePackageCardEnter(pkg.id)}
+                        onMouseLeave={() => handlePackageCardLeave(pkg.id)}
+                        onFocus={() => handlePackageCardEnter(pkg.id)}
+                        onBlur={(e) => {
+                          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                            handlePackageCardLeave(pkg.id);
+                          }
+                        }}
+                        className={`relative p-4 sm:p-6 border-[1.5px] border-[#1B2B20] flex flex-col justify-between transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#1B2B20] ${
                           selectedPackageId === pkg.id
-                            ? 'bg-[#164E36] text-white hover:bg-[#103A28]'
-                            : 'bg-white text-[#1B2B20] hover:bg-[#EFE9DB]'
-                        }`}
+                            ? 'bg-[#FAF7F0] ring-1 ring-[#164E36]'
+                            : isHovered
+                              ? 'bg-[#FAF7F0]'
+                              : 'bg-white'
+                        } ${rioCityPackages.length === 3 && idx === 2 ? 'md:col-span-2 lg:col-span-1' : ''}`}
                       >
-                        {selectedPackageId === pkg.id ? 'Selected' : 'Select'}
-                      </button>
-                    </div>
-                  </article>
-                ))}
+                        <FloatingSambaNotes active={isHovered} />
+
+                        <div className="relative z-10">
+                          <div className="flex items-center justify-between gap-3 font-mono text-[11px] pb-3 border-b border-[#1B2B20]/20">
+                            <span className="font-bold text-[#B84724] tabular-nums shrink-0">
+                              {pkg.code} · {pkg.durationDays} DAYS
+                            </span>
+                            <span className="text-[#1B2B20]/75 truncate min-w-0 text-right">
+                              {isHovered
+                                ? sambaSoundEnabled
+                                  ? 'Playing Samba Beat'
+                                  : 'Samba Rhythm Ready'
+                                : pkg.route}
+                            </span>
+                          </div>
+
+                          <h3 className="mt-4 font-display text-2xl font-bold text-[#1B2B20] leading-tight">
+                            {pkg.title}
+                          </h3>
+                          <p className="mt-2 text-sm text-[#1B2B20]/85 leading-relaxed">
+                            {pkg.summary}
+                          </p>
+
+                          <ul className="mt-4 space-y-2 text-xs text-[#1B2B20]/85">
+                            {pkg.inclusions.map((inc) => (
+                              <li key={inc} className="flex items-start gap-2">
+                                <span className="font-mono text-[#B84724] font-bold shrink-0" aria-hidden="true">
+                                  —
+                                </span>
+                                <span>{inc}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+
+                        <div className="relative z-10 mt-6 pt-4 border-t border-[#1B2B20]/20 flex flex-wrap items-center justify-between gap-3">
+                          <div>
+                            <span className="block font-mono text-[10px] uppercase tracking-wider text-[#1B2B20]/70">
+                              Per traveler
+                            </span>
+                            <span className="font-mono text-2xl font-bold text-[#164E36] tabular-nums">
+                              {formatPrice(pkg.priceUsd, pkg.priceBrl)}
+                            </span>
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => scrollToBooking(pkg.id)}
+                            className={`px-4 py-2.5 min-h-[42px] font-mono text-xs font-bold uppercase tracking-wider border-[1.5px] border-[#1B2B20] transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36] ${
+                              selectedPackageId === pkg.id
+                                ? 'bg-[#164E36] text-white hover:bg-[#103A28]'
+                                : 'bg-white text-[#1B2B20] hover:bg-[#EFE9DB]'
+                            }`}
+                          >
+                            {selectedPackageId === pkg.id ? 'Selected' : 'Select'}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
               </div>
             );
           })()}
@@ -746,14 +858,29 @@ export default function App() {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {filteredPackages
                   .filter((pkg) => Boolean(pkg.image))
-                  .map((pkg) => (
-                    <article
-                      key={pkg.id}
-                      className={`border-[1.5px] border-[#1B2B20] flex flex-col justify-between transition-colors ${
-                        selectedPackageId === pkg.id ? 'bg-[#FAF7F0] ring-1 ring-[#164E36]' : 'bg-white'
-                      }`}
-                    >
-                      <div>
+                  .map((pkg) => {
+                    const isHovered = hoveredPackageId === pkg.id;
+                    return (
+                      <article
+                        key={pkg.id}
+                        onMouseEnter={() => handlePackageCardEnter(pkg.id)}
+                        onMouseLeave={() => handlePackageCardLeave(pkg.id)}
+                        onFocus={() => handlePackageCardEnter(pkg.id)}
+                        onBlur={(e) => {
+                          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                            handlePackageCardLeave(pkg.id);
+                          }
+                        }}
+                        className={`relative border-[1.5px] border-[#1B2B20] flex flex-col justify-between transition-[transform,background-color,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_#1B2B20] ${
+                          selectedPackageId === pkg.id
+                            ? 'bg-[#FAF7F0] ring-1 ring-[#164E36]'
+                            : isHovered
+                              ? 'bg-[#FAF7F0]'
+                              : 'bg-white'
+                        }`}
+                      >
+                        <FloatingSambaNotes active={isHovered} />
+                        <div className="relative z-10">
                         <div className="p-4 sm:p-5 pb-0">
                           <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#EFE9DB] border border-[#1B2B20]">
                             <ResilientImage
@@ -830,7 +957,7 @@ export default function App() {
                         </div>
                       </div>
 
-                      <div className="px-4 sm:px-6 py-4 bg-[#EFE9DB] border-t border-[#1B2B20]/20 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+                      <div className="relative z-10 px-4 sm:px-6 py-4 bg-[#EFE9DB] border-t border-[#1B2B20]/20 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
                         <div>
                           <span className="block font-mono text-[10px] uppercase tracking-wider text-[#1B2B20]/70">
                             Per traveler
@@ -853,7 +980,8 @@ export default function App() {
                         </button>
                       </div>
                     </article>
-                  ))}
+                    );
+                  })}
               </div>
             </div>
           )}
