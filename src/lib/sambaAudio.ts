@@ -5,59 +5,88 @@ export type SambaVariant =
   | 'bahia-rail-caballeros'
   | 'primary-amazon-expedition';
 
-interface VariantConfig {
-  bpm: number;
-  chordRoots: number[];
-  agogoBase: number;
-  swing: number;
+interface ChordStep {
+  bassHz: number;
+  voicingHz: number[];
 }
 
-const VARIANT_CONFIGS: Record<SambaVariant, VariantConfig> = {
+interface AquarelaVariantConfig {
+  bpm: number;
+  leadInstrument: 'flute' | 'brass' | 'guitar';
+  transposeRatio: number;
+}
+
+// Aquarela do Brasil (Ary Barroso, 1939) in D Major:
+// Bar 1: Em9 -> Bar 2: A13(b9) -> Bar 3: D6 -> Bar 4: Dmaj7
+// Bar 5: Dm(maj7) -> Bar 6: B7(b13) -> Bar 7: Em9 -> Bar 8: A13 -> D6
+const AQUARELA_PROGRESSION: ChordStep[] = [
+  { bassHz: 82.41, voicingHz: [246.94, 293.66, 369.99, 440.0] }, // Em9 (E-B-D-F#-A)
+  { bassHz: 110.0, voicingHz: [233.08, 277.18, 329.63, 369.99] }, // A13(b9) (Bb-C#-E-F#)
+  { bassHz: 73.42, voicingHz: [220.0, 246.94, 293.66, 369.99] }, // D6 (A-B-D-F#)
+  { bassHz: 73.42, voicingHz: [220.0, 277.18, 293.66, 369.99] }, // Dmaj7 (A-C#-D-F#)
+  { bassHz: 73.42, voicingHz: [220.0, 261.63, 277.18, 349.23] }, // Dm(maj7) chromatic dip (A-C-C#-F)
+  { bassHz: 123.47, voicingHz: [246.94, 311.13, 392.0, 440.0] }, // B7(b13) (B-D#-G-A)
+  { bassHz: 82.41, voicingHz: [246.94, 293.66, 369.99, 440.0] }, // Em9
+  { bassHz: 110.0, voicingHz: [220.0, 277.18, 329.63, 369.99] }, // A13 resolving to D6
+];
+
+// Sweeping "Brasil, meu Brasil brasileiro..." 16th-note melodic contour across 8 bars (step 0..15 per bar)
+const AQUARELA_MELODY: Array<Array<number | null>> = [
+  // Bar 1 (Em9): "Bra-sil..." pickup & soaring F#5 -> E5 -> D5
+  [null, null, 493.88, null, 587.33, null, 739.99, null, null, null, 659.25, null, 587.33, null, null, null],
+  // Bar 2 (A13b9): "...meu Bra-sil bra-si-lei-ro"
+  [659.25, null, 739.99, null, 587.33, null, null, null, 493.88, null, 554.37, null, 587.33, null, null, null],
+  // Bar 3 (D6): grand D6 sustain & warm cascade
+  [739.99, null, null, null, null, null, 659.25, null, 587.33, null, 493.88, null, 440.0, null, null, null],
+  // Bar 4 (Dmaj7): buoyant response
+  [587.33, null, null, null, 659.25, null, 739.99, null, 880.0, null, null, null, 739.99, null, null, null],
+  // Bar 5 (Dm maj7): expressive F natural chromatic turn
+  [698.46, null, null, null, 659.25, null, 587.33, null, 554.37, null, null, null, 587.33, null, null, null],
+  // Bar 6 (B7b13): dramatic turn around G4 -> F#4 -> B4
+  [622.25, null, null, null, 587.33, null, 493.88, null, 440.0, null, 493.88, null, 587.33, null, null, null],
+  // Bar 7 (Em9): lyrical rising sequence
+  [659.25, null, null, null, 739.99, null, 659.25, null, 587.33, null, 493.88, null, 440.0, null, null, null],
+  // Bar 8 (A13): triumphant cadence into repeat
+  [554.37, null, null, null, 587.33, null, 659.25, null, 739.99, null, null, null, 587.33, null, null, null],
+];
+
+const VARIANT_CONFIGS: Record<SambaVariant, AquarelaVariantConfig> = {
   'samba-copacabana': {
-    bpm: 118,
-    chordRoots: [196.0, 220.0, 246.94, 293.66], // G6 -> A7 -> Bm7 -> D9
-    agogoBase: 880,
-    swing: 0.018,
+    bpm: 122,
+    leadInstrument: 'brass',
+    transposeRatio: 1.0, // Original D Major
   },
   'guanabara-aerial': {
-    bpm: 112,
-    chordRoots: [220.0, 246.94, 293.66, 329.63], // Breezy A6 / E9 lift
-    agogoBase: 987.77,
-    swing: 0.014,
+    bpm: 118,
+    leadInstrument: 'flute',
+    transposeRatio: 1.05946, // Bright Eb Major aerial lift
   },
   'tijuca-squawkers': {
-    bpm: 116,
-    chordRoots: [174.61, 196.0, 220.0, 261.63], // Fmaj7 -> G6 tropical canopy
-    agogoBase: 783.99,
-    swing: 0.02,
+    bpm: 120,
+    leadInstrument: 'flute',
+    transposeRatio: 0.94387, // Warm C# / Db tropical forest flute
   },
   'bahia-rail-caballeros': {
-    bpm: 122,
-    chordRoots: [261.63, 293.66, 329.63, 392.0], // Bright Bahia C6 / G9 samba-de-roda
-    agogoBase: 1046.5,
-    swing: 0.022,
+    bpm: 124,
+    leadInstrument: 'guitar',
+    transposeRatio: 1.12246, // Radiant E Major Bahian violao & samba-exaltacao
   },
   'primary-amazon-expedition': {
-    bpm: 106,
-    chordRoots: [146.83, 164.81, 196.0, 220.0], // Deep D minor/major river pulse
-    agogoBase: 698.46,
-    swing: 0.016,
+    bpm: 112,
+    leadInstrument: 'flute',
+    transposeRatio: 0.8909, // Lush low C Major river wind breeze
   },
 };
 
-// Classic 16-step samba rhythmic patterns (16th-note grid per bar)
-// Surdo: muted pick-up on beat 1 (step 0), resonant accent on beat 2 (step 8)
 const SURDO_OPEN_STEPS = new Set([8]);
 const SURDO_MUFFLED_STEPS = new Set([0, 4, 12]);
-// Tamborim telecoteco classic partido-alto / samba cadence
 const TAMBORIM_STEPS = new Set([0, 3, 6, 8, 10, 14]);
-// Agogo double bell syncopation
-const AGOGO_HIGH_STEPS = new Set([2, 7, 11]);
-const AGOGO_LOW_STEPS = new Set([5, 13, 15]);
-// Cavaquinho strums (syncopated samba comping)
-const CAVAQUINHO_STEPS = new Set([0, 3, 6, 10, 13]);
+const AGOGO_HIGH_STEPS = new Set([2, 11]);
+const AGOGO_LOW_STEPS = new Set([6, 14]);
+// Classic Joao Gilberto / samba-exaltacao violao partido-alto comping
+const VIOLAO_COMP_STEPS = new Set([0, 3, 6, 10, 13]);
 
-class SambaAudioEngine {
+class AquarelaSambaAudioEngine {
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
@@ -102,10 +131,10 @@ class SambaAudioEngine {
       void ctx.resume();
     }
     const now = ctx.currentTime + 0.01;
-    // Cheerful 2-note agogo & cavaquinho welcome cue
-    this.triggerAgogo(ctx, now, 784, 0.14);
-    this.triggerAgogo(ctx, now + 0.1, 1046.5, 0.16);
-    this.triggerCavaquinhoChord(ctx, now, 196, 0.12);
+    // Quick "Aquarela do Brasil" opening D6 chime + pickup note
+    this.triggerMelodyVoice(ctx, now, 587.33, 'flute', 0.14);
+    this.triggerMelodyVoice(ctx, now + 0.11, 739.99, 'flute', 0.24);
+    this.triggerViolaoChord(ctx, now, AQUARELA_PROGRESSION[2].voicingHz, 0.09);
     return true;
   }
 
@@ -128,7 +157,6 @@ class SambaAudioEngine {
     this.barIndex = 0;
     this.nextStepTime = ctx.currentTime + 0.025;
 
-    // Smooth fade-in
     this.masterGain.gain.cancelScheduledValues(ctx.currentTime);
     this.masterGain.gain.setValueAtTime(0.01, ctx.currentTime);
     this.masterGain.gain.linearRampToValueAtTime(0.38, ctx.currentTime + 0.09);
@@ -169,13 +197,19 @@ class SambaAudioEngine {
     const lookahead = 0.11;
 
     while (this.nextStepTime < this.ctx.currentTime + lookahead) {
-      const swingOffset = this.stepIndex % 2 === 1 ? config.swing : 0;
-      this.scheduleStep(this.ctx, this.stepIndex, this.barIndex, this.nextStepTime + swingOffset, config);
+      const swingOffset = this.stepIndex % 2 === 1 ? 0.014 : 0;
+      this.scheduleStep(
+        this.ctx,
+        this.stepIndex,
+        this.barIndex,
+        this.nextStepTime + swingOffset,
+        config
+      );
       this.nextStepTime += sixteenthDuration;
       this.stepIndex += 1;
       if (this.stepIndex >= 16) {
         this.stepIndex = 0;
-        this.barIndex += 1;
+        this.barIndex = (this.barIndex + 1) % AQUARELA_PROGRESSION.length;
       }
     }
   }
@@ -185,35 +219,50 @@ class SambaAudioEngine {
     step: number,
     bar: number,
     time: number,
-    config: VariantConfig
+    config: AquarelaVariantConfig
   ) {
-    // 1. Surdo bass drum pulse
+    const chord = AQUARELA_PROGRESSION[bar % AQUARELA_PROGRESSION.length];
+    const transpose = config.transposeRatio;
+
+    // 1. Classic samba-exaltacao surdo pulse
     if (SURDO_OPEN_STEPS.has(step)) {
       this.triggerSurdo(ctx, time, true);
     } else if (SURDO_MUFFLED_STEPS.has(step)) {
       this.triggerSurdo(ctx, time, false);
     }
 
-    // 2. Ganzá 16th-note brushed shaker
-    const ganzaLevel = step % 4 === 0 ? 0.065 : step % 2 === 0 ? 0.045 : 0.032;
+    // 2. Brushed ganza shaker
+    const ganzaLevel = step % 4 === 0 ? 0.055 : step % 2 === 0 ? 0.04 : 0.028;
     this.triggerGanza(ctx, time, ganzaLevel);
 
-    // 3. Tamborim sharp accent
+    // 3. Tamborim partido-alto accent
     if (TAMBORIM_STEPS.has(step)) {
-      this.triggerTamborim(ctx, time, step === 0 || step === 8 ? 0.14 : 0.1);
+      this.triggerTamborim(ctx, time, step === 0 || step === 8 ? 0.11 : 0.075);
     }
 
-    // 4. Agogo double bell
+    // 4. Agogo double bell sparkle
     if (AGOGO_HIGH_STEPS.has(step)) {
-      this.triggerAgogo(ctx, time, config.agogoBase * 1.25, 0.07);
+      this.triggerAgogo(ctx, time, 1174.66 * transpose, 0.045);
     } else if (AGOGO_LOW_STEPS.has(step)) {
-      this.triggerAgogo(ctx, time, config.agogoBase, 0.065);
+      this.triggerAgogo(ctx, time, 880.0 * transpose, 0.04);
     }
 
-    // 5. Classic Cavaquinho / acoustic guitar chord comping
-    if (CAVAQUINHO_STEPS.has(step)) {
-      const root = config.chordRoots[bar % config.chordRoots.length];
-      this.triggerCavaquinhoChord(ctx, time, root, step === 0 ? 0.09 : 0.06);
+    // 5. Lush D6 / Dmaj7 / Em9 acoustic violao comping
+    if (VIOLAO_COMP_STEPS.has(step)) {
+      const transposedVoicing = chord.voicingHz.map((hz) => hz * transpose);
+      this.triggerViolaoChord(ctx, time, transposedVoicing, step === 0 ? 0.08 : 0.055);
+    }
+
+    // 6. Sweeping "Aquarela do Brasil" melody line
+    const melodyHz = AQUARELA_MELODY[bar % AQUARELA_MELODY.length][step];
+    if (melodyHz !== null) {
+      this.triggerMelodyVoice(
+        ctx,
+        time,
+        melodyHz * transpose,
+        config.leadInstrument,
+        0.26
+      );
     }
   }
 
@@ -222,17 +271,17 @@ class SambaAudioEngine {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'sine';
-    osc.frequency.setValueAtTime(open ? 115 : 92, time);
-    osc.frequency.exponentialRampToValueAtTime(open ? 54 : 48, time + (open ? 0.18 : 0.08));
+    osc.frequency.setValueAtTime(open ? 112 : 90, time);
+    osc.frequency.exponentialRampToValueAtTime(open ? 52 : 46, time + (open ? 0.18 : 0.08));
 
     gain.gain.setValueAtTime(0.001, time);
-    gain.gain.linearRampToValueAtTime(open ? 0.42 : 0.24, time + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + (open ? 0.28 : 0.11));
+    gain.gain.linearRampToValueAtTime(open ? 0.36 : 0.2, time + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + (open ? 0.26 : 0.11));
 
     osc.connect(gain);
     gain.connect(this.masterGain);
     osc.start(time);
-    osc.stop(time + (open ? 0.3 : 0.13));
+    osc.stop(time + (open ? 0.28 : 0.12));
   }
 
   private triggerGanza(ctx: AudioContext, time: number, level: number) {
@@ -242,12 +291,12 @@ class SambaAudioEngine {
 
     const filter = ctx.createBiquadFilter();
     filter.type = 'highpass';
-    filter.frequency.setValueAtTime(5200, time);
+    filter.frequency.setValueAtTime(5400, time);
 
     const gain = ctx.createGain();
     gain.gain.setValueAtTime(0.001, time);
     gain.gain.linearRampToValueAtTime(level, time + 0.006);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.055);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.052);
 
     src.connect(filter);
     filter.connect(gain);
@@ -261,72 +310,109 @@ class SambaAudioEngine {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = 'triangle';
-    osc.frequency.setValueAtTime(520, time);
-    osc.frequency.exponentialRampToValueAtTime(240, time + 0.05);
+    osc.frequency.setValueAtTime(540, time);
+    osc.frequency.exponentialRampToValueAtTime(245, time + 0.048);
 
     gain.gain.setValueAtTime(0.001, time);
     gain.gain.linearRampToValueAtTime(level, time + 0.003);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.065);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.06);
 
     osc.connect(gain);
     gain.connect(this.masterGain);
     osc.start(time);
-    osc.stop(time + 0.075);
+    osc.stop(time + 0.07);
   }
 
   private triggerAgogo(ctx: AudioContext, time: number, freq: number, level: number) {
     if (!this.masterGain) return;
     const osc = ctx.createOscillator();
-    const overtone = ctx.createOscillator();
     const gain = ctx.createGain();
-
     osc.type = 'sine';
     osc.frequency.setValueAtTime(freq, time);
-    overtone.type = 'triangle';
-    overtone.frequency.setValueAtTime(freq * 1.5, time);
-
     gain.gain.setValueAtTime(0.001, time);
     gain.gain.linearRampToValueAtTime(level, time + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.14);
-
+    gain.gain.exponentialRampToValueAtTime(0.001, time + 0.13);
     osc.connect(gain);
-    overtone.connect(gain);
     gain.connect(this.masterGain);
     osc.start(time);
-    overtone.start(time);
-    osc.stop(time + 0.16);
-    overtone.stop(time + 0.16);
+    osc.stop(time + 0.14);
   }
 
-  private triggerCavaquinhoChord(ctx: AudioContext, time: number, rootFreq: number, level: number) {
-    if (!this.masterGain) return;
-    // Major 6th chord voicing (root, M3, P5, M6) strummed slightly upward
-    const ratios = [1, 1.2599, 1.4983, 1.6818];
-    ratios.forEach((ratio, idx) => {
+  private triggerViolaoChord(
+    ctx: AudioContext,
+    time: number,
+    voicingHz: number[],
+    level: number
+  ) {
+    voicingHz.forEach((freq, idx) => {
       if (!this.masterGain) return;
-      const strumTime = time + idx * 0.009;
+      const strumTime = time + idx * 0.008;
       const osc = ctx.createOscillator();
       const filter = ctx.createBiquadFilter();
       const gain = ctx.createGain();
 
       osc.type = 'triangle';
-      osc.frequency.setValueAtTime(rootFreq * ratio * 2, strumTime);
+      osc.frequency.setValueAtTime(freq, strumTime);
 
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(2400, strumTime);
-      filter.frequency.exponentialRampToValueAtTime(950, strumTime + 0.14);
+      filter.frequency.setValueAtTime(2100, strumTime);
+      filter.frequency.exponentialRampToValueAtTime(880, strumTime + 0.18);
 
       gain.gain.setValueAtTime(0.001, strumTime);
-      gain.gain.linearRampToValueAtTime(level * 0.48, strumTime + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.001, strumTime + 0.16);
+      gain.gain.linearRampToValueAtTime(level * 0.44, strumTime + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.001, strumTime + 0.2);
 
       osc.connect(filter);
       filter.connect(gain);
       gain.connect(this.masterGain);
       osc.start(strumTime);
-      osc.stop(strumTime + 0.18);
+      osc.stop(strumTime + 0.22);
     });
+  }
+
+  private triggerMelodyVoice(
+    ctx: AudioContext,
+    time: number,
+    freq: number,
+    instrument: 'flute' | 'brass' | 'guitar',
+    duration: number
+  ) {
+    if (!this.masterGain) return;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    if (instrument === 'brass') {
+      osc.type = 'sawtooth';
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1100, time);
+      filter.frequency.linearRampToValueAtTime(2100, time + 0.05);
+      filter.frequency.exponentialRampToValueAtTime(1250, time + duration);
+    } else if (instrument === 'guitar') {
+      osc.type = 'triangle';
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2400, time);
+      filter.frequency.exponentialRampToValueAtTime(900, time + duration);
+    } else {
+      // Warm 1940s studio flute
+      osc.type = 'sine';
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(2800, time);
+    }
+
+    osc.frequency.setValueAtTime(freq, time);
+    const peak = instrument === 'brass' ? 0.11 : 0.15;
+    gain.gain.setValueAtTime(0.001, time);
+    gain.gain.linearRampToValueAtTime(peak, time + 0.025);
+    gain.gain.setValueAtTime(peak * 0.85, time + duration * 0.65);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + duration);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.masterGain);
+    osc.start(time);
+    osc.stop(time + duration + 0.03);
   }
 }
 
-export const sambaAudio = new SambaAudioEngine();
+export const sambaAudio = new AquarelaSambaAudioEngine();

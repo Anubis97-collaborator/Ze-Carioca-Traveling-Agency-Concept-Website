@@ -1,7 +1,16 @@
 import { useState } from 'react';
-import { ChevronLeft, ChevronRight, Crosshair, Film } from 'lucide-react';
+import {
+  ChevronLeft,
+  ChevronRight,
+  Crosshair,
+  Film,
+  Music,
+  ShieldCheck,
+  Users,
+} from 'lucide-react';
 import {
   AGENCY_IMAGES,
+  VILA_XURUPITA_CREW,
   ZE_CARIOCA_BIO,
   ZE_LIFESTYLE_SCENES,
   ZE_WARDROBE_HOTSPOTS,
@@ -11,12 +20,13 @@ import { ResilientImage } from './ResilientImage';
 
 interface ZeBioSectionProps {
   onPlanWithZe: () => void;
+  onPlanWithXurupita?: () => void;
 }
 
-export function ZeBioSection({ onPlanWithZe }: ZeBioSectionProps) {
-  const [activeTabId, setActiveTabId] = useState<'origin' | 'style' | 'lifestyle' | 'family'>(
-    'origin'
-  );
+export function ZeBioSection({ onPlanWithZe, onPlanWithXurupita }: ZeBioSectionProps) {
+  const [activeTabId, setActiveTabId] = useState<
+    'origin' | 'style' | 'lifestyle' | 'family' | 'xurupita'
+  >('origin');
   const [activeHotspotId, setActiveHotspotId] = useState<string>(ZE_WARDROBE_HOTSPOTS[0].id);
   const [activeSceneIndex, setActiveSceneIndex] = useState<number>(0);
 
@@ -371,6 +381,85 @@ export function ZeBioSection({ onPlanWithZe }: ZeBioSectionProps) {
           </div>
         </div>
 
+        {/* Vila Xurupita Operations Crew: Nestor & Pedrao */}
+        <div className="mt-8 border-[1.5px] border-[#1B2B20] bg-white">
+          <div className="bg-[#EFE9DB] px-4 sm:px-6 md:px-8 py-5 border-b-[1.5px] border-[#1B2B20] flex flex-wrap items-center justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#B84724] mb-1">
+                Vila Xurupita Desk · Rio Operations Crew
+              </p>
+              <h3 className="font-display text-2xl md:text-3xl font-bold text-[#1B2B20] leading-tight">
+                Ze&rsquo;s Lifelong Neighbors &amp; Partners: Nestor &amp; Pedrao
+              </h3>
+              <p className="mt-1.5 text-sm text-[#1B2B20]/85 leading-relaxed">
+                Straight from the hillside lanes of Vila Xurupita in classic Brazilian Ze Carioca comics—Nestor keeps the ledgers balanced and tends goal for Vila Xurupita F.C., while Pedrao handles heavy Duckburg luggage and anchors Unidos de Vila Xurupita&rsquo;s samba drum line.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onPlanWithXurupita || onPlanWithZe}
+              className="px-4 py-2.5 min-h-[42px] font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#F8F5EE] bg-[#164E36] hover:bg-[#103A28] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36]"
+            >
+              Book Vila Xurupita Tour
+            </button>
+          </div>
+
+          <div className="grid md:grid-cols-2 divide-y-[1.5px] md:divide-y-0 md:divide-x-[1.5px] divide-[#1B2B20]">
+            {VILA_XURUPITA_CREW.map((member) => (
+              <article
+                key={member.id}
+                className="p-4 sm:p-6 md:p-7 flex flex-col justify-between bg-[#FAF7F0]"
+              >
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#1B2B20]/20">
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#B84724] inline-flex items-center gap-1.5">
+                      {member.id === 'nestor' ? (
+                        <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
+                      ) : (
+                        <Music className="w-3.5 h-3.5" aria-hidden="true" />
+                      )}
+                      {member.speciesRole}
+                    </span>
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#164E36]">
+                      {member.partyRateLabel}
+                    </span>
+                  </div>
+
+                  <h4 className="mt-4 font-display text-2xl md:text-3xl font-bold text-[#1B2B20] leading-tight">
+                    {member.name}
+                  </h4>
+                  <p className="mt-1 font-mono text-xs font-bold text-[#164E36]">
+                    {member.agencyTitle}
+                  </p>
+
+                  <p className="mt-3 text-sm text-[#1B2B20]/85 leading-relaxed">
+                    {member.bio}
+                  </p>
+
+                  <dl className="mt-4 pt-4 border-t border-[#1B2B20]/15 space-y-2 text-xs">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <dt className="font-mono uppercase text-[#425246]">Club &amp; School</dt>
+                      <dd className="font-semibold text-[#1B2B20] text-right">
+                        {member.neighborhoodPost}
+                      </dd>
+                    </div>
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <dt className="font-mono uppercase text-[#425246]">Agency Duty</dt>
+                      <dd className="font-semibold text-[#1B2B20] text-right">
+                        {member.specialty}
+                      </dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <blockquote className="mt-5 pt-4 border-t border-dashed border-[#1B2B20]/25 text-xs italic text-[#1B2B20]/90 leading-relaxed">
+                  {member.quote}
+                </blockquote>
+              </article>
+            ))}
+          </div>
+        </div>
+
         {/* Carioca Family Tree Showcase */}
         <div className="mt-8 bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] grid lg:grid-cols-12 items-stretch">
           <div className="lg:col-span-4 p-4 sm:p-6 md:p-8 flex flex-col justify-between border-b-[1.5px] lg:border-b-0 lg:border-r-[1.5px] border-[#1B2B20]">
@@ -386,8 +475,15 @@ export function ZeBioSection({ onPlanWithZe }: ZeBioSectionProps) {
               </p>
             </div>
 
-            <div className="mt-6 pt-5 border-t border-[#1B2B20]/20 flex items-center justify-between gap-4 font-mono text-xs text-[#1B2B20]/80">
-              <span>Vila Xurupita · Rio</span>
+            <div className="mt-6 pt-5 border-t border-[#1B2B20]/20 flex flex-wrap items-center justify-between gap-3 font-mono text-xs text-[#1B2B20]/80">
+              <button
+                type="button"
+                onClick={() => setActiveTabId('xurupita')}
+                className="inline-flex items-center gap-1.5 font-bold text-[#1B2B20] hover:text-[#B84724] cursor-pointer"
+              >
+                <Users className="w-3.5 h-3.5 text-[#164E36]" aria-hidden="true" />
+                Vila Xurupita · Rio
+              </button>
               <button
                 type="button"
                 onClick={() => setActiveTabId('family')}

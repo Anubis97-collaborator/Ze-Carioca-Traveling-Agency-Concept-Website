@@ -4,11 +4,13 @@ import { ArrowRight, Check, Music, Volume2, VolumeX } from 'lucide-react';
 import {
   AGENCY_IMAGES,
   BIRD_SPECIES,
+  buildPartyFromSingleProfile,
   DEFAULT_MEXICO_BIRD_FEE_IDS,
   DEFAULT_PACKING_ITEMS,
   DEFAULT_YUCATAN_ACTIVITY_IDS,
   DUCKBURG_GUEST_PROFILES,
   DuckburgGuestId,
+  EMPTY_PARTY_COUNTS,
   MEXICO_AIRLINE_ROUTES,
   MEXICO_BIRD_SURCHARGES,
   MEXICO_CABIN_CLASSES,
@@ -18,8 +20,10 @@ import {
   MexicoCabinId,
   MexicoFlightId,
   MexicoPaymentMethodId,
+  MixedPartyCounts,
   PackageCategory,
   PackingItem,
+  PARTY_CHARACTER_RULES,
   PaymentMethodId,
   RIO_HOTELS_1940S,
   RIO_PACKAGES,
@@ -28,6 +32,7 @@ import {
   YUCATAN_LODGES,
 } from './data/travelData';
 import { TopBar } from './components/TopBar';
+import { QuickJumpBar } from './components/QuickJumpBar';
 import { ResilientImage } from './components/ResilientImage';
 import { PackingChecklist } from './components/PackingChecklist';
 import { BookingSection } from './components/BookingSection';
@@ -75,6 +80,11 @@ export default function App() {
   );
   const [selectedDuckburgGuest, setSelectedDuckburgGuest] =
     useState<DuckburgGuestId>('donald');
+  const [partyCounts, setPartyCounts] = useState<MixedPartyCounts>(() => ({
+    ...EMPTY_PARTY_COUNTS,
+    donald: 1,
+    daisy: 1,
+  }));
   const [travelers, setTravelers] = useState<number>(2);
   const [selectedMexicoFlightId, setSelectedMexicoFlightId] =
     useState<MexicoFlightId>('flight-mex');
@@ -313,9 +323,33 @@ export default function App() {
   const handleSelectDuckburgGuest = (guestId: DuckburgGuestId) => {
     setSelectedDuckburgGuest(guestId);
     const profile = DUCKBURG_GUEST_PROFILES.find((p) => p.id === guestId);
-    if (profile) {
-      setTravelers(profile.recommendedPartySize);
-    }
+    const nextSize = profile ? profile.recommendedPartySize : 1;
+    setTravelers(nextSize);
+    setPartyCounts(buildPartyFromSingleProfile(guestId, nextSize));
+  };
+
+  const handlePartyCountsChange = (nextCounts: MixedPartyCounts) => {
+    setPartyCounts(nextCounts);
+    const total = Math.max(
+      1,
+      Object.values(nextCounts).reduce((sum, count) => sum + count, 0)
+    );
+    setTravelers(total);
+    const primaryProfile: DuckburgGuestId =
+      nextCounts.scrooge > 0
+        ? 'scrooge'
+        : nextCounts.donald > 0
+          ? 'donald'
+          : nextCounts.mickey > 0 || nextCounts.minnie > 0 || nextCounts['morty-ferdie'] > 0
+            ? 'mickey-minnie-nephews'
+            : nextCounts.goofy > 0 || nextCounts.max > 0
+              ? 'goofy-max'
+              : nextCounts.daisy > 0
+                ? 'daisy'
+                : nextCounts.nephews > 0
+                  ? 'nephews'
+                  : 'standard';
+    setSelectedDuckburgGuest(primaryProfile);
   };
 
   const formatPrice = (usd: number, brl: number) =>
@@ -390,6 +424,11 @@ export default function App() {
           }`
         : '',
       `TRAVELER PRICING TIER: ${guestProfile.name} (${guestProfile.zeMarkupLabel})`,
+      `MIXED PARTY ROSTER: ${
+        PARTY_CHARACTER_RULES.filter((r) => (partyCounts[r.id] || 0) > 0)
+          .map((r) => `${partyCounts[r.id]}x ${r.shortLabel}`)
+          .join(' + ') || '1x Donald'
+      }`,
       activeMexico
         ? guestProfile.birdTariffsWaived
           ? 'ZE BIRD TARIFFS: Waived ($0 · Courtesy / Family Tier)'
@@ -420,6 +459,7 @@ export default function App() {
     mexicoHotelNights,
     mexicoPaymentMethodId,
     packingItems,
+    partyCounts,
     selectedBirdFeeIds,
     selectedDuckburgGuest,
     selectedHotelId,
@@ -567,7 +607,9 @@ export default function App() {
           </div>
         </section>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+        <QuickJumpBar />
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 mt-8">
           <div className="copacabana-wave-divider" aria-hidden="true" />
         </div>
 
@@ -655,7 +697,7 @@ export default function App() {
                 ) : (
                   <VolumeX className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 )}
-                <span>{sambaSoundEnabled ? 'Samba Sound: On' : 'Samba Sound: Off'}</span>
+                <span>{sambaSoundEnabled ? 'Aquarela Sound: On' : 'Aquarela Sound: Off'}</span>
               </button>
             </div>
           </div>
@@ -696,7 +738,7 @@ export default function App() {
                   Hosted personally by Ze Carioca
                 </h3>
                 <p className="mt-3 text-sm text-[#1B2B20]/85 leading-relaxed">
-                  Born in Rio de Janeiro on August 24, 1942, Ze coordinates every transfer from Galeao International Airport directly to Copacabana.
+                  Born in Rio de Janeiro on August 24, 1942, Ze teams up with lifelong Vila Xurupita neighbors Nestor (ledger &amp; logistics) and Pedrao (portage &amp; percussion) to coordinate every transfer from Galeao straight to Copacabana.
                 </p>
 
                 <dl className="mt-6 pt-5 border-t border-[#1B2B20]/20 space-y-3 text-sm">
@@ -737,7 +779,9 @@ export default function App() {
                     <Music className="w-4 h-4 text-[#B84724] shrink-0" aria-hidden="true" />
                     <span>
                       Hover any Rio package card for floating musical notes
-                      {sambaSoundEnabled ? ' & live classic samba rhythm' : ' · turn on Samba Sound to listen'}
+                      {sambaSoundEnabled
+                        ? ' & classic "Aquarela do Brasil" rhythm'
+                        : ' · turn on Aquarela Sound to listen'}
                     </span>
                   </div>
                   <button
@@ -755,11 +799,17 @@ export default function App() {
                     ) : (
                       <VolumeX className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     )}
-                    <span>{sambaSoundEnabled ? 'Samba Audio On' : 'Enable Samba Audio'}</span>
+                    <span>{sambaSoundEnabled ? 'Aquarela Audio On' : 'Enable Aquarela Audio'}</span>
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div
+                  className={`grid grid-cols-1 md:grid-cols-2 gap-5 ${
+                    rioCityPackages.length === 4 || rioCityPackages.length === 2
+                      ? 'lg:grid-cols-2'
+                      : 'lg:grid-cols-3'
+                  }`}
+                >
                   {rioCityPackages.map((pkg, idx) => {
                     const isHovered = hoveredPackageId === pkg.id;
                     return (
@@ -791,8 +841,8 @@ export default function App() {
                             <span className="text-[#1B2B20]/75 truncate min-w-0 text-right">
                               {isHovered
                                 ? sambaSoundEnabled
-                                  ? 'Playing Samba Beat'
-                                  : 'Samba Rhythm Ready'
+                                  ? 'Playing Aquarela do Brasil'
+                                  : 'Aquarela do Brasil Ready'
                                 : pkg.route}
                             </span>
                           </div>
@@ -991,7 +1041,10 @@ export default function App() {
         </section>
 
         {/* Section 2: Jose Ze Carioca Full Bio & Dapper Profile */}
-        <ZeBioSection onPlanWithZe={() => scrollToBooking()} />
+        <ZeBioSection
+          onPlanWithZe={() => scrollToBooking()}
+          onPlanWithXurupita={() => scrollToBooking('vila-xurupita-crew')}
+        />
 
         {/* Section 3: 1940s Historic Hotels & Payment Desk */}
         <HotelsSection
@@ -1226,8 +1279,8 @@ export default function App() {
           onSelectPaymentMethod={setPaymentMethodId}
           selectedMexicoId={selectedMexicoId}
           onSelectMexico={setSelectedMexicoId}
-          selectedDuckburgGuest={selectedDuckburgGuest}
-          onSelectDuckburgGuest={handleSelectDuckburgGuest}
+          partyCounts={partyCounts}
+          onPartyCountsChange={handlePartyCountsChange}
           selectedYucatanLodgeId={selectedYucatanLodgeId}
           onSelectYucatanLodge={setSelectedYucatanLodgeId}
           yucatanNights={yucatanNights}
@@ -1248,7 +1301,6 @@ export default function App() {
           includeMexicoCheckedBag={includeMexicoCheckedBag}
           onToggleMexicoCheckedBag={() => setIncludeMexicoCheckedBag((prev) => !prev)}
           travelers={travelers}
-          onTravelersChange={setTravelers}
           currency={currency}
           nameInputRef={nameInputRef}
           isDriveConnected={Boolean(driveToken && !needsDriveAuth)}

@@ -114,6 +114,23 @@ export const RIO_PACKAGES: RioPackage[] = [
     ],
   },
   {
+    id: 'vila-xurupita-crew',
+    code: 'XUR-06',
+    category: 'samba',
+    title: 'Vila Xurupita Block Party & Samba School',
+    route: 'Copacabana -> Vila Xurupita -> Samba Court',
+    durationDays: 4,
+    priceUsd: 640,
+    priceBrl: 3590,
+    summary:
+      'Spend four authentic neighborhood days in Ze Carioca’s own Vila Xurupita alongside lifelong friends Nestor (ledger chief & football keeper) and Pedrao (portage & surdo master).',
+    inclusions: [
+      'Private Unidos de Vila Xurupita samba percussion night led by Pedrao',
+      'Pink-and-white Vila Xurupita F.C. matchday & cafezinho ledger walk with Nestor',
+      'Hillside churrasquinho terrace supper with the full Vila Xurupita crew',
+    ],
+  },
+  {
     id: 'bahia-rail-caballeros',
     code: 'BAH-04',
     category: 'bahia',
@@ -267,15 +284,63 @@ export const TESTIMONIALS: TravelerTestimonial[] = [
       'Every transfer from the LATAM Brasil terminal to the Tijuca canopy trails ran like clockwork—with live music waiting at dinner.',
     tripTaken: '6-Day Tijuca Canopy & Botanical Birdwatch',
   },
+  {
+    id: 'nestor-pedrao',
+    name: 'Nestor & Pedrao',
+    role: 'Vila Xurupita Operations Crew',
+    origin: 'Vila Xurupita, Rio de Janeiro',
+    quote:
+      'Someone has to keep Ze’s café receipts balanced while carrying Donald’s steamer trunks up the hillside—and still make rehearsal for Unidos de Vila Xurupita on time.',
+    tripTaken: 'Vila Xurupita Neighborhood Dispatch',
+  },
 ];
 
 export interface ZeProfileTab {
-  id: 'origin' | 'style' | 'lifestyle' | 'family';
+  id: 'origin' | 'style' | 'lifestyle' | 'family' | 'xurupita';
   label: string;
   heading: string;
   paragraphs: string[];
   details: { label: string; value: string }[];
 }
+
+export interface XurupitaCrewMember {
+  id: 'nestor' | 'pedrao';
+  name: string;
+  speciesRole: string;
+  agencyTitle: string;
+  neighborhoodPost: string;
+  specialty: string;
+  bio: string;
+  quote: string;
+  partyRateLabel: string;
+}
+
+export const VILA_XURUPITA_CREW: XurupitaCrewMember[] = [
+  {
+    id: 'nestor',
+    name: 'Nestor',
+    speciesRole: 'Vulture · Ze’s Best Friend',
+    agencyTitle: 'Ledger Keeper & Booking Logistics Director',
+    neighborhoodPost: 'President & Goalkeeper · Vila Xurupita F.C. (Pink & White)',
+    specialty: 'Balances Ze’s cafe tabs, issues boarding passes & defends the goal',
+    bio: 'In classic Brazilian Ze Carioca comics, level-headed Nestor is Jose’s lifelong confidant from Vila Xurupita. While Ze improvises charm on the Copacabana boardwalk, Nestor quietly tracks flight manifests, keeps Duckburg tabs straight, and tends goal for the neighborhood’s beloved pink-and-white football club.',
+    quote:
+      '"Ze promises zero stress—which mostly means I double-check the train tickets before we head to the Unidos de Vila Xurupita rehearsal!"',
+    partyRateLabel: '-12% Vila Xurupita Neighbor Courtesy · Bird Tariffs Waived',
+  },
+  {
+    id: 'pedrao',
+    name: 'Pedrao',
+    speciesRole: 'Bulky Dog · Faithful Hillside Neighbor',
+    agencyTitle: 'Head of Heavy Portage, Transfers & Samba Percussion',
+    neighborhoodPost: 'Surdo Anchor · Unidos de Vila Xurupita Samba School',
+    specialty: 'Hoists Scrooge-sized steamer trunks & leads hillside block parties',
+    bio: 'Big-hearted, broad-shouldered Pedrao is the muscle and warmth of Vila Xurupita. Always ready to jump into Ze’s newest venture—from carrying steamer trunks off LATAM Brasil flights to anchoring the deep surdo bass beat at Unidos de Vila Xurupita—Pedrao ensures every guest feels like family.',
+    quote:
+      '"Hand me those Duckburg suitcases, amigo—two steps up the hill and the churrasquinho and surdo drums are waiting!"',
+    partyRateLabel: '-12% Vila Xurupita Crew Rate · Heavy Portage Included',
+  },
+];
 
 export const ZE_CARIOCA_BIO = {
   fullName: 'Jose "Ze" Carioca',
@@ -350,6 +415,20 @@ export const ZE_CARIOCA_BIO = {
         { label: 'Twin Nephews', value: 'Zico & Zeca Carioca' },
         { label: 'Home District', value: 'Vila Xurupita · Rio de Janeiro' },
         { label: 'Clan Heritage', value: 'Generations of Rio Samba hosts' },
+      ],
+    },
+    {
+      id: 'xurupita',
+      label: 'Vila Xurupita Crew',
+      heading: 'Lifelong neighbors Nestor & Pedrao run the Rio desk',
+      paragraphs: [
+        'Created by Ivan Saidenberg and Renato Canini in the classic Brazilian comic runs, the hillside neighborhood of Vila Xurupita is where Ze Carioca’s real-world charm lives—shared daily with his two closest friends, Nestor and Pedrao.',
+        'Sensible Nestor (president and goalkeeper of pink-and-white Vila Xurupita F.C.) keeps the agency’s boarding ledgers balanced, while big-hearted Pedrao handles portage, harbor pickups, and the booming surdo drum at Unidos de Vila Xurupita.',
+      ],
+      details: [
+        { label: 'Logistics Chief', value: 'Nestor (Best Friend & F.C. Keeper)' },
+        { label: 'Portage & Samba', value: 'Pedrao (Unidos de Vila Xurupita)' },
+        { label: 'Club Colors', value: 'Vila Xurupita F.C. · Pink & White' },
       ],
     },
   ] as ZeProfileTab[],
@@ -2226,6 +2305,493 @@ export const MEXICO_AIRLINE_ROUTES: MexicoAirlineRoute[] = [
       'Low banking turn over the turquoise Gulf harbor showcasing 1565 San Juan de Ulua fortress and palm-lined Malecon boardwalk.',
   },
 ];
+
+export type PartyCharacterId =
+  | 'donald'
+  | 'daisy'
+  | 'nephews'
+  | 'scrooge'
+  | 'goofy'
+  | 'max'
+  | 'mickey'
+  | 'minnie'
+  | 'morty-ferdie'
+  | 'nestor'
+  | 'pedrao'
+  | 'standard';
+
+export type MixedPartyCounts = Record<PartyCharacterId, number>;
+
+export interface PartyCharacterRule {
+  id: PartyCharacterId;
+  name: string;
+  shortLabel: string;
+  badgeLabel: string;
+  category: 'women-children' | 'family' | 'gouge';
+  zeMarkupRate: number;
+  birdTariffsWaived: boolean;
+  hotelCustomsFeeUsd: number;
+  exclusiveFeeFlatUsd: number;
+  linkedGuestProfileId: DuckburgGuestId;
+}
+
+export const PARTY_CHARACTER_RULES: PartyCharacterRule[] = [
+  {
+    id: 'donald',
+    name: 'Donald Duck',
+    shortLabel: 'Donald',
+    badgeLabel: '+18% Deferral + Sailor Fees',
+    category: 'gouge',
+    zeMarkupRate: 0.18,
+    birdTariffsWaived: false,
+    hotelCustomsFeeUsd: 34,
+    exclusiveFeeFlatUsd: 122, // 35 + 48 + 39
+    linkedGuestProfileId: 'donald',
+  },
+  {
+    id: 'daisy',
+    name: 'Daisy Duck',
+    shortLabel: 'Daisy',
+    badgeLabel: '-15% Ladies Courtesy · 0% Gouge',
+    category: 'women-children',
+    zeMarkupRate: -0.15,
+    birdTariffsWaived: true,
+    hotelCustomsFeeUsd: 0,
+    exclusiveFeeFlatUsd: 0,
+    linkedGuestProfileId: 'daisy',
+  },
+  {
+    id: 'nephews',
+    name: 'Huey, Dewey & Louie',
+    shortLabel: 'Duck Nephews',
+    badgeLabel: '-35% Youth Rate · 0% Gouge',
+    category: 'women-children',
+    zeMarkupRate: -0.35,
+    birdTariffsWaived: true,
+    hotelCustomsFeeUsd: 0,
+    exclusiveFeeFlatUsd: 0,
+    linkedGuestProfileId: 'nephews',
+  },
+  {
+    id: 'scrooge',
+    name: 'Scrooge McDuck',
+    shortLabel: 'Scrooge',
+    badgeLabel: '+35% Money Bin + VIP Fees',
+    category: 'gouge',
+    zeMarkupRate: 0.35,
+    birdTariffsWaived: false,
+    hotelCustomsFeeUsd: 115,
+    exclusiveFeeFlatUsd: 670, // 145 + 220 + 185 + 120
+    linkedGuestProfileId: 'scrooge',
+  },
+  {
+    id: 'goofy',
+    name: 'Goofy Goof',
+    shortLabel: 'Goofy',
+    badgeLabel: '-22% Family Pack · 0% Gouge',
+    category: 'family',
+    zeMarkupRate: -0.22,
+    birdTariffsWaived: true,
+    hotelCustomsFeeUsd: 0,
+    exclusiveFeeFlatUsd: 0,
+    linkedGuestProfileId: 'goofy-max',
+  },
+  {
+    id: 'max',
+    name: 'Max Goof (Son)',
+    shortLabel: 'Max Goof',
+    badgeLabel: '-22% Father-Son Youth · 0% Gouge',
+    category: 'family',
+    zeMarkupRate: -0.22,
+    birdTariffsWaived: true,
+    hotelCustomsFeeUsd: 0,
+    exclusiveFeeFlatUsd: 0,
+    linkedGuestProfileId: 'goofy-max',
+  },
+  {
+    id: 'mickey',
+    name: 'Mickey Mouse',
+    shortLabel: 'Mickey',
+    badgeLabel: '-28% Classic Studio Pack',
+    category: 'family',
+    zeMarkupRate: -0.28,
+    birdTariffsWaived: true,
+    hotelCustomsFeeUsd: 0,
+    exclusiveFeeFlatUsd: 0,
+    linkedGuestProfileId: 'mickey-minnie-nephews',
+  },
+  {
+    id: 'minnie',
+    name: 'Minnie Mouse',
+    shortLabel: 'Minnie',
+    badgeLabel: '-28% Classic Studio Pack',
+    category: 'family',
+    zeMarkupRate: -0.28,
+    birdTariffsWaived: true,
+    hotelCustomsFeeUsd: 0,
+    exclusiveFeeFlatUsd: 0,
+    linkedGuestProfileId: 'mickey-minnie-nephews',
+  },
+  {
+    id: 'morty-ferdie',
+    name: 'Morty & Ferdie (Mouse Kids)',
+    shortLabel: 'Morty & Ferdie',
+    badgeLabel: '-35% Youth Rate · 0% Gouge',
+    category: 'women-children',
+    zeMarkupRate: -0.35,
+    birdTariffsWaived: true,
+    hotelCustomsFeeUsd: 0,
+    exclusiveFeeFlatUsd: 0,
+    linkedGuestProfileId: 'mickey-minnie-nephews',
+  },
+  {
+    id: 'nestor',
+    name: 'Nestor (Vila Xurupita)',
+    shortLabel: 'Nestor',
+    badgeLabel: '-12% Neighbor Courtesy · 0% Gouge',
+    category: 'family',
+    zeMarkupRate: -0.12,
+    birdTariffsWaived: true,
+    hotelCustomsFeeUsd: 0,
+    exclusiveFeeFlatUsd: 0,
+    linkedGuestProfileId: 'standard',
+  },
+  {
+    id: 'pedrao',
+    name: 'Pedrao (Vila Xurupita)',
+    shortLabel: 'Pedrao',
+    badgeLabel: '-12% Xurupita Crew · Bags Included',
+    category: 'family',
+    zeMarkupRate: -0.12,
+    birdTariffsWaived: true,
+    hotelCustomsFeeUsd: 0,
+    exclusiveFeeFlatUsd: 0,
+    linkedGuestProfileId: 'standard',
+  },
+  {
+    id: 'standard',
+    name: 'Standard Duckburg Adult',
+    shortLabel: 'Standard Guest',
+    badgeLabel: '0% Multiplier + Bird Stamp',
+    category: 'gouge',
+    zeMarkupRate: 0,
+    birdTariffsWaived: false,
+    hotelCustomsFeeUsd: 18,
+    exclusiveFeeFlatUsd: 0,
+    linkedGuestProfileId: 'standard',
+  },
+];
+
+export const EMPTY_PARTY_COUNTS: MixedPartyCounts = {
+  donald: 0,
+  daisy: 0,
+  nephews: 0,
+  scrooge: 0,
+  goofy: 0,
+  max: 0,
+  mickey: 0,
+  minnie: 0,
+  'morty-ferdie': 0,
+  nestor: 0,
+  pedrao: 0,
+  standard: 0,
+};
+
+export interface PartyPreset {
+  id: string;
+  label: string;
+  description: string;
+  counts: Partial<MixedPartyCounts>;
+}
+
+export const PARTY_PRESETS: PartyPreset[] = [
+  {
+    id: 'duck-family-full',
+    label: 'Donald, Daisy & 3 Nephews',
+    description: '1 Donald (+18%), 1 Daisy (-15%), 3 Kids (-35%)',
+    counts: { donald: 1, daisy: 1, nephews: 3 },
+  },
+  {
+    id: 'xurupita-neighbors-crew',
+    label: 'Donald, Nestor & Pedrao',
+    description: 'Vila Xurupita Crew: 1 Donald (+18%) + Nestor & Pedrao (-12% each)',
+    counts: { donald: 1, nestor: 1, pedrao: 1 },
+  },
+  {
+    id: 'scrooge-duckburg-crew',
+    label: 'Scrooge, Donald & Kids',
+    description: '1 Scrooge (+35%), 1 Donald (+18%), 3 Nephews (-35%)',
+    counts: { scrooge: 1, donald: 1, nephews: 3 },
+  },
+  {
+    id: 'mickey-mouse-quartet',
+    label: 'Mickey, Minnie, Morty & Ferdie',
+    description: 'Classic 1930s Shorts Quartet (2 Adults + 2 Kids)',
+    counts: { mickey: 1, minnie: 1, 'morty-ferdie': 2 },
+  },
+  {
+    id: 'goofy-and-max',
+    label: 'Goofy & Son Max',
+    description: 'Father & Son -22% Family Road-Trip Bundle',
+    counts: { goofy: 1, max: 1 },
+  },
+];
+
+export function buildPartyFromSingleProfile(
+  profileId: DuckburgGuestId,
+  travelerCount: number
+): MixedPartyCounts {
+  const safeCount = Math.max(1, Math.min(12, travelerCount));
+  if (profileId === 'daisy') return { ...EMPTY_PARTY_COUNTS, daisy: safeCount };
+  if (profileId === 'nephews') return { ...EMPTY_PARTY_COUNTS, nephews: safeCount };
+  if (profileId === 'goofy-max') {
+    if (safeCount === 1) return { ...EMPTY_PARTY_COUNTS, goofy: 1 };
+    const goofyCount = Math.ceil(safeCount / 2);
+    return { ...EMPTY_PARTY_COUNTS, goofy: goofyCount, max: safeCount - goofyCount };
+  }
+  if (profileId === 'mickey-minnie-nephews') {
+    if (safeCount === 1) return { ...EMPTY_PARTY_COUNTS, mickey: 1 };
+    if (safeCount === 2) return { ...EMPTY_PARTY_COUNTS, mickey: 1, minnie: 1 };
+    return {
+      ...EMPTY_PARTY_COUNTS,
+      mickey: 1,
+      minnie: 1,
+      'morty-ferdie': safeCount - 2,
+    };
+  }
+  if (profileId === 'scrooge') return { ...EMPTY_PARTY_COUNTS, scrooge: safeCount };
+  if (profileId === 'standard') return { ...EMPTY_PARTY_COUNTS, standard: safeCount };
+  return { ...EMPTY_PARTY_COUNTS, donald: safeCount };
+}
+
+export interface MixedPartyCharacterLine {
+  id: PartyCharacterId;
+  name: string;
+  shortLabel: string;
+  count: number;
+  zeMarkupRate: number;
+  birdTariffsWaived: boolean;
+  brazilAdjustment: number;
+  mexicoAdjustment: number;
+  birdTariffAndExclusive: number;
+  customsFee: number;
+  netCharacterDelta: number;
+}
+
+export interface MixedPartyPricingSummary {
+  totalGuests: number;
+  waivedGuests: number;
+  nonWaivedGuests: number;
+  primaryGuestProfileId: DuckburgGuestId;
+  rosterSummaryText: string;
+  characterLines: MixedPartyCharacterLine[];
+  brazilRateDiscount: number;
+  birdFeeSubtotal: number;
+  guestExclusiveSubtotal: number;
+  mexicoCombinedMultiplierAmount: number;
+  totalMexicoAdjustment: number;
+  cdmxHotelBill: MexicoHotelBillBreakdown | null;
+}
+
+export function calculateMixedPartySummary(params: {
+  partyCounts: MixedPartyCounts;
+  hasBrazilLeg: boolean;
+  brazilPackageUnit: number;
+  hasMexicoLeg: boolean;
+  isYucatanWing: boolean;
+  mexicoUnit: number;
+  yucatanStaySubtotal: number;
+  yucatanActivitiesUnit: number;
+  mexicoFlightBaseUnit: number;
+  birdTariffUnit: number;
+  cdmxNightlyRate: number;
+  cdmxNights: number;
+  cdmxPaymentMethod: MexicoPaymentRule;
+  convertUsd: (usd: number) => number;
+}): MixedPartyPricingSummary {
+  const {
+    partyCounts,
+    hasBrazilLeg,
+    brazilPackageUnit,
+    hasMexicoLeg,
+    isYucatanWing,
+    mexicoUnit,
+    yucatanStaySubtotal,
+    yucatanActivitiesUnit,
+    mexicoFlightBaseUnit,
+    birdTariffUnit,
+    cdmxNightlyRate,
+    cdmxNights,
+    cdmxPaymentMethod,
+    convertUsd,
+  } = params;
+
+  const activeEntries = PARTY_CHARACTER_RULES.filter(
+    (rule) => (partyCounts[rule.id] || 0) > 0
+  );
+
+  const effectiveEntries =
+    activeEntries.length > 0
+      ? activeEntries.map((rule) => ({ rule, count: partyCounts[rule.id] || 0 }))
+      : [{ rule: PARTY_CHARACTER_RULES[0], count: 1 }];
+
+  const totalGuests = effectiveEntries.reduce((sum, item) => sum + item.count, 0);
+  const nonWaivedGuests = effectiveEntries
+    .filter((item) => !item.rule.birdTariffsWaived)
+    .reduce((sum, item) => sum + item.count, 0);
+  const waivedGuests = totalGuests - nonWaivedGuests;
+
+  const cdmxRoomBase = hasMexicoLeg && !isYucatanWing ? cdmxNightlyRate * cdmxNights : 0;
+
+  let brazilRateDiscount = 0;
+  let birdFeeSubtotal = 0;
+  let guestExclusiveSubtotal = 0;
+  let mexicoMultiplierSum = 0;
+  let cdmxCharacterRoomAdjustment = 0;
+  let totalCharacterCustomsFee = 0;
+
+  const characterLines: MixedPartyCharacterLine[] = effectiveEntries.map(({ rule, count }) => {
+    const shareFraction = count / totalGuests;
+    const isDiscount = rule.zeMarkupRate < 0;
+
+    const brazilShare = hasBrazilLeg ? brazilPackageUnit * count : 0;
+    const brazilAdj = isDiscount ? Math.round(brazilShare * rule.zeMarkupRate) : 0;
+    brazilRateDiscount += brazilAdj;
+
+    let mexicoGuestMultiplier = 0;
+    let birdShare = 0;
+    let exclusiveShare = 0;
+    let cdmxRoomAdj = 0;
+    let customsShare = 0;
+
+    if (hasMexicoLeg) {
+      const mexicoBaseShare = mexicoUnit * count;
+      const yucatanStayShare = isYucatanWing
+        ? Math.round(yucatanStaySubtotal * shareFraction)
+        : 0;
+      const yucatanActShare = isYucatanWing ? yucatanActivitiesUnit * count : 0;
+      const flightBaseShare = mexicoFlightBaseUnit * count;
+
+      birdShare = !rule.birdTariffsWaived ? birdTariffUnit * count : 0;
+      exclusiveShare = convertUsd(rule.exclusiveFeeFlatUsd);
+
+      birdFeeSubtotal += birdShare;
+      guestExclusiveSubtotal += exclusiveShare;
+
+      const multiplierBase = isDiscount
+        ? isYucatanWing
+          ? mexicoBaseShare + yucatanStayShare + yucatanActShare
+          : mexicoBaseShare
+        : isYucatanWing
+          ? mexicoBaseShare + yucatanStayShare + yucatanActShare + birdShare + exclusiveShare
+          : mexicoBaseShare + birdShare + exclusiveShare;
+
+      const legMultiplier = Math.round(multiplierBase * rule.zeMarkupRate);
+      const flightMultiplier = Math.round(flightBaseShare * rule.zeMarkupRate);
+
+      if (!isYucatanWing) {
+        const roomShare = Math.round(cdmxRoomBase * shareFraction);
+        cdmxRoomAdj = Math.round(roomShare * rule.zeMarkupRate);
+        customsShare = convertUsd(rule.hotelCustomsFeeUsd) * count;
+        cdmxCharacterRoomAdjustment += cdmxRoomAdj;
+        totalCharacterCustomsFee += customsShare;
+      }
+
+      mexicoGuestMultiplier = legMultiplier + flightMultiplier + cdmxRoomAdj;
+      mexicoMultiplierSum += mexicoGuestMultiplier;
+    }
+
+    return {
+      id: rule.id,
+      name: rule.name,
+      shortLabel: rule.shortLabel,
+      count,
+      zeMarkupRate: rule.zeMarkupRate,
+      birdTariffsWaived: rule.birdTariffsWaived,
+      brazilAdjustment: brazilAdj,
+      mexicoAdjustment: mexicoGuestMultiplier,
+      birdTariffAndExclusive: birdShare + exclusiveShare,
+      customsFee: customsShare,
+      netCharacterDelta:
+        brazilAdj + mexicoGuestMultiplier + birdShare + exclusiveShare + customsShare,
+    };
+  });
+
+  let cdmxHotelBill: MexicoHotelBillBreakdown | null = null;
+  if (hasMexicoLeg && !isYucatanWing) {
+    const adjustedRoomSubtotal = cdmxRoomBase + cdmxCharacterRoomAdjustment;
+    const ivaTax = Math.round(adjustedRoomSubtotal * cdmxPaymentMethod.ivaTaxRate);
+    const ishLodgingTax = Math.round(
+      adjustedRoomSubtotal * cdmxPaymentMethod.ishLodgingTaxRate
+    );
+    const paymentProcessingFee = Math.round(
+      adjustedRoomSubtotal * cdmxPaymentMethod.feeRate
+    );
+    const paymentCustomsDuty = Math.round(
+      adjustedRoomSubtotal * cdmxPaymentMethod.customsClearanceRate
+    );
+    const paymentCustomsFixed =
+      nonWaivedGuests === 0 ? 0 : convertUsd(cdmxPaymentMethod.customsFixedUsd);
+
+    const totalTaxesAndCustoms =
+      ivaTax +
+      ishLodgingTax +
+      paymentProcessingFee +
+      paymentCustomsDuty +
+      paymentCustomsFixed +
+      totalCharacterCustomsFee;
+
+    cdmxHotelBill = {
+      roomBase: cdmxRoomBase,
+      characterRoomAdjustment: cdmxCharacterRoomAdjustment,
+      adjustedRoomSubtotal,
+      ivaTax,
+      ishLodgingTax,
+      paymentProcessingFee,
+      paymentCustomsDuty,
+      paymentCustomsFixed,
+      characterCustomsFee: totalCharacterCustomsFee,
+      totalTaxesAndCustoms,
+      grandTotal: adjustedRoomSubtotal + totalTaxesAndCustoms,
+    };
+  }
+
+  // Pick a representative primary profile ID for preview sync in Mexico wings
+  const primaryGuestProfileId: DuckburgGuestId = (() => {
+    const has = (id: PartyCharacterId) => (partyCounts[id] || 0) > 0;
+    if (has('scrooge')) return 'scrooge';
+    if (has('donald')) return 'donald';
+    if (has('mickey') || has('minnie') || has('morty-ferdie')) {
+      return 'mickey-minnie-nephews';
+    }
+    if (has('goofy') || has('max')) return 'goofy-max';
+    if (has('daisy')) return 'daisy';
+    if (has('nephews')) return 'nephews';
+    if (has('standard')) return 'standard';
+    return 'donald';
+  })();
+
+  const rosterSummaryText = effectiveEntries
+    .map(({ rule, count }) => `${count}x ${rule.shortLabel}`)
+    .join(' + ');
+
+  return {
+    totalGuests,
+    waivedGuests,
+    nonWaivedGuests,
+    primaryGuestProfileId,
+    rosterSummaryText,
+    characterLines,
+    brazilRateDiscount,
+    birdFeeSubtotal,
+    guestExclusiveSubtotal,
+    mexicoCombinedMultiplierAmount: mexicoMultiplierSum,
+    totalMexicoAdjustment:
+      birdFeeSubtotal + guestExclusiveSubtotal + mexicoMultiplierSum,
+    cdmxHotelBill,
+  };
+}
+
 
 
 

@@ -112,3 +112,49 @@
     scroll-behavior: auto !important;
   }
 }
+
+@media print {
+  @page {
+    size: letter portrait;
+    margin: 0.45in;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #1B2B20 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  #top:has(.printable-boarding-pass) > header,
+  #top:has(.printable-boarding-pass) > footer,
+  #top:has(.printable-boarding-pass) > main > *:not(#book),
+  #book:has(.printable-boarding-pass) .booking-section-header,
+  #book:has(.printable-boarding-pass) .booking-summary-aside {
+    display: none !important;
+  }
+
+  #book:has(.printable-boarding-pass) {
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: #ffffff !important;
+  }
+
+  #book:has(.printable-boarding-pass) .booking-grid,
+  #book:has(.printable-boarding-pass) .booking-primary-col {
+    display: block !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .printable-boarding-pass {
+    box-shadow: none !important;
+    border-color: #1B2B20 !important;
+    break-inside: avoid;
+  }
+}
+

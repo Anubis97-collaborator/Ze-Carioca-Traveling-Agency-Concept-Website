@@ -3,9 +3,13 @@ import {
   BedDouble,
   Binoculars,
   Check,
+  ChevronDown,
+  ChevronUp,
   Compass,
   Landmark,
   Music,
+  Plane,
+  Receipt,
   Sparkles,
   Trees,
   Utensils,
@@ -101,12 +105,50 @@ export function MexicoSection({
   const [mexicoCurrency, setMexicoCurrency] = useState<'USD' | 'MXN'>('USD');
   const [mariachiSoundEnabled, setMariachiSoundEnabled] = useState<boolean>(false);
   const [hoveredDestId, setHoveredDestId] = useState<string | null>(null);
+  const [expandedWings, setExpandedWings] = useState<
+    Record<'colonial' | 'aztec-cdmx' | 'yucatan-mayan', boolean>
+  >({
+    colonial: true,
+    'aztec-cdmx': false,
+    'yucatan-mayan': false,
+  });
+  const [showAirlinesPanel, setShowAirlinesPanel] = useState<boolean>(true);
+  const [showSurchargeLedger, setShowSurchargeLedger] = useState<boolean>(false);
+  const [showExplorerArchive, setShowExplorerArchive] = useState<boolean>(false);
 
   useEffect(() => {
     return () => {
       mariachiAudio.stop();
     };
   }, []);
+
+  const handleFilterChange = (category: MexicoCategory) => {
+    setFilterCategory(category);
+    if (category !== 'all') {
+      setExpandedWings((prev) => ({
+        ...prev,
+        [category]: true,
+      }));
+    }
+  };
+
+  const toggleWingExpanded = (wingId: 'colonial' | 'aztec-cdmx' | 'yucatan-mayan') => {
+    setExpandedWings((prev) => ({
+      ...prev,
+      [wingId]: !prev[wingId],
+    }));
+  };
+
+  const allWingsExpanded = Object.values(expandedWings).every(Boolean);
+
+  const handleToggleAllWings = () => {
+    const next = !allWingsExpanded;
+    setExpandedWings({
+      colonial: next,
+      'aztec-cdmx': next,
+      'yucatan-mayan': next,
+    });
+  };
 
   const handleToggleMariachiSound = () => {
     setMariachiSoundEnabled((prev) => {
@@ -265,7 +307,7 @@ export function MexicoSection({
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setFilterCategory(tab.id)}
+                    onClick={() => handleFilterChange(tab.id)}
                     className={`px-3 py-2 min-h-[38px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] border border-[#1B2B20] transition-colors whitespace-normal sm:whitespace-nowrap text-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B84724] ${
                       filterCategory === tab.id
                         ? 'bg-[#1B2B20] text-[#F8F5EE]'
@@ -314,30 +356,75 @@ export function MexicoSection({
                   <VolumeX className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 )}
                 <span>
-                  {mariachiSoundEnabled ? 'Mariachi Sound: On' : 'Mariachi Sound: Off'}
+                  {mariachiSoundEnabled ? 'Maracas Sound: On' : 'Maracas Sound: Off'}
                 </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleToggleAllWings}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] border border-[#1B2B20] bg-[#FAF7F0] hover:bg-[#EFE9DB] text-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {allWingsExpanded ? (
+                  <ChevronUp className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                )}
+                <span>{allWingsExpanded ? 'Collapse Wings' : 'Expand All 3 Wings'}</span>
               </button>
             </div>
           </div>
 
-          {/* Duckburg (DBK) to Mexico Airlines, Fares & On Approach Aerial Views */}
-          <MexicoAirlinesSection
-            mexicoCurrency={mexicoCurrency}
-            selectedFlightId={selectedFlightId}
-            onSelectFlightId={onSelectFlightId}
-            selectedCabinId={selectedCabinId}
-            onSelectCabinId={onSelectCabinId}
-            includeCheckedBag={includeCheckedBag}
-            onToggleCheckedBag={onToggleCheckedBag}
-            selectedDuckburgGuest={selectedDuckburgGuest}
-            onApplyFlightToBooking={onApplyFlightToBooking}
-          />
+          {/* Collapsible Duckburg (DBK) to Mexico Airlines */}
+          <div className="mb-8 border-[1.5px] border-[#1B2B20] bg-[#FAF7F0]">
+            <button
+              type="button"
+              aria-expanded={showAirlinesPanel}
+              onClick={() => setShowAirlinesPanel((prev) => !prev)}
+              className="w-full px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3 text-left hover:bg-[#EFE9DB] transition-colors cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#1B2B20]">
+                <Plane className="w-4 h-4 text-[#B84724] shrink-0" aria-hidden="true" />
+                Duckburg (DBK) to Mexico Airlines, Fares &amp; On Approach Aerial Views
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-[#164E36]">
+                {showAirlinesPanel ? 'Collapse Flights' : 'Expand Flights'}
+                {showAirlinesPanel ? (
+                  <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                )}
+              </span>
+            </button>
 
-          {/* 3 Separate Mexico Wings */}
-          <div className="space-y-12">
+            {showAirlinesPanel && (
+              <div className="border-t-[1.5px] border-[#1B2B20] p-4 sm:p-6 bg-white">
+                <MexicoAirlinesSection
+                  mexicoCurrency={mexicoCurrency}
+                  selectedFlightId={selectedFlightId}
+                  onSelectFlightId={onSelectFlightId}
+                  selectedCabinId={selectedCabinId}
+                  onSelectCabinId={onSelectCabinId}
+                  includeCheckedBag={includeCheckedBag}
+                  onToggleCheckedBag={onToggleCheckedBag}
+                  selectedDuckburgGuest={selectedDuckburgGuest}
+                  onApplyFlightToBooking={onApplyFlightToBooking}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* 3 Separate Collapsible Mexico Wings */}
+          <div className="space-y-6">
             {visibleWings.map((wing) => {
               const wingDestinations = MEXICO_DESTINATIONS.filter(
                 (dest) => dest.category === wing.id
+              );
+              const isWingExpanded = expandedWings[wing.id];
+              const lowestWingPrice = Math.min(
+                ...wingDestinations.map((d) =>
+                  mexicoCurrency === 'USD' ? d.priceUsd : d.priceMxn
+                )
               );
 
               return (
@@ -345,47 +432,81 @@ export function MexicoSection({
                   key={wing.id}
                   className="bg-[#EFE9DB] border-[1.5px] border-[#1B2B20] p-4 sm:p-6 md:p-8"
                 >
-                  {/* Wing Header & Curatorial Pillar Summary */}
-                  <div className="grid lg:grid-cols-12 gap-6 pb-8 border-b-[1.5px] border-[#1B2B20] items-start">
-                    <div className="lg:col-span-7">
+                  {/* Collapsible Wing Header & Curatorial Pillar Summary */}
+                  <div
+                    className={`flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
+                      isWingExpanded ? 'pb-6 border-b-[1.5px] border-[#1B2B20]' : ''
+                    }`}
+                  >
+                    <div className="min-w-0">
                       <p
-                        className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] mb-2"
+                        className="inline-flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] mb-1.5"
                         style={{ color: wing.accentHex }}
                       >
                         {renderWingIcon(wing.id)}
                         {wing.number} · {wing.eraNote}
                       </p>
-                      <h4 className="font-display text-3xl md:text-4xl font-bold text-[#1B2B20] tracking-[-0.02em] leading-none">
+                      <h4 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-[#1B2B20] tracking-[-0.02em] leading-none">
                         {wing.title}
                       </h4>
-                      <p className="mt-3 text-sm text-[#425246] leading-relaxed">
+                      <p className="mt-2 text-sm text-[#425246] leading-relaxed max-w-3xl">
                         {wing.subtitle}
                       </p>
                     </div>
 
-                    <div className="lg:col-span-5 bg-white border-[1.5px] border-[#1B2B20] p-5">
-                      <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#B84724] mb-2.5">
-                        Wing Highlights &amp; Stay Standard
-                      </p>
-                      <ul className="space-y-2 text-xs text-[#1B2B20]">
-                        {wing.signatureActivities.map((act) => (
-                          <li key={act} className="flex items-start gap-2">
-                            <span
-                              className="font-mono font-bold shrink-0"
-                              style={{ color: wing.accentHex }}
-                              aria-hidden="true"
-                            >
-                              —
-                            </span>
-                            <span>{act}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      <p className="mt-3 pt-3 border-t border-[#1B2B20]/15 text-xs text-[#1B2B20]">
-                        <strong className="font-semibold">Lodging:</strong> {wing.lodgingNote}
-                      </p>
+                    <div className="flex flex-wrap items-center gap-3 shrink-0">
+                      <div className="px-3 py-1.5 bg-white border border-[#1B2B20] font-mono text-[11px] text-[#1B2B20] tabular-nums">
+                        {wingDestinations.length} Routes · From{' '}
+                        <strong className="text-[#164E36]">
+                          {mexicoCurrency === 'USD'
+                            ? `$${lowestWingPrice.toLocaleString('en-US')}`
+                            : `MX$ ${lowestWingPrice.toLocaleString('en-US')}`}
+                        </strong>
+                      </div>
+                      <button
+                        type="button"
+                        aria-expanded={isWingExpanded}
+                        onClick={() => toggleWingExpanded(wing.id)}
+                        className={`inline-flex items-center gap-2 px-4 py-2 min-h-[42px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                          isWingExpanded
+                            ? 'bg-[#1B2B20] text-[#F8F5EE] hover:bg-[#164E36]'
+                            : 'bg-[#B84724] text-white hover:bg-[#99391B]'
+                        }`}
+                      >
+                        <span>{isWingExpanded ? 'Collapse Wing' : 'Expand Wing'}</span>
+                        {isWingExpanded ? (
+                          <ChevronUp className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        )}
+                      </button>
                     </div>
                   </div>
+
+                  {isWingExpanded && (
+                    <>
+                      <div className="mt-6 bg-white border-[1.5px] border-[#1B2B20] p-4 sm:p-5">
+                        <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#B84724] mb-2.5">
+                          Wing Highlights &amp; Stay Standard
+                        </p>
+                        <ul className="grid md:grid-cols-3 gap-3 text-xs text-[#1B2B20]">
+                          {wing.signatureActivities.map((act) => (
+                            <li key={act} className="flex items-start gap-2">
+                              <span
+                                className="font-mono font-bold shrink-0"
+                                style={{ color: wing.accentHex }}
+                                aria-hidden="true"
+                              >
+                                —
+                              </span>
+                              <span>{act}</span>
+                            </li>
+                          ))}
+                        </ul>
+                        <p className="mt-3 pt-3 border-t border-[#1B2B20]/15 text-xs text-[#1B2B20]">
+                          <strong className="font-semibold">Lodging:</strong> {wing.lodgingNote}
+                        </p>
+                      </div>
 
                   {/* Wing Destination Routes Grid */}
                   <div className="mt-6 pt-4 border-b border-[#1B2B20]/20 pb-3 flex flex-wrap items-center justify-between gap-3">
@@ -394,8 +515,8 @@ export function MexicoSection({
                       <span>
                         Hover any Mexican package card for floating musical notes
                         {mariachiSoundEnabled
-                          ? ' & live classic Mariachi rhythm'
-                          : ' · turn on Mariachi Sound to listen'}
+                          ? ' & Alberto Vázquez’s "Maracas"'
+                          : ' · turn on Maracas Sound to listen'}
                       </span>
                     </div>
                     <button
@@ -414,7 +535,7 @@ export function MexicoSection({
                         <VolumeX className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       )}
                       <span>
-                        {mariachiSoundEnabled ? 'Mariachi Audio On' : 'Enable Mariachi Audio'}
+                        {mariachiSoundEnabled ? 'Maracas Audio On' : 'Enable Maracas Audio'}
                       </span>
                     </button>
                   </div>
@@ -474,8 +595,8 @@ export function MexicoSection({
                                 <span className="font-mono text-[11px] uppercase tracking-[0.06em] truncate min-w-0 text-right">
                                   {isHovered
                                     ? mariachiSoundEnabled
-                                      ? 'Playing Mariachi Beat'
-                                      : 'Mariachi Rhythm Ready'
+                                      ? 'Playing "Maracas"'
+                                      : '"Maracas" Track Ready'
                                     : dest.region}
                                 </span>
                               </div>
@@ -813,46 +934,100 @@ export function MexicoSection({
                       </div>
                     </div>
                   )}
+                    </>
+                  )}
                 </div>
               );
             })}
           </div>
 
-          {/* Jose's Duckburg Bird-Tourist & Donald / Scrooge Surcharge Ledger */}
-          <ZeMexicoSurchargeLedger
-            mexicoCurrency={mexicoCurrency}
-            selectedDuckburgGuest={selectedDuckburgGuest}
-            onSelectDuckburgGuest={onSelectDuckburgGuest}
-            selectedBirdFeeIds={selectedBirdFeeIds}
-            onToggleBirdFee={onToggleBirdFee}
-            onSelectAllBirdFees={onSelectAllBirdFees}
-            onResetBirdFees={onResetBirdFees}
-            yucatanSampleBaseUsd={selectedMayanRoute.priceUsd}
-            yucatanSampleBaseMxn={selectedMayanRoute.priceMxn}
-            yucatanLodgeStayUsd={yucatanStayUsd}
-            yucatanLodgeStayMxn={yucatanStayMxn}
-            yucatanActivitiesUsd={yucatanActivitiesUsd}
-            yucatanActivitiesMxn={yucatanActivitiesMxn}
-            yucatanLodgeName={activeYucatanLodge.name}
-            yucatanNights={yucatanNights}
-            selectedYucatanActivityCount={activeYucatanActivities.length}
-          />
+          {/* Collapsible Jose's Duckburg Bird-Tourist & Surcharge Ledger */}
+          <div className="mt-8 border-[1.5px] border-[#1B2B20] bg-[#FAF7F0]">
+            <button
+              type="button"
+              aria-expanded={showSurchargeLedger}
+              onClick={() => setShowSurchargeLedger((prev) => !prev)}
+              className="w-full px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-left hover:bg-[#EFE9DB] transition-colors cursor-pointer"
+            >
+              <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#1B2B20]">
+                <Receipt className="w-4 h-4 text-[#B84724] shrink-0" aria-hidden="true" />
+                Ze Carioca&rsquo;s Duckburg Guest Ledger, Women/Kids Discounts &amp; Bird Surcharges
+              </span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-[#164E36]">
+                {showSurchargeLedger ? 'Collapse Ledger' : 'Open Pricing Ledger'}
+                {showSurchargeLedger ? (
+                  <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                ) : (
+                  <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                )}
+              </span>
+            </button>
+
+            {showSurchargeLedger && (
+              <div className="border-t-[1.5px] border-[#1B2B20] bg-white p-4 sm:p-6">
+                <ZeMexicoSurchargeLedger
+                  mexicoCurrency={mexicoCurrency}
+                  selectedDuckburgGuest={selectedDuckburgGuest}
+                  onSelectDuckburgGuest={onSelectDuckburgGuest}
+                  selectedBirdFeeIds={selectedBirdFeeIds}
+                  onToggleBirdFee={onToggleBirdFee}
+                  onSelectAllBirdFees={onSelectAllBirdFees}
+                  onResetBirdFees={onResetBirdFees}
+                  yucatanSampleBaseUsd={selectedMayanRoute.priceUsd}
+                  yucatanSampleBaseMxn={selectedMayanRoute.priceMxn}
+                  yucatanLodgeStayUsd={yucatanStayUsd}
+                  yucatanLodgeStayMxn={yucatanStayMxn}
+                  yucatanActivitiesUsd={yucatanActivitiesUsd}
+                  yucatanActivitiesMxn={yucatanActivitiesMxn}
+                  yucatanLodgeName={activeYucatanLodge.name}
+                  yucatanNights={yucatanNights}
+                  selectedYucatanActivityCount={activeYucatanActivities.length}
+                />
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* 1942 El Grupo Archive, Mexico Wildlife & Food, 1940s CDMX Hotels & Tax/Customs Calculator */}
-        <MexicoExplorerSubsections
-          mexicoCurrency={mexicoCurrency}
-          selectedMexicoHotelId={selectedMexicoHotelId}
-          onSelectMexicoHotel={onSelectMexicoHotel}
-          mexicoHotelNights={mexicoHotelNights}
-          onMexicoHotelNightsChange={onMexicoHotelNightsChange}
-          mexicoPaymentMethodId={mexicoPaymentMethodId}
-          onSelectMexicoPaymentMethod={onSelectMexicoPaymentMethod}
-          selectedDuckburgGuest={selectedDuckburgGuest}
-          onSelectDuckburgGuest={onSelectDuckburgGuest}
-          travelers={travelers}
-          onApplyMexicoHotelToBooking={onApplyMexicoHotelToBooking}
-        />
+        {/* Collapsible 1942 El Grupo Archive, Wildlife, Cuisine & CDMX Tax/Customs Calculator */}
+        <div className="mt-8 border-[1.5px] border-[#1B2B20] bg-[#EFE9DB]">
+          <button
+            type="button"
+            aria-expanded={showExplorerArchive}
+            onClick={() => setShowExplorerArchive((prev) => !prev)}
+            className="w-full px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 text-left hover:bg-[#FAF7F0] transition-colors cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#1B2B20]">
+              <Landmark className="w-4 h-4 text-[#B84724] shrink-0" aria-hidden="true" />
+              1942 El Grupo Archive, Mexican Wildlife &amp; Food + CDMX Hotel Tax Calculator
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase text-[#164E36]">
+              {showExplorerArchive ? 'Collapse Archive & Taxes' : 'Expand Archive & Taxes'}
+              {showExplorerArchive ? (
+                <ChevronUp className="w-4 h-4" aria-hidden="true" />
+              ) : (
+                <ChevronDown className="w-4 h-4" aria-hidden="true" />
+              )}
+            </span>
+          </button>
+
+          {showExplorerArchive && (
+            <div className="border-t-[1.5px] border-[#1B2B20] bg-white px-4 sm:px-6 pb-8">
+              <MexicoExplorerSubsections
+                mexicoCurrency={mexicoCurrency}
+                selectedMexicoHotelId={selectedMexicoHotelId}
+                onSelectMexicoHotel={onSelectMexicoHotel}
+                mexicoHotelNights={mexicoHotelNights}
+                onMexicoHotelNightsChange={onMexicoHotelNightsChange}
+                mexicoPaymentMethodId={mexicoPaymentMethodId}
+                onSelectMexicoPaymentMethod={onSelectMexicoPaymentMethod}
+                selectedDuckburgGuest={selectedDuckburgGuest}
+                onSelectDuckburgGuest={onSelectDuckburgGuest}
+                travelers={travelers}
+                onApplyMexicoHotelToBooking={onApplyMexicoHotelToBooking}
+              />
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );
