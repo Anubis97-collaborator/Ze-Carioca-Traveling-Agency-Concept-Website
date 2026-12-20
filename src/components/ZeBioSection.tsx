@@ -1,15 +1,24 @@
 import { useState } from 'react';
 import {
+  Check,
   ChevronLeft,
   ChevronRight,
+  Compass,
   Crosshair,
   Film,
+  MapPin,
+  MessageSquare,
   Music,
   ShieldCheck,
+  UserPlus,
   Users,
 } from 'lucide-react';
 import {
   AGENCY_IMAGES,
+  EMPTY_PARTY_COUNTS,
+  MixedPartyCounts,
+  RioTourGuideId,
+  VILA_XURUPITA_BANNER,
   VILA_XURUPITA_CREW,
   ZE_CARIOCA_BIO,
   ZE_LIFESTYLE_SCENES,
@@ -21,14 +30,28 @@ import { ResilientImage } from './ResilientImage';
 interface ZeBioSectionProps {
   onPlanWithZe: () => void;
   onPlanWithXurupita?: () => void;
+  partyCounts?: MixedPartyCounts;
+  onAddCrewToParty?: (memberId: 'nestor' | 'pedrao') => void;
+  selectedTourGuide?: RioTourGuideId;
+  onSelectTourGuide?: (guideId: RioTourGuideId) => void;
 }
 
-export function ZeBioSection({ onPlanWithZe, onPlanWithXurupita }: ZeBioSectionProps) {
+export function ZeBioSection({
+  onPlanWithZe,
+  onPlanWithXurupita,
+  partyCounts = EMPTY_PARTY_COUNTS,
+  onAddCrewToParty,
+  selectedTourGuide = 'full-crew',
+  onSelectTourGuide,
+}: ZeBioSectionProps) {
   const [activeTabId, setActiveTabId] = useState<
     'origin' | 'style' | 'lifestyle' | 'family' | 'xurupita'
   >('origin');
   const [activeHotspotId, setActiveHotspotId] = useState<string>(ZE_WARDROBE_HOTSPOTS[0].id);
   const [activeSceneIndex, setActiveSceneIndex] = useState<number>(0);
+  const [activeCrewId, setActiveCrewId] = useState<'nestor' | 'pedrao'>('nestor');
+  const [activeStopIndex, setActiveStopIndex] = useState<number>(0);
+  const [activePromptIndex, setActivePromptIndex] = useState<number>(0);
 
   const activeTab =
     ZE_CARIOCA_BIO.tabs.find((tab) => tab.id === activeTabId) || ZE_CARIOCA_BIO.tabs[0];
@@ -37,6 +60,18 @@ export function ZeBioSection({ onPlanWithZe, onPlanWithXurupita }: ZeBioSectionP
     ZE_WARDROBE_HOTSPOTS.find((h) => h.id === activeHotspotId) || ZE_WARDROBE_HOTSPOTS[0];
 
   const activeScene = ZE_LIFESTYLE_SCENES[activeSceneIndex] || ZE_LIFESTYLE_SCENES[0];
+
+  const activeCrew =
+    VILA_XURUPITA_CREW.find((member) => member.id === activeCrewId) || VILA_XURUPITA_CREW[0];
+  const activeStop = activeCrew.guidedStops[activeStopIndex] || activeCrew.guidedStops[0];
+  const activePrompt =
+    activeCrew.dialoguePrompts[activePromptIndex] || activeCrew.dialoguePrompts[0];
+
+  const handleSelectCrew = (id: 'nestor' | 'pedrao') => {
+    setActiveCrewId(id);
+    setActiveStopIndex(0);
+    setActivePromptIndex(0);
+  };
 
   const handlePrevScene = () => {
     setActiveSceneIndex((idx) => (idx - 1 + ZE_LIFESTYLE_SCENES.length) % ZE_LIFESTYLE_SCENES.length);
@@ -381,82 +416,330 @@ export function ZeBioSection({ onPlanWithZe, onPlanWithXurupita }: ZeBioSectionP
           </div>
         </div>
 
-        {/* Vila Xurupita Operations Crew: Nestor & Pedrao */}
-        <div className="mt-8 border-[1.5px] border-[#1B2B20] bg-white">
-          <div className="bg-[#EFE9DB] px-4 sm:px-6 md:px-8 py-5 border-b-[1.5px] border-[#1B2B20] flex flex-wrap items-center justify-between gap-4">
-            <div className="max-w-2xl">
-              <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#B84724] mb-1">
-                Vila Xurupita Desk · Rio Operations Crew
-              </p>
-              <h3 className="font-display text-2xl md:text-3xl font-bold text-[#1B2B20] leading-tight">
-                Ze&rsquo;s Lifelong Neighbors &amp; Partners: Nestor &amp; Pedrao
-              </h3>
-              <p className="mt-1.5 text-sm text-[#1B2B20]/85 leading-relaxed">
-                Straight from the hillside lanes of Vila Xurupita in classic Brazilian Ze Carioca comics—Nestor keeps the ledgers balanced and tends goal for Vila Xurupita F.C., while Pedrao handles heavy Duckburg luggage and anchors Unidos de Vila Xurupita&rsquo;s samba drum line.
-              </p>
+        {/* Vila Xurupita Community & Interactive Tour Guide Desk: Nestor & Pedrao */}
+        <div id="vila-xurupita" className="mt-8 border-[1.5px] border-[#1B2B20] bg-white">
+          {/* Hillside Panorama Banner */}
+          <div className="relative aspect-[16/9] max-h-[340px] w-full overflow-hidden border-b-[1.5px] border-[#1B2B20] bg-[#EFE9DB]">
+            <ResilientImage
+              src={VILA_XURUPITA_BANNER.image}
+              alt={VILA_XURUPITA_BANNER.alt}
+              aspectClassName="aspect-[16/9]"
+              className="w-full h-full object-cover"
+              fallbackTitle="Vila Xurupita · Rio de Janeiro"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-4 sm:p-6 md:p-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="max-w-2xl">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-[#DDAA33] mb-1">
+                  Vila Xurupita Community Desk · Interactive Tour Guides
+                </p>
+                <h3 className="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-white leading-tight [text-wrap:balance]">
+                  Meet Nestor &amp; Pedrao in Ze&rsquo;s Rio Neighborhood
+                </h3>
+                <p className="mt-1.5 text-sm text-[#EFE9DB]/95 leading-relaxed">
+                  {VILA_XURUPITA_BANNER.caption}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                {onSelectTourGuide && (
+                  <button
+                    type="button"
+                    aria-pressed={selectedTourGuide === 'full-crew'}
+                    onClick={() => onSelectTourGuide('full-crew')}
+                    className={`inline-flex items-center gap-1.5 px-4 py-2.5 min-h-[42px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDAA33] ${
+                      selectedTourGuide === 'full-crew'
+                        ? 'bg-[#DDAA33] text-[#1B2B20]'
+                        : 'bg-[#FAF7F0] text-[#1B2B20] hover:bg-[#EFE9DB]'
+                    }`}
+                  >
+                    {selectedTourGuide === 'full-crew' && (
+                      <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                    )}
+                    {selectedTourGuide === 'full-crew'
+                      ? 'Full Trio Assigned'
+                      : 'Assign Full Trio'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={onPlanWithXurupita || onPlanWithZe}
+                  className="px-4 py-2.5 min-h-[42px] font-mono text-[11px] font-bold uppercase tracking-[0.06em] text-[#F8F5EE] bg-[#164E36] hover:bg-[#103A28] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#DDAA33]"
+                >
+                  Book Vila Xurupita Tour
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={onPlanWithXurupita || onPlanWithZe}
-              className="px-4 py-2.5 min-h-[42px] font-mono text-xs font-bold uppercase tracking-[0.08em] text-[#F8F5EE] bg-[#164E36] hover:bg-[#103A28] border-[1.5px] border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-[#164E36]"
-            >
-              Book Vila Xurupita Tour
-            </button>
           </div>
 
-          <div className="grid md:grid-cols-2 divide-y-[1.5px] md:divide-y-0 md:divide-x-[1.5px] divide-[#1B2B20]">
-            {VILA_XURUPITA_CREW.map((member) => (
-              <article
-                key={member.id}
-                className="p-4 sm:p-6 md:p-7 flex flex-col justify-between bg-[#FAF7F0]"
-              >
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#1B2B20]/20">
-                    <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#B84724] inline-flex items-center gap-1.5">
-                      {member.id === 'nestor' ? (
-                        <ShieldCheck className="w-3.5 h-3.5" aria-hidden="true" />
-                      ) : (
-                        <Music className="w-3.5 h-3.5" aria-hidden="true" />
-                      )}
-                      {member.speciesRole}
-                    </span>
-                    <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#164E36]">
-                      {member.partyRateLabel}
-                    </span>
+          {/* Interactive Dual Character Portrait Cards */}
+          <div className="grid md:grid-cols-2 divide-y-[1.5px] md:divide-y-0 md:divide-x-[1.5px] divide-[#1B2B20] border-b-[1.5px] border-[#1B2B20]">
+            {VILA_XURUPITA_CREW.map((member) => {
+              const isSelectedCard = activeCrewId === member.id;
+              const isAssignedGuide = selectedTourGuide === member.id;
+              const countInParty = partyCounts[member.id] || 0;
+
+              return (
+                <article
+                  key={member.id}
+                  onClick={() => handleSelectCrew(member.id)}
+                  className={`p-4 sm:p-6 md:p-7 flex flex-col justify-between transition-colors cursor-pointer ${
+                    isSelectedCard ? 'bg-[#EFE9DB]/70' : 'bg-[#FAF7F0] hover:bg-[#EFE9DB]/40'
+                  }`}
+                >
+                  <div>
+                    <div className="flex flex-col sm:flex-row gap-4 sm:gap-5 items-start">
+                      <div className="w-28 h-28 sm:w-32 sm:h-32 shrink-0 overflow-hidden border-[1.5px] border-[#1B2B20] bg-white p-1.5 flex items-center justify-center">
+                        <ResilientImage
+                          src={member.portrait}
+                          alt={member.portraitAlt}
+                          aspectClassName="aspect-[1/1]"
+                          objectFit="contain"
+                          className="w-full h-full object-center"
+                          fallbackTitle={member.name}
+                        />
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#B84724] inline-flex items-center gap-1.5">
+                          {member.id === 'nestor' ? (
+                            <ShieldCheck className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          ) : (
+                            <Music className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                          )}
+                          <span>{member.speciesRole}</span>
+                        </p>
+                        <h4 className="mt-1 font-display text-2xl md:text-3xl font-bold text-[#1B2B20] leading-tight">
+                          {member.name}
+                        </h4>
+                        <p className="mt-0.5 font-mono text-xs font-bold text-[#164E36]">
+                          {member.agencyTitle}
+                        </p>
+                        <p className="mt-2 font-mono text-[11px] text-[#425246]">
+                          {member.partyRateLabel}
+                        </p>
+                      </div>
+                    </div>
+
+                    <p className="mt-4 text-sm text-[#1B2B20]/85 leading-relaxed">
+                      {member.bio}
+                    </p>
+
+                    <dl className="mt-4 pt-4 border-t border-[#1B2B20]/15 space-y-2 text-xs">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <dt className="font-mono uppercase text-[#425246]">Club &amp; School</dt>
+                        <dd className="font-semibold text-[#1B2B20] text-right">
+                          {member.neighborhoodPost}
+                        </dd>
+                      </div>
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <dt className="font-mono uppercase text-[#425246]">Tour Duty</dt>
+                        <dd className="font-semibold text-[#1B2B20] text-right">
+                          {member.specialty}
+                        </dd>
+                      </div>
+                    </dl>
                   </div>
 
-                  <h4 className="mt-4 font-display text-2xl md:text-3xl font-bold text-[#1B2B20] leading-tight">
-                    {member.name}
+                  {/* Interactive Actions per Character */}
+                  <div
+                    className="mt-5 pt-4 border-t border-dashed border-[#1B2B20]/25 flex flex-wrap items-center gap-2.5"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => handleSelectCrew(member.id)}
+                      aria-pressed={isSelectedCard}
+                      className={`px-3 py-2 min-h-[40px] font-mono text-[11px] font-bold uppercase tracking-wider border border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164E36] ${
+                        isSelectedCard
+                          ? 'bg-[#1B2B20] text-white'
+                          : 'bg-white text-[#1B2B20] hover:bg-[#EFE9DB]'
+                      }`}
+                    >
+                      {isSelectedCard ? 'Exploring Guide' : `Explore ${member.name}`}
+                    </button>
+
+                    {onSelectTourGuide && (
+                      <button
+                        type="button"
+                        aria-pressed={isAssignedGuide}
+                        onClick={() => onSelectTourGuide(member.id)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] font-mono text-[11px] font-bold uppercase tracking-wider border border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B84724] ${
+                          isAssignedGuide
+                            ? 'bg-[#B84724] text-white'
+                            : 'bg-white text-[#1B2B20] hover:bg-[#EFE9DB]'
+                        }`}
+                      >
+                        <Compass className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        {isAssignedGuide ? 'Selected Guide' : 'Set as Guide'}
+                      </button>
+                    )}
+
+                    {onAddCrewToParty && (
+                      <button
+                        type="button"
+                        onClick={() => onAddCrewToParty(member.id)}
+                        className={`inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] font-mono text-[11px] font-bold uppercase tracking-wider border border-[#1B2B20] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164E36] ${
+                          countInParty > 0
+                            ? 'bg-[#164E36] text-white hover:bg-[#103A28]'
+                            : 'bg-[#DDAA33] text-[#1B2B20] hover:bg-[#E8BA4A]'
+                        }`}
+                      >
+                        <UserPlus className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                        {countInParty > 0
+                          ? `In Party (${countInParty}x) · +1`
+                          : `Add ${member.name} (-12%)`}
+                      </button>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+
+          {/* Interactive Guide Studio: Route Walk & Chat with Nestor / Pedrao */}
+          <div className="bg-[#164E36] text-[#F8F5EE] p-4 sm:p-6 md:p-8 grid lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            {/* Left: Interactive Guided Walk Stops */}
+            <div className="lg:col-span-7 space-y-4 min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/20">
+                <div>
+                  <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#DDAA33]">
+                    Interactive Neighborhood Walk · Led by {activeCrew.name}
+                  </p>
+                  <h4 className="font-display text-2xl font-bold text-white leading-tight">
+                    {activeCrew.name}&rsquo;s Vila Xurupita Route Stops
                   </h4>
-                  <p className="mt-1 font-mono text-xs font-bold text-[#164E36]">
-                    {member.agencyTitle}
-                  </p>
-
-                  <p className="mt-3 text-sm text-[#1B2B20]/85 leading-relaxed">
-                    {member.bio}
-                  </p>
-
-                  <dl className="mt-4 pt-4 border-t border-[#1B2B20]/15 space-y-2 text-xs">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <dt className="font-mono uppercase text-[#425246]">Club &amp; School</dt>
-                      <dd className="font-semibold text-[#1B2B20] text-right">
-                        {member.neighborhoodPost}
-                      </dd>
-                    </div>
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <dt className="font-mono uppercase text-[#425246]">Agency Duty</dt>
-                      <dd className="font-semibold text-[#1B2B20] text-right">
-                        {member.specialty}
-                      </dd>
-                    </div>
-                  </dl>
                 </div>
+                <div
+                  role="tablist"
+                  aria-label="Switch Vila Xurupita tour guide"
+                  className="inline-flex border border-white/30 bg-[#103A28]"
+                >
+                  {VILA_XURUPITA_CREW.map((member) => (
+                    <button
+                      key={member.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeCrewId === member.id}
+                      onClick={() => handleSelectCrew(member.id)}
+                      className={`px-3 py-1.5 min-h-[38px] font-mono text-[11px] font-bold uppercase tracking-wider transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        activeCrewId === member.id
+                          ? 'bg-[#DDAA33] text-[#1B2B20]'
+                          : 'text-[#F8F5EE] hover:bg-[#1B2B20]'
+                      }`}
+                    >
+                      {member.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-                <blockquote className="mt-5 pt-4 border-t border-dashed border-[#1B2B20]/25 text-xs italic text-[#1B2B20]/90 leading-relaxed">
-                  {member.quote}
+              <div
+                role="tablist"
+                aria-label={`${activeCrew.name} tour stops`}
+                className="grid sm:grid-cols-3 gap-2"
+              >
+                {activeCrew.guidedStops.map((stop, idx) => {
+                  const isActive = idx === activeStopIndex;
+                  return (
+                    <button
+                      key={stop.stopName}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => setActiveStopIndex(idx)}
+                      className={`px-3 py-2.5 min-h-[44px] text-left border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDAA33] ${
+                        isActive
+                          ? 'bg-[#DDAA33] text-[#1B2B20] border-[#1B2B20]'
+                          : 'bg-[#103A28] text-[#F8F5EE] border-white/25 hover:bg-[#1B2B20]'
+                      }`}
+                    >
+                      <span className="block font-mono text-[10px] font-bold uppercase tabular-nums">
+                        Stop 0{idx + 1} · {stop.time}
+                      </span>
+                      <span className="block text-xs font-semibold leading-snug mt-0.5 truncate">
+                        {stop.stopName}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="bg-[#103A28] border border-white/25 p-5 space-y-2.5">
+                <p className="font-mono text-[11px] font-bold text-[#DDAA33] inline-flex items-center gap-1.5 tabular-nums">
+                  <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>
+                    {activeStop.time} · Stop 0{activeStopIndex + 1} of{' '}
+                    {activeCrew.guidedStops.length}
+                  </span>
+                </p>
+                <h5 className="font-display text-xl md:text-2xl font-bold text-white leading-snug">
+                  {activeStop.stopName}
+                </h5>
+                <p className="text-sm text-[#F8F5EE]/95 leading-relaxed">
+                  {activeStop.description}
+                </p>
+                <p className="pt-3 border-t border-white/15 text-xs text-[#EFE9DB]">
+                  <strong className="font-semibold text-[#DDAA33]">
+                    {activeCrew.name}&rsquo;s guide tip:
+                  </strong>{' '}
+                  {activeStop.tip}
+                </p>
+              </div>
+            </div>
+
+            {/* Right: Interactive Ask Nestor / Pedrao Q&A */}
+            <div className="lg:col-span-5 space-y-4 min-w-0">
+              <div className="pb-3 border-b border-white/20">
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.12em] text-[#DDAA33] inline-flex items-center gap-1.5">
+                  <MessageSquare className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  Ask {activeCrew.name} Directly
+                </p>
+                <h4 className="font-display text-2xl font-bold text-white leading-tight mt-0.5">
+                  Neighborhood Q&amp;A
+                </h4>
+              </div>
+
+              <div className="space-y-2">
+                {activeCrew.dialoguePrompts.map((item, idx) => {
+                  const isActive = idx === activePromptIndex;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setActivePromptIndex(idx)}
+                      aria-pressed={isActive}
+                      className={`w-full text-left px-3.5 py-2.5 min-h-[44px] border text-xs font-medium leading-snug transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#DDAA33] ${
+                        isActive
+                          ? 'bg-[#FAF7F0] text-[#1B2B20] border-[#1B2B20] font-bold'
+                          : 'bg-[#103A28] text-[#F8F5EE] border-white/25 hover:bg-[#1B2B20]'
+                      }`}
+                    >
+                      {item.question}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="bg-[#FAF7F0] text-[#1B2B20] border-[1.5px] border-[#1B2B20] p-4 space-y-2">
+                <div className="flex items-center gap-3">
+                  <img
+                    src={activeCrew.portrait}
+                    alt={activeCrew.name}
+                    className="w-11 h-11 object-contain object-center border border-[#1B2B20] bg-white p-0.5 shrink-0"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#B84724]">
+                      {activeCrew.name} Replies
+                    </p>
+                    <p className="font-mono text-[10px] text-[#425246] truncate">
+                      {activeCrew.agencyTitle}
+                    </p>
+                  </div>
+                </div>
+                <blockquote className="text-sm italic text-[#1B2B20] leading-relaxed pt-1">
+                  {activePrompt.answer}
                 </blockquote>
-              </article>
-            ))}
+              </div>
+            </div>
           </div>
         </div>
 

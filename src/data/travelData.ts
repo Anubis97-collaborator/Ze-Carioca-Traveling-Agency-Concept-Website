@@ -303,6 +303,76 @@ export interface ZeProfileTab {
   details: { label: string; value: string }[];
 }
 
+export type RioTourGuideId = 'ze' | 'nestor' | 'pedrao' | 'full-crew';
+
+export interface TourGuideOption {
+  id: RioTourGuideId;
+  label: string;
+  shortLabel: string;
+  roleTitle: string;
+  specialty: string;
+  timelineNote: string;
+  portrait?: string;
+}
+
+export const VILA_XURUPITA_BANNER = {
+  image: '/src/assets/images/vila_xurupita_hillside_1797740976554.jpg',
+  alt: 'Vintage 1940s painted panorama of Vila Xurupita hillside neighborhood in Rio de Janeiro with a pink-and-white football pitch, lantern-lit samba courtyard, and Sugarloaf Mountain overlooking Guanabara Bay',
+  caption: 'Vila Xurupita · Hillside steps, pink-and-white football pitch & Unidos de Vila Xurupita courtyard',
+} as const;
+
+export const TOUR_GUIDE_OPTIONS: TourGuideOption[] = [
+  {
+    id: 'ze',
+    label: 'Ze Carioca',
+    shortLabel: 'Ze Carioca',
+    roleTitle: 'Founder & Samba Concierge',
+    specialty: 'Copacabana promenade, Lapa arches & classic cafezinho charm',
+    timelineNote: 'Hosted personally by Ze Carioca with straw boater & umbrella-cane.',
+    portrait: '/assets/aistudio/image_c42046c3.png',
+  },
+  {
+    id: 'nestor',
+    label: 'Nestor',
+    shortLabel: 'Nestor',
+    roleTitle: 'Ledger Chief & Matchday Guide',
+    specialty: 'Balanced receipts, rail schedules & Vila Xurupita F.C. field tours',
+    timelineNote: 'Guided by Nestor — all tickets double-checked plus Vila Xurupita F.C. sideline pass.',
+    portrait: '/assets/aistudio/image_ddc9884e.png',
+  },
+  {
+    id: 'pedrao',
+    label: 'Pedrao',
+    shortLabel: 'Pedrao',
+    roleTitle: 'Portage & Samba School Lead',
+    specialty: 'Heavy Duckburg luggage handling & Unidos de Vila Xurupita surdo rehearsals',
+    timelineNote: 'Guided by Pedrao — steamer trunk portage included & front-row samba courtyard seat.',
+    portrait: '/assets/aistudio/image_510e3c97.png',
+  },
+  {
+    id: 'full-crew',
+    label: 'Full Xurupita Trio',
+    shortLabel: 'Ze, Nestor & Pedrao',
+    roleTitle: 'Complete Rio Operations Crew',
+    specialty: 'Ze charms, Nestor keeps ledgers exact & Pedrao carries trunks to the samba drum',
+    timelineNote: 'Escorted by the full trio: Ze Carioca, Nestor & Pedrao from Galeao to Vila Xurupita.',
+    portrait: '/src/assets/images/vila_xurupita_hillside_1797740976554.jpg',
+  },
+];
+
+export interface XurupitaGuidedStop {
+  time: string;
+  stopName: string;
+  description: string;
+  tip: string;
+}
+
+export interface XurupitaDialoguePrompt {
+  id: string;
+  question: string;
+  answer: string;
+}
+
 export interface XurupitaCrewMember {
   id: 'nestor' | 'pedrao';
   name: string;
@@ -313,6 +383,10 @@ export interface XurupitaCrewMember {
   bio: string;
   quote: string;
   partyRateLabel: string;
+  portrait: string;
+  portraitAlt: string;
+  guidedStops: XurupitaGuidedStop[];
+  dialoguePrompts: XurupitaDialoguePrompt[];
 }
 
 export const VILA_XURUPITA_CREW: XurupitaCrewMember[] = [
@@ -326,7 +400,53 @@ export const VILA_XURUPITA_CREW: XurupitaCrewMember[] = [
     bio: 'In classic Brazilian Ze Carioca comics, level-headed Nestor is Jose’s lifelong confidant from Vila Xurupita. While Ze improvises charm on the Copacabana boardwalk, Nestor quietly tracks flight manifests, keeps Duckburg tabs straight, and tends goal for the neighborhood’s beloved pink-and-white football club.',
     quote:
       '"Ze promises zero stress—which mostly means I double-check the train tickets before we head to the Unidos de Vila Xurupita rehearsal!"',
-    partyRateLabel: '-12% Vila Xurupita Neighbor Courtesy · Bird Tariffs Waived',
+    partyRateLabel: '-12% Neighbor Courtesy · Bird Tariffs Waived',
+    portrait: '/assets/aistudio/image_ddc9884e.png',
+    portraitAlt:
+      'Classic Brazilian comic illustration of Nestor, a smiling black vulture in a yellow-and-green brimmed hat, red striped sweater, blue pants, and white gloves',
+    guidedStops: [
+      {
+        time: '09:00',
+        stopName: 'Vila Xurupita Corner Café Ledger Desk',
+        description:
+          'Start with hot cafezinho while Nestor reconciles boarding passes, stamps your passport ledger, and quietly hides Ze’s old unpaid coffee slips.',
+        tip: 'Bring small bills—Nestor refuses to accept Uncle Scrooge’s lucky dime as valid tender.',
+      },
+      {
+        time: '13:30',
+        stopName: 'Estadio Vila Xurupita F.C. (Pink & White Pitch)',
+        description:
+          'Walk onto the beloved neighborhood clay pitch where Nestor doubles as club president and starting goalkeeper.',
+        tip: 'Sit in the shaded timber bleachers for prime views of Guanabara Bay behind the crossbar.',
+      },
+      {
+        time: '17:00',
+        stopName: 'Cobblestone Rail Overlook & Dispatch Gate',
+        description:
+          'Check evening samba rehearsal times and pickup transfers down to Copacabana Palace or Lapa Arches without missing a single tram.',
+        tip: 'Nestor guarantees punctual departures—even if Ze tries to linger for one more chorus.',
+      },
+    ],
+    dialoguePrompts: [
+      {
+        id: 'nestor-tabs',
+        question: 'How do you keep Ze’s agency finances honest?',
+        answer:
+          '"With two notebooks, a sharp pencil, and locking the petty cash tin whenever Donald promises to pay next Tuesday. Every guest receipt prints exact to the centavo!"',
+      },
+      {
+        id: 'nestor-fc',
+        question: 'Can Duckburg guests join Vila Xurupita F.C.?',
+        answer:
+          '"Any traveler can warm up on the pink-and-white squad—as long as Donald promises not to argue with the referee and Scrooge buys his own boots."',
+      },
+      {
+        id: 'nestor-discount',
+        question: 'Why do I get a -12% neighbor rate?',
+        answer:
+          '"When you bring neighbors from Vila Xurupita into your booking party, Ze waives every bird tariff automatically. Family and hillside friends always ride fair."',
+      },
+    ],
   },
   {
     id: 'pedrao',
@@ -338,7 +458,53 @@ export const VILA_XURUPITA_CREW: XurupitaCrewMember[] = [
     bio: 'Big-hearted, broad-shouldered Pedrao is the muscle and warmth of Vila Xurupita. Always ready to jump into Ze’s newest venture—from carrying steamer trunks off LATAM Brasil flights to anchoring the deep surdo bass beat at Unidos de Vila Xurupita—Pedrao ensures every guest feels like family.',
     quote:
       '"Hand me those Duckburg suitcases, amigo—two steps up the hill and the churrasquinho and surdo drums are waiting!"',
-    partyRateLabel: '-12% Vila Xurupita Crew Rate · Heavy Portage Included',
+    partyRateLabel: '-12% Crew Rate · Heavy Portage Included',
+    portrait: '/assets/aistudio/image_510e3c97.png',
+    portraitAlt:
+      'Classic Brazilian comic illustration of Pedrao, a friendly sturdy brown character wearing a black-and-white striped shirt, blue pants, and red shoes while reaching into a tan satchel',
+    guidedStops: [
+      {
+        time: '10:30',
+        stopName: 'Galeao Luggage Hand-Off & Hillside Steps',
+        description:
+          'Pedrao scoops up every steamer trunk—even Uncle Scrooge’s brass-bound crates—so guests climb the pastel staircase hands-free.',
+        tip: 'Wear comfortable walking sandals; Pedrao points out every sea-breeze photo ledge along the way.',
+      },
+      {
+        time: '16:00',
+        stopName: 'Unidos de Vila Xurupita Samba Courtyard',
+        description:
+          'Step beneath glowing string lanterns for a hands-on surdo bass drum lesson anchored by Pedrao and neighborhood cavaquinho players.',
+        tip: 'Keep the steady heartbeat on beat two—Pedrao will cheer you straight into the parade line.',
+      },
+      {
+        time: '19:30',
+        stopName: 'Rooftop Churrasquinho & Bay Sunset',
+        description:
+          'Finish the evening sharing grilled skewers, chilled guaraná, and classic stories of Pedrao’s comic-book superhero escapades overlooking Sugarloaf.',
+        tip: 'Save room for toasted farofa—Pedrao insists nobody leaves Vila Xurupita hungry.',
+      },
+    ],
+    dialoguePrompts: [
+      {
+        id: 'pedrao-bags',
+        question: 'Can you carry all of Uncle Scrooge’s trunks?',
+        answer:
+          '"Ha! Four steamer trunks, two hatboxes, and a wooden tuba? That is my morning warm-up before climbing Vila Xurupita’s stairs!"',
+      },
+      {
+        id: 'pedrao-samba',
+        question: 'What drum should beginners try first?',
+        answer:
+          '"Start on the big surdo with me! One soft beat, one proud beat—boom-CHING, boom-CHING. Five minutes later you will dance like Ze himself."',
+      },
+      {
+        id: 'pedrao-hero',
+        question: 'Is it true you once became a neighborhood superhero?',
+        answer:
+          '"Only when someone forgets to invite Vila Xurupita to the weekend block party! Otherwise, keeping guests smiling is superpower enough."',
+      },
+    ],
   },
 ];
 

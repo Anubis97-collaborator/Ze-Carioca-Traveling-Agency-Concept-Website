@@ -58,6 +58,7 @@ export interface PrintableBoardingReceipt {
   mexicoBirdFeeCount: number;
   waivedGuestsCount: number;
   paymentLabel: string | null;
+  tourGuideLabel: string;
   notes: string;
   totalFormatted: string;
   scheduleSteps: TripScheduleStep[];
@@ -217,6 +218,9 @@ export function BoardingPassTicket({
                     {receipt.hotelName} · {receipt.hotelNights}N ({receipt.paymentLabel})
                   </p>
                 )}
+                <p className="mt-0.5 font-mono text-[10px] text-[#425246]">
+                  Lead Guide: <strong className="text-[#1B2B20]">{receipt.tourGuideLabel}</strong>
+                </p>
               </div>
 
               <div>

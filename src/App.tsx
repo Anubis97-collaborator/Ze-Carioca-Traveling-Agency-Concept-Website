@@ -27,7 +27,9 @@ import {
   PaymentMethodId,
   RIO_HOTELS_1940S,
   RIO_PACKAGES,
+  RioTourGuideId,
   TESTIMONIALS,
+  TOUR_GUIDE_OPTIONS,
   YUCATAN_ACTIVITIES,
   YUCATAN_LODGES,
 } from './data/travelData';
@@ -85,6 +87,8 @@ export default function App() {
     donald: 1,
     daisy: 1,
   }));
+  const [selectedTourGuide, setSelectedTourGuide] =
+    useState<RioTourGuideId>('full-crew');
   const [travelers, setTravelers] = useState<number>(2);
   const [selectedMexicoFlightId, setSelectedMexicoFlightId] =
     useState<MexicoFlightId>('flight-mex');
@@ -352,6 +356,15 @@ export default function App() {
     setSelectedDuckburgGuest(primaryProfile);
   };
 
+  const handleAddCrewToParty = (memberId: 'nestor' | 'pedrao') => {
+    const total = Object.values(partyCounts).reduce((sum, count) => sum + count, 0);
+    if (total >= 12) return;
+    handlePartyCountsChange({
+      ...partyCounts,
+      [memberId]: (partyCounts[memberId] || 0) + 1,
+    });
+  };
+
   const formatPrice = (usd: number, brl: number) =>
     currency === 'USD'
       ? `$${usd.toLocaleString('en-US')}`
@@ -407,6 +420,17 @@ export default function App() {
       activePkg
         ? `RIO HOTEL: ${activeHotel.name} (${hotelNights} nights)`
         : '',
+      `RIO TOUR GUIDE: ${
+        (
+          TOUR_GUIDE_OPTIONS.find((g) => g.id === selectedTourGuide) ||
+          TOUR_GUIDE_OPTIONS[0]
+        ).shortLabel
+      } — ${
+        (
+          TOUR_GUIDE_OPTIONS.find((g) => g.id === selectedTourGuide) ||
+          TOUR_GUIDE_OPTIONS[0]
+        ).roleTitle
+      }`,
       activeMexico
         ? `MEXICO LEG: [${activeMexico.wingLabel}] ${activeMexico.title} (${activeMexico.durationDays}d)`
         : 'MEXICO LEG: Not added',
@@ -467,6 +491,7 @@ export default function App() {
     selectedMexicoHotelId,
     selectedMexicoId,
     selectedPackageId,
+    selectedTourGuide,
     selectedYucatanActivityIds,
     selectedYucatanLodgeId,
     travelers,
@@ -1044,6 +1069,10 @@ export default function App() {
         <ZeBioSection
           onPlanWithZe={() => scrollToBooking()}
           onPlanWithXurupita={() => scrollToBooking('vila-xurupita-crew')}
+          partyCounts={partyCounts}
+          onAddCrewToParty={handleAddCrewToParty}
+          selectedTourGuide={selectedTourGuide}
+          onSelectTourGuide={setSelectedTourGuide}
         />
 
         {/* Section 3: 1940s Historic Hotels & Payment Desk */}
@@ -1281,6 +1310,8 @@ export default function App() {
           onSelectMexico={setSelectedMexicoId}
           partyCounts={partyCounts}
           onPartyCountsChange={handlePartyCountsChange}
+          selectedTourGuide={selectedTourGuide}
+          onSelectTourGuide={setSelectedTourGuide}
           selectedYucatanLodgeId={selectedYucatanLodgeId}
           onSelectYucatanLodge={setSelectedYucatanLodgeId}
           yucatanNights={yucatanNights}

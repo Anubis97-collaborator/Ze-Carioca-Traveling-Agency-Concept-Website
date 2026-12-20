@@ -40,6 +40,9 @@ import {
   RIO_HOTELS_1940S,
   RIO_PACKAGES,
   RioPackage,
+  RioTourGuideId,
+  TOUR_GUIDE_OPTIONS,
+  VILA_XURUPITA_CREW,
   YUCATAN_ACTIVITIES,
   YUCATAN_LODGES,
 } from '../data/travelData';
@@ -59,6 +62,8 @@ interface BookingSectionProps {
   onSelectPaymentMethod: (id: PaymentMethodId) => void;
   selectedMexicoId: string;
   onSelectMexico: (id: string) => void;
+  selectedTourGuide: RioTourGuideId;
+  onSelectTourGuide: (id: RioTourGuideId) => void;
   partyCounts: MixedPartyCounts;
   onPartyCountsChange: (next: MixedPartyCounts) => void;
   selectedYucatanLodgeId: string;
@@ -99,6 +104,7 @@ function buildTripSchedule(params: {
   activePackage: RioPackage | null;
   hotelName: string;
   hotelNights: number;
+  tourGuideNote: string;
   activeMexico: MexicoDestination | null;
   isYucatanWing: boolean;
   mexicoFlightLabel: string | null;
@@ -111,6 +117,7 @@ function buildTripSchedule(params: {
     activePackage,
     hotelName,
     hotelNights,
+    tourGuideNote,
     activeMexico,
     isYucatanWing,
     mexicoFlightLabel,
@@ -154,13 +161,15 @@ function buildTripSchedule(params: {
             ? 'Copacabana & Vila Xurupita Hillside'
             : 'Copacabana, Lapa & Tijuca',
       title: activePackage.title,
-      detail: isBahiaRail
-        ? `1944 vintage coastal rail journey + Pelourinho samba-de-roda (${hotelNights}N Rio stay base).`
-        : isAmazon
-          ? `Primary Amazon riverboat expedition & nocturnal canopy listening (${hotelNights}N Rio stay base).`
-          : isVilaXurupita
-            ? `Unidos de Vila Xurupita samba percussion with Pedrao, Vila Xurupita F.C. matchday with Nestor & ${hotelNights}N Rio stay.`
-            : `${hotelNights} nights at ${hotelName} with Sugarloaf sunrise & Aquarela Samba evenings.`,
+      detail: `${
+        isBahiaRail
+          ? `1944 vintage coastal rail journey + Pelourinho samba-de-roda (${hotelNights}N Rio stay base).`
+          : isAmazon
+            ? `Primary Amazon riverboat expedition & nocturnal canopy listening (${hotelNights}N Rio stay base).`
+            : isVilaXurupita
+              ? `Unidos de Vila Xurupita samba percussion with Pedrao, Vila Xurupita F.C. matchday with Nestor & ${hotelNights}N Rio stay.`
+              : `${hotelNights} nights at ${hotelName} with Sugarloaf sunrise & Aquarela Samba evenings.`
+      } ${tourGuideNote}`,
       transportMode: isBahiaRail
         ? '1944 Heritage Passenger Rail'
         : isAmazon
@@ -237,6 +246,8 @@ export function BookingSection({
   onSelectPaymentMethod,
   selectedMexicoId,
   onSelectMexico,
+  selectedTourGuide,
+  onSelectTourGuide,
   partyCounts,
   onPartyCountsChange,
   selectedYucatanLodgeId,
@@ -289,6 +300,8 @@ export function BookingSection({
     RIO_HOTELS_1940S.find((h) => h.id === selectedHotelId) || RIO_HOTELS_1940S[0];
   const activePayment =
     PAYMENT_METHODS.find((m) => m.id === paymentMethodId) || PAYMENT_METHODS[0];
+  const activeTourGuide =
+    TOUR_GUIDE_OPTIONS.find((g) => g.id === selectedTourGuide) || TOUR_GUIDE_OPTIONS[3];
 
   const activeMexico =
     MEXICO_DESTINATIONS.find((dest) => dest.id === selectedMexicoId) || null;
@@ -443,6 +456,7 @@ export function BookingSection({
         activePackage,
         hotelName: activeHotel.name,
         hotelNights,
+        tourGuideNote: activeTourGuide.timelineNote,
         activeMexico,
         isYucatanWing: Boolean(isYucatanWing),
         mexicoFlightLabel: activeMexicoFlight
@@ -457,6 +471,7 @@ export function BookingSection({
       activePackage,
       activeHotel.name,
       hotelNights,
+      activeTourGuide.timelineNote,
       activeMexico,
       isYucatanWing,
       activeMexicoFlight,
@@ -588,6 +603,7 @@ export function BookingSection({
         activeMexico && mixedSummary.nonWaivedGuests > 0 ? activeBirdFees.length : 0,
       waivedGuestsCount: mixedSummary.waivedGuests,
       paymentLabel: activePackage ? activePayment.shortLabel : null,
+      tourGuideLabel: `${activeTourGuide.shortLabel} (${activeTourGuide.roleTitle})`,
       notes,
       totalFormatted: formatMoney(totalEstimate),
       scheduleSteps,
@@ -602,6 +618,7 @@ export function BookingSection({
       'ZE CARIOCA TRAVELING AGENCY — OFFICIAL 1940s BOARDING PASS & MANIFEST',
       `Reference: ${receipt.reference} (Issued ${receipt.issuedAtLabel})`,
       `Lead Traveler: ${receipt.travelerName} (${receipt.email})`,
+      `Assigned Rio / Vila Xurupita Tour Guide: ${receipt.tourGuideLabel}`,
       `Travel Dates: ${receipt.departureDate} -> ${receipt.returnDate} (${receipt.totalDays} Days)`,
       `Party Roster (${receipt.travelers} Guest(s)): ${receipt.rosterSummaryText}`,
       '--------------------------------------------------',
@@ -852,13 +869,73 @@ export function BookingSection({
                   </div>
                 )}
 
+                {/* Lead Rio / Vila Xurupita Tour Guide Selector */}
+                <div className="border-[1.5px] border-[#1B2B20] bg-[#FAF7F0] p-3.5 sm:p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] inline-flex items-center gap-1.5">
+                      <Compass className="w-3.5 h-3.5 text-[#B84724] shrink-0" aria-hidden="true" />
+                      Rio &amp; Vila Xurupita Lead Tour Guide
+                    </span>
+                    <span className="font-mono text-[11px] font-bold text-[#164E36]">
+                      {activeTourGuide.shortLabel}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                    {TOUR_GUIDE_OPTIONS.map((guide) => {
+                      const isActive = guide.id === selectedTourGuide;
+                      return (
+                        <button
+                          key={guide.id}
+                          type="button"
+                          aria-pressed={isActive}
+                          onClick={() => onSelectTourGuide(guide.id)}
+                          className={`p-2 min-h-[48px] border text-left transition-colors flex items-center gap-2.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#164E36] ${
+                            isActive
+                              ? 'bg-[#164E36] text-white border-[#1B2B20]'
+                              : 'bg-white text-[#1B2B20] border-[#1B2B20]/40 hover:bg-[#EFE9DB]'
+                          }`}
+                        >
+                          {guide.portrait && (
+                            <img
+                              src={guide.portrait}
+                              alt={guide.label}
+                              className={`w-10 h-10 border border-[#1B2B20] bg-white shrink-0 ${
+                                guide.id === 'full-crew'
+                                  ? 'object-cover'
+                                  : 'object-contain object-center p-0.5'
+                              }`}
+                            />
+                          )}
+                          <div className="min-w-0">
+                            <span className="block font-mono text-[10px] font-bold uppercase leading-tight truncate">
+                              {guide.label}
+                            </span>
+                            <span
+                              className={`block text-[10px] leading-tight truncate mt-0.5 ${
+                                isActive ? 'text-[#DDAA33]' : 'text-[#425246]'
+                              }`}
+                            >
+                              {guide.id === 'full-crew' ? 'Ze + Nestor + Pedrao' : guide.roleTitle}
+                            </span>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <p className="text-xs text-[#425246] leading-snug">
+                    {activeTourGuide.specialty}
+                  </p>
+                </div>
+
                 {/* Mixed Duckburg Character Party Builder */}
                 <div className="border-[1.5px] border-[#1B2B20] bg-[#FAF7F0]">
                   <div className="px-4 py-3 bg-[#EFE9DB] border-b border-[#1B2B20]/25 flex flex-wrap items-center justify-between gap-2">
                     <div className="min-w-0">
                       <p className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] flex items-center gap-1.5">
                         <Users className="w-3.5 h-3.5 text-[#B84724] shrink-0" aria-hidden="true" />
-                        Mixed Duckburg Character Party Builder ({effectivePartySize}/12 Guests)
+                        Mixed Duckburg &amp; Vila Xurupita Party Builder ({effectivePartySize}/12 Guests)
                       </p>
                       <p className="font-mono text-[11px] text-[#164E36] font-bold truncate mt-0.5">
                         {mixedSummary.rosterSummaryText}
@@ -931,6 +1008,10 @@ export function BookingSection({
                         const isGouge = rule.zeMarkupRate > 0;
                         const canDecrement = count > 0 && effectivePartySize > 1;
                         const canIncrement = effectivePartySize < 12;
+                        const xurupitaMember =
+                          rule.id === 'nestor' || rule.id === 'pedrao'
+                            ? VILA_XURUPITA_CREW.find((m) => m.id === rule.id)
+                            : null;
 
                         return (
                           <div
@@ -943,21 +1024,29 @@ export function BookingSection({
                                 : 'bg-white/75 border-[#1B2B20]/25'
                             }`}
                           >
-                            <div className="min-w-0">
-                              <p className="font-display text-base font-bold text-[#1B2B20] leading-tight truncate">
-                                {rule.name}
-                              </p>
-                              <p
-                                className={`font-mono text-[10px] font-bold leading-snug ${
-                                  isDiscount
-                                    ? 'text-[#164E36]'
-                                    : isGouge
-                                      ? 'text-[#B84724]'
-                                      : 'text-[#425246]'
-                                }`}
-                              >
-                                {rule.badgeLabel}
-                              </p>
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              {xurupitaMember && (
+                                <img
+                                  src={xurupitaMember.portrait}
+                                  alt={xurupitaMember.name}
+                                  className="w-11 h-11 object-contain object-center border border-[#1B2B20] bg-white p-0.5 shrink-0"
+                                />
+                              )}
+                              <div className="min-w-0">
+                                <p className="font-display text-base font-bold text-[#1B2B20] leading-tight truncate">
+                                  {rule.name}
+                                </p>
+                                <p
+                                  className={`font-mono text-[10px] font-bold leading-snug ${
+                                    isDiscount
+                                      ? 'text-[#164E36]'
+                                      : isGouge
+                                        ? 'text-[#B84724]'
+                                        : 'text-[#425246]'
+                                  }`}
+                                >
+                                  {rule.badgeLabel}
+                                </p>
                               {count > 0 && activeLine && (
                                 <p className="font-mono text-[10px] text-[#1B2B20]/80 mt-0.5 tabular-nums">
                                   Net tier impact:{' '}
@@ -978,6 +1067,7 @@ export function BookingSection({
                                   </strong>
                                 </p>
                               )}
+                              </div>
                             </div>
 
                             <div className="flex items-center gap-1 shrink-0">
@@ -1329,6 +1419,16 @@ export function BookingSection({
             ) : (
               <>
                 <div className="py-5 space-y-3.5 border-b border-white/20 text-sm">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="text-[#D7E6DB] inline-flex items-center gap-1.5 shrink-0">
+                      <Compass className="w-4 h-4 text-[#DDAA33]" aria-hidden="true" />
+                      Rio Tour Guide
+                    </span>
+                    <span className="text-[#F8F5EE] font-medium text-right min-w-0 break-words">
+                      {activeTourGuide.shortLabel}
+                    </span>
+                  </div>
+
                   {activePackage ? (
                     <>
                       <div className="flex items-start justify-between gap-3">
