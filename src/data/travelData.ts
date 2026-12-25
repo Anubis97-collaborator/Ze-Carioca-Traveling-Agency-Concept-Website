@@ -2472,6 +2472,174 @@ export const MEXICO_AIRLINE_ROUTES: MexicoAirlineRoute[] = [
   },
 ];
 
+export type RochaVazBusinessId =
+  | 'anacozeca'
+  | 'banco-rocha-vaz'
+  | 'iate-clube'
+  | 'construtora-mansao'
+  | 'fazendas-cafe'
+  | 'joalheria-galerias'
+  | 'imprensa-tele-vaz';
+
+export interface RochaVazBusiness {
+  id: RochaVazBusinessId;
+  name: string;
+  shortLabel: string;
+  sector: string;
+  comicSource: string;
+  summary: string;
+  agencyPerkTitle: string;
+  agencyPerkDetail: string;
+  addonUsd: number;
+  zeWarningNote: string;
+}
+
+export const ROCHA_VAZ_IMAGES = {
+  formalCutout: '/assets/aistudio/image_b327cdf8.png',
+  parlorStern: '/assets/aistudio/image_de0be204.png',
+  miniposterGroup: '/assets/aistudio/image_0ba6fd7b.png',
+} as const;
+
+export const ROCHA_VAZ_ASSOCIATE_PROFILE = {
+  fullName: 'Senhor Rocha Vaz',
+  aliases: 'Toucão Milionário · Secret Chief of ANACOZECA',
+  roleTitle: 'Senior Business Associate & Capital Patron (Rio & São Paulo)',
+  familyRelation: 'Father of Rosinha (Maria Vaz) · Stern Future Father-in-Law to Zé Carioca',
+  estateAddress: 'Alto Rio Estate (bordering Vila Xurupita), Rio de Janeiro',
+  summary:
+    'In classic Brazilian Zé Carioca comics from Editora Abril, millionaire tycoon Senhor Rocha Vaz is the towering pillar of Rio high society—and the ever-suspicious father of Rosinha Vaz. While Rocha Vaz constantly tries to protect his fortune from Zé’s café tabs and borrow-schemes (with the help of butler Alberto and fierce guard dog Átila), his vast corporate empire quietly underwrites the agency’s cash-settlement standards, Guanabara yacht charters, and gourmet coffee lounges.',
+  householdAllies: [
+    {
+      name: 'Rosinha (Maria Vaz)',
+      role: 'Daughter & Society Heir',
+      note: 'Zé Carioca’s charming girlfriend and broadcast correspondent who keeps peace between Vila Xurupita and the mansion.',
+    },
+    {
+      name: 'Átila',
+      role: 'Estate Guard Dog',
+      note: 'Famous fierce hound trained to chase Zé off the lawn—VIP agency vouchers grant automatic Átila-Cleared gate passage.',
+    },
+    {
+      name: 'Alberto',
+      role: 'Chief Mansion Butler',
+      note: 'Impeccable majordomo who announces arrivals, guards the silver ledger, and serves Rocha Vaz’s private estate roast.',
+    },
+    {
+      name: 'Granolino da Rocha Vaz & Zé Galo',
+      role: 'São Paulo Twin & Society Rival',
+      note: 'Twin brother Granolino handles Paulista capital ties, while suited rival Zé Galo competes for Rosinha’s gala invitations.',
+    },
+  ],
+} as const;
+
+export const ROCHA_VAZ_BUSINESSES: RochaVazBusiness[] = [
+  {
+    id: 'anacozeca',
+    name: 'ANACOZECA Credit & Debt Bureau',
+    shortLabel: 'ANACOZECA Seal',
+    sector: 'Collections & Cash Clearinghouse',
+    comicSource: 'Zé Carioca #1760 ("O Chefe da ANACOZECA!", 1985 · Gérson L. Teixeira & Ivan Saidenberg)',
+    summary:
+      'Associação Nacional dos Cobradores do Zé Carioca—the infamous creditors guild whose masked mastermind was unmasked as Senhor Rocha Vaz himself, keeping tabs on every unpaid cafezinho and tailors slip in Rio.',
+    agencyPerkTitle: 'ANACOZECA "Quitação Total" Zero-IOU Clearance Stamp',
+    agencyPerkDetail:
+      'Certifies your booking is paid in hard currency—protecting your party from surprise collectors at Copacabana boardwalk cafés.',
+    addonUsd: 0,
+    zeWarningNote:
+      'Ze whispers: "If Uncle Scrooge tries paying with a single 1910 dime, ANACOZECA locks the lobby revolving doors!"',
+  },
+  {
+    id: 'banco-rocha-vaz',
+    name: 'Banco & Cofres Rocha Vaz S.A.',
+    shortLabel: 'Banco Rocha Vaz',
+    sector: 'Private Banking & Currency Vaults',
+    comicSource: 'Editora Abril High-Society Comic Runs · Rio & São Paulo Vault Plots',
+    summary:
+      'Rocha Vaz’s armored banking syndicate and private gold vaults linking Rio’s Avenida Rio Branco with twin brother Granolino’s São Paulo industrial ledgers.',
+    agencyPerkTitle: 'Locked USD/BRL Treasury Rate & Cash-Vault Escort',
+    agencyPerkDetail:
+      'Locks our fixed USD-to-BRL conversion across hotel and rail transfers with zero middleman wire markups.',
+    addonUsd: 0,
+    zeWarningNote:
+      'Senhor Rocha Vaz insists Nestor audits every bank slip twice before coffee is poured.',
+  },
+  {
+    id: 'iate-clube',
+    name: 'Iate Clube & Frota Náutica Rocha Vaz',
+    shortLabel: 'Guanabara Yacht Club',
+    sector: 'Private Yachts & Harbor Galas',
+    comicSource: 'Zé Carioca #2039 ("Ano-Novo a Bordo" · Arthur Faria Jr. & Gustavo Machado)',
+    summary:
+      'His prized white-hulled Guanabara Bay motor yacht and private Urca pier dock—setting for Rio’s most exclusive New Year’s Eve parties where Zé and rival Zé Galo always try to crash the guest list.',
+    agencyPerkTitle: 'Guanabara Sunset Yacht & Sugarloaf Harbor Charter',
+    agencyPerkDetail:
+      'Adds a private 3-hour evening deck cruise past Urca, Ilha Fiscal, and Sugarloaf Mountain with chilled guaraná service.',
+    addonUsd: 140,
+    zeWarningNote:
+      'Keep Donald away from the anchor winch and Pedrao’s surdo drums safely on the aft deck!',
+  },
+  {
+    id: 'construtora-mansao',
+    name: 'Construtora Rocha Vaz & Alto Rio Estates',
+    shortLabel: 'Alto Rio Estate Tea',
+    sector: 'Luxury Real Estate & Mansions',
+    comicSource: 'Renato Canini & Saidenberg Classic Mansion Strips · Zé Carioca #2068',
+    summary:
+      'Builder of coastal palacetes and high-society terraces perched directly above Vila Xurupita—patrolled daily by butler Alberto and guard hound Átila.',
+    agencyPerkTitle: '"Átila-Cleared" Butler Alberto Garden Tea & Skyline Terrace',
+    agencyPerkDetail:
+      'Grants formal afternoon tea and panoramic Sugarloaf terrace access with Átila safely on a silk velvet leash.',
+    addonUsd: 65,
+    zeWarningNote:
+      'Mandatory dressed trousers & combed feathers required—Átila sniffs out IOUs from forty paces.',
+  },
+  {
+    id: 'fazendas-cafe',
+    name: 'Fazendas & Usinas Rocha Vaz (Serra & Mantiqueira)',
+    shortLabel: 'Estate Coffee Roast',
+    sector: 'Plantations & Export Coffee Holdings',
+    comicSource: 'Country Estate Weekends & Rail Freight Comics',
+    summary:
+      'Scenic highland coffee estates supplying Rio’s finest silver-service salons and coastal rail dining cars.',
+    agencyPerkTitle: 'Complimentary Rocha Vaz Estate Roast & Dining-Car Coffee Box',
+    agencyPerkDetail:
+      'Includes two freshly brewed Mantiqueira cafezinho rounds daily plus a souvenir tin for the flight back to Duckburg.',
+    addonUsd: 0,
+    zeWarningNote:
+      'Even Ze admits the boss’s highlands roast wakes up Vila Xurupita faster than a Carnival whistle.',
+  },
+  {
+    id: 'joalheria-galerias',
+    name: 'Joalheria & Galerias de Arte Rocha Vaz',
+    shortLabel: 'Galerias & Valet',
+    sector: 'Fine Jewelry & Patron Galas',
+    comicSource: 'Rosinha’s High-Society Evening Gala Arcs',
+    summary:
+      'Boutique jewelry salons and Santa Teresa art pavilions regularly graced by Rosinha Vaz—often forcing Zé into frantic tuxedo hunts across town.',
+    agencyPerkTitle: 'Boater Hat, Tuxedo Valet & Santa Teresa Salon Invitation',
+    agencyPerkDetail:
+      'Evening pressing for your finest suit or sailor blouse plus private docent access in Santa Teresa.',
+    addonUsd: 45,
+    zeWarningNote:
+      'Zero stress if your straw boater got rained on at Tijuca Falls—Alberto’s valet team restores the ribbon.',
+  },
+  {
+    id: 'imprensa-tele-vaz',
+    name: 'Rede Imprensa & Canal Tele-Vaz',
+    shortLabel: 'Society Broadsheet',
+    sector: 'High-Society Press & Broadcast Syndicate',
+    comicSource: 'Rosinha Vaz News Correspondent & Editorial Comics',
+    summary:
+      'Rio’s high-society chronicle and broadcast studio syndicate where Rosinha files dispatches on visiting dignitaries and Carnival society balls.',
+    agencyPerkTitle: 'Printed "Gazeta da Alta Sociedade" Boarding Dispatch Mention',
+    agencyPerkDetail:
+      'Stamps a personalized society gazette credit line directly onto your 1940s Charter Boarding Pass.',
+    addonUsd: 0,
+    zeWarningNote:
+      'Makes even Uncle Scrooge look respectable in print back in Duckburg!',
+  },
+];
+
 export type PartyCharacterId =
   | 'donald'
   | 'daisy'
@@ -2484,6 +2652,7 @@ export type PartyCharacterId =
   | 'morty-ferdie'
   | 'nestor'
   | 'pedrao'
+  | 'rocha-vaz'
   | 'standard';
 
 export type MixedPartyCounts = Record<PartyCharacterId, number>;
@@ -2635,6 +2804,18 @@ export const PARTY_CHARACTER_RULES: PartyCharacterRule[] = [
     linkedGuestProfileId: 'standard',
   },
   {
+    id: 'rocha-vaz',
+    name: 'Sr. Rocha Vaz (Business Associate)',
+    shortLabel: 'Rocha Vaz',
+    badgeLabel: '+15% Executive Estate · Cash Audit',
+    category: 'gouge',
+    zeMarkupRate: 0.15,
+    birdTariffsWaived: false,
+    hotelCustomsFeeUsd: 55,
+    exclusiveFeeFlatUsd: 160,
+    linkedGuestProfileId: 'standard',
+  },
+  {
     id: 'standard',
     name: 'Standard Duckburg Adult',
     shortLabel: 'Standard Guest',
@@ -2660,6 +2841,7 @@ export const EMPTY_PARTY_COUNTS: MixedPartyCounts = {
   'morty-ferdie': 0,
   nestor: 0,
   pedrao: 0,
+  'rocha-vaz': 0,
   standard: 0,
 };
 
@@ -2682,6 +2864,12 @@ export const PARTY_PRESETS: PartyPreset[] = [
     label: 'Donald, Nestor & Pedrao',
     description: 'Vila Xurupita Crew: 1 Donald (+18%) + Nestor & Pedrao (-12% each)',
     counts: { donald: 1, nestor: 1, pedrao: 1 },
+  },
+  {
+    id: 'rocha-vaz-vip',
+    label: 'Sr. Rocha Vaz, Donald & Nestor',
+    description: 'Executive Patron Mix: 1 Rocha Vaz (+15%), 1 Donald (+18%), 1 Nestor (-12% audit)',
+    counts: { 'rocha-vaz': 1, donald: 1, nestor: 1 },
   },
   {
     id: 'scrooge-duckburg-crew',

@@ -28,6 +28,8 @@ import {
   RIO_HOTELS_1940S,
   RIO_PACKAGES,
   RioTourGuideId,
+  ROCHA_VAZ_BUSINESSES,
+  RochaVazBusinessId,
   TESTIMONIALS,
   TOUR_GUIDE_OPTIONS,
   YUCATAN_ACTIVITIES,
@@ -39,9 +41,11 @@ import { ResilientImage } from './components/ResilientImage';
 import { PackingChecklist } from './components/PackingChecklist';
 import { BookingSection } from './components/BookingSection';
 import { ZeBioSection } from './components/ZeBioSection';
+import { RochaVazSection } from './components/RochaVazSection';
 import { HotelsSection } from './components/HotelsSection';
 import { MexicoSection } from './components/MexicoSection';
 import { FloatingSambaNotes } from './components/FloatingSambaNotes';
+import { ZeChatWidget } from './components/ZeChatWidget';
 import { mariachiAudio } from './lib/mariachiAudio';
 import { sambaAudio, SambaVariant } from './lib/sambaAudio';
 import {
@@ -89,6 +93,10 @@ export default function App() {
   }));
   const [selectedTourGuide, setSelectedTourGuide] =
     useState<RioTourGuideId>('full-crew');
+  const [selectedRochaVazBusinessId, setSelectedRochaVazBusinessId] =
+    useState<RochaVazBusinessId | 'none'>('anacozeca');
+  const [isZeChatOpen, setIsZeChatOpen] = useState<boolean>(false);
+  const [queuedChatPrompt, setQueuedChatPrompt] = useState<string | null>(null);
   const [travelers, setTravelers] = useState<number>(2);
   const [selectedMexicoFlightId, setSelectedMexicoFlightId] =
     useState<MexicoFlightId>('flight-mex');
@@ -365,6 +373,22 @@ export default function App() {
     });
   };
 
+  const handleAddRochaVazToParty = () => {
+    const total = Object.values(partyCounts).reduce((sum, count) => sum + count, 0);
+    if (total >= 12) return;
+    handlePartyCountsChange({
+      ...partyCounts,
+      'rocha-vaz': (partyCounts['rocha-vaz'] || 0) + 1,
+    });
+  };
+
+  const handleAskZeAboutRochaVaz = () => {
+    setQueuedChatPrompt(
+      'Tell me about Senhor Rocha Vaz and all of his businesses in the comics—especially ANACOZECA and the Guanabara Yacht Club!'
+    );
+    setIsZeChatOpen(true);
+  };
+
   const formatPrice = (usd: number, brl: number) =>
     currency === 'USD'
       ? `$${usd.toLocaleString('en-US')}`
@@ -453,6 +477,14 @@ export default function App() {
           .map((r) => `${partyCounts[r.id]}x ${r.shortLabel}`)
           .join(' + ') || '1x Donald'
       }`,
+      selectedRochaVazBusinessId !== 'none'
+        ? `ROCHA VAZ ASSOCIATE HOLDING: ${
+            (
+              ROCHA_VAZ_BUSINESSES.find((b) => b.id === selectedRochaVazBusinessId) ||
+              ROCHA_VAZ_BUSINESSES[0]
+            ).name
+          }`
+        : '',
       activeMexico
         ? guestProfile.birdTariffsWaived
           ? 'ZE BIRD TARIFFS: Waived ($0 · Courtesy / Family Tier)'
@@ -491,6 +523,7 @@ export default function App() {
     selectedMexicoHotelId,
     selectedMexicoId,
     selectedPackageId,
+    selectedRochaVazBusinessId,
     selectedTourGuide,
     selectedYucatanActivityIds,
     selectedYucatanLodgeId,
@@ -1075,6 +1108,20 @@ export default function App() {
           onSelectTourGuide={setSelectedTourGuide}
         />
 
+        {/* Section 2B: Senhor Rocha Vaz Business Associate & Comic Conglomerate */}
+        <RochaVazSection
+          currency={currency}
+          selectedBusinessId={selectedRochaVazBusinessId}
+          onSelectBusiness={setSelectedRochaVazBusinessId}
+          onApplyBusinessToBooking={(id) => {
+            setSelectedRochaVazBusinessId(id);
+            scrollToBooking();
+          }}
+          partyCounts={partyCounts}
+          onAddRochaVazToParty={handleAddRochaVazToParty}
+          onAskZeAboutRochaVaz={handleAskZeAboutRochaVaz}
+        />
+
         {/* Section 3: 1940s Historic Hotels & Payment Desk */}
         <HotelsSection
           currency={currency}
@@ -1312,6 +1359,8 @@ export default function App() {
           onPartyCountsChange={handlePartyCountsChange}
           selectedTourGuide={selectedTourGuide}
           onSelectTourGuide={setSelectedTourGuide}
+          selectedRochaVazBusinessId={selectedRochaVazBusinessId}
+          onSelectRochaVazBusiness={setSelectedRochaVazBusinessId}
           selectedYucatanLodgeId={selectedYucatanLodgeId}
           onSelectYucatanLodge={setSelectedYucatanLodgeId}
           yucatanNights={yucatanNights}
@@ -1374,6 +1423,9 @@ export default function App() {
             <a href="#ze-bio" className="hover:text-[#DDAA33] whitespace-nowrap">
               Ze&rsquo;s Bio
             </a>
+            <a href="#rocha-vaz" className="hover:text-[#DDAA33] whitespace-nowrap">
+              Rocha Vaz Corp
+            </a>
             <a href="#hotels" className="hover:text-[#DDAA33] whitespace-nowrap">
               1940s Hotels
             </a>
@@ -1395,6 +1447,45 @@ export default function App() {
           </div>
         </div>
       </footer>
+
+      <ZeChatWidget
+        isOpen={isZeChatOpen}
+        onOpenChange={setIsZeChatOpen}
+        queuedPrompt={queuedChatPrompt}
+        onClearQueuedPrompt={() => setQueuedChatPrompt(null)}
+        tripContext={{
+          currency,
+          activePackageTitle:
+            selectedPackageId === ''
+              ? 'Pure Mexico Only'
+              : (RIO_PACKAGES.find((p) => p.id === selectedPackageId) || RIO_PACKAGES[0])
+                  .title,
+          activeHotelName:
+            (
+              RIO_HOTELS_1940S.find((h) => h.id === selectedHotelId) ||
+              RIO_HOTELS_1940S[0]
+            ).name,
+          activeMexicoTitle:
+            MEXICO_DESTINATIONS.find((d) => d.id === selectedMexicoId)?.title ||
+            'Not added',
+          selectedTourGuideLabel: (
+            TOUR_GUIDE_OPTIONS.find((g) => g.id === selectedTourGuide) ||
+            TOUR_GUIDE_OPTIONS[3]
+          ).shortLabel,
+          partySummary:
+            PARTY_CHARACTER_RULES.filter((r) => (partyCounts[r.id] || 0) > 0)
+              .map((r) => `${partyCounts[r.id]}x ${r.shortLabel}`)
+              .join(' + ') || '1x Donald',
+          selectedRochaVazEnterprise:
+            selectedRochaVazBusinessId === 'none'
+              ? 'None selected'
+              : (
+                  ROCHA_VAZ_BUSINESSES.find(
+                    (b) => b.id === selectedRochaVazBusinessId
+                  ) || ROCHA_VAZ_BUSINESSES[0]
+                ).name,
+        }}
+      />
     </div>
   );
 }

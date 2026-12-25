@@ -7,6 +7,7 @@ import {
   ChevronUp,
   Compass,
   CreditCard,
+  Landmark,
   MapPin,
   Minus,
   Plane,
@@ -41,6 +42,9 @@ import {
   RIO_PACKAGES,
   RioPackage,
   RioTourGuideId,
+  ROCHA_VAZ_BUSINESSES,
+  ROCHA_VAZ_IMAGES,
+  RochaVazBusinessId,
   TOUR_GUIDE_OPTIONS,
   VILA_XURUPITA_CREW,
   YUCATAN_ACTIVITIES,
@@ -64,6 +68,8 @@ interface BookingSectionProps {
   onSelectMexico: (id: string) => void;
   selectedTourGuide: RioTourGuideId;
   onSelectTourGuide: (id: RioTourGuideId) => void;
+  selectedRochaVazBusinessId: RochaVazBusinessId | 'none';
+  onSelectRochaVazBusiness: (id: RochaVazBusinessId | 'none') => void;
   partyCounts: MixedPartyCounts;
   onPartyCountsChange: (next: MixedPartyCounts) => void;
   selectedYucatanLodgeId: string;
@@ -248,6 +254,8 @@ export function BookingSection({
   onSelectMexico,
   selectedTourGuide,
   onSelectTourGuide,
+  selectedRochaVazBusinessId,
+  onSelectRochaVazBusiness,
   partyCounts,
   onPartyCountsChange,
   selectedYucatanLodgeId,
@@ -302,6 +310,13 @@ export function BookingSection({
     PAYMENT_METHODS.find((m) => m.id === paymentMethodId) || PAYMENT_METHODS[0];
   const activeTourGuide =
     TOUR_GUIDE_OPTIONS.find((g) => g.id === selectedTourGuide) || TOUR_GUIDE_OPTIONS[3];
+  const activeRochaVazBusiness =
+    selectedRochaVazBusinessId === 'none'
+      ? null
+      : ROCHA_VAZ_BUSINESSES.find((b) => b.id === selectedRochaVazBusinessId) || null;
+  const rochaVazAddon = activeRochaVazBusiness
+    ? convertUsd(activeRochaVazBusiness.addonUsd)
+    : 0;
 
   const activeMexico =
     MEXICO_DESTINATIONS.find((dest) => dest.id === selectedMexicoId) || null;
@@ -448,7 +463,8 @@ export function BookingSection({
     mexicoCdmxHotelSubtotal +
     mexicoCdmxTaxesAndCustomsSubtotal +
     mexicoFlightTotalBeforeAdjustment +
-    mixedSummary.totalMexicoAdjustment;
+    mixedSummary.totalMexicoAdjustment +
+    rochaVazAddon;
 
   const { steps: scheduleSteps, totalDays } = useMemo(
     () =>
@@ -604,6 +620,14 @@ export function BookingSection({
       waivedGuestsCount: mixedSummary.waivedGuests,
       paymentLabel: activePackage ? activePayment.shortLabel : null,
       tourGuideLabel: `${activeTourGuide.shortLabel} (${activeTourGuide.roleTitle})`,
+      rochaVazPerkLabel: activeRochaVazBusiness
+        ? `${activeRochaVazBusiness.shortLabel} — ${activeRochaVazBusiness.agencyPerkTitle}`
+        : null,
+      rochaVazAddonFormatted: activeRochaVazBusiness
+        ? rochaVazAddon === 0
+          ? 'Courtesy'
+          : `+${formatMoney(rochaVazAddon)}`
+        : null,
       notes,
       totalFormatted: formatMoney(totalEstimate),
       scheduleSteps,
@@ -619,6 +643,9 @@ export function BookingSection({
       `Reference: ${receipt.reference} (Issued ${receipt.issuedAtLabel})`,
       `Lead Traveler: ${receipt.travelerName} (${receipt.email})`,
       `Assigned Rio / Vila Xurupita Tour Guide: ${receipt.tourGuideLabel}`,
+      receipt.rochaVazPerkLabel
+        ? `Senhor Rocha Vaz Business Tie-In: ${receipt.rochaVazPerkLabel} (${receipt.rochaVazAddonFormatted || 'Included'})`
+        : 'Senhor Rocha Vaz Business Tie-In: None',
       `Travel Dates: ${receipt.departureDate} -> ${receipt.returnDate} (${receipt.totalDays} Days)`,
       `Party Roster (${receipt.travelers} Guest(s)): ${receipt.rosterSummaryText}`,
       '--------------------------------------------------',
@@ -929,6 +956,47 @@ export function BookingSection({
                   </p>
                 </div>
 
+                {/* Senhor Rocha Vaz Corporate Associate Holding Tie-In */}
+                <div className="border-[1.5px] border-[#1B2B20] bg-[#FAF7F0] p-3.5 sm:p-4 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <label
+                      htmlFor="rocha-vaz-perk-select"
+                      className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1B2B20] inline-flex items-center gap-1.5"
+                    >
+                      <Landmark className="w-3.5 h-3.5 text-[#B84724] shrink-0" aria-hidden="true" />
+                      Senhor Rocha Vaz Business Tie-In
+                    </label>
+                    <span className="font-mono text-[11px] font-bold text-[#164E36] tabular-nums">
+                      {activeRochaVazBusiness
+                        ? rochaVazAddon === 0
+                          ? 'Included ($0 Courtesy)'
+                          : `+${formatMoney(rochaVazAddon)}`
+                        : 'None Selected'}
+                    </span>
+                  </div>
+                  <select
+                    id="rocha-vaz-perk-select"
+                    value={selectedRochaVazBusinessId}
+                    onChange={(e) =>
+                      onSelectRochaVazBusiness(e.target.value as RochaVazBusinessId | 'none')
+                    }
+                    className="w-full min-h-[42px] px-3 py-2 text-xs sm:text-sm text-[#1B2B20] bg-white border-[1.5px] border-[#1B2B20] focus:outline-none focus:border-[#164E36]"
+                  >
+                    <option value="none">None — Standard Ze Carioca Agency Terms</option>
+                    {ROCHA_VAZ_BUSINESSES.map((biz) => (
+                      <option key={biz.id} value={biz.id}>
+                        {biz.name} ({biz.addonUsd === 0 ? 'Included' : `+${formatMoney(convertUsd(biz.addonUsd))}`})
+                      </option>
+                    ))}
+                  </select>
+                  {activeRochaVazBusiness && (
+                    <p className="text-xs text-[#425246] leading-snug">
+                      <strong className="text-[#1B2B20]">{activeRochaVazBusiness.agencyPerkTitle}:</strong>{' '}
+                      {activeRochaVazBusiness.agencyPerkDetail}
+                    </p>
+                  )}
+                </div>
+
                 {/* Mixed Duckburg Character Party Builder */}
                 <div className="border-[1.5px] border-[#1B2B20] bg-[#FAF7F0]">
                   <div className="px-4 py-3 bg-[#EFE9DB] border-b border-[#1B2B20]/25 flex flex-wrap items-center justify-between gap-2">
@@ -1012,6 +1080,9 @@ export function BookingSection({
                           rule.id === 'nestor' || rule.id === 'pedrao'
                             ? VILA_XURUPITA_CREW.find((m) => m.id === rule.id)
                             : null;
+                        const memberPortrait =
+                          xurupitaMember?.portrait ||
+                          (rule.id === 'rocha-vaz' ? ROCHA_VAZ_IMAGES.formalCutout : null);
 
                         return (
                           <div
@@ -1025,10 +1096,10 @@ export function BookingSection({
                             }`}
                           >
                             <div className="flex items-center gap-2.5 min-w-0">
-                              {xurupitaMember && (
+                              {memberPortrait && (
                                 <img
-                                  src={xurupitaMember.portrait}
-                                  alt={xurupitaMember.name}
+                                  src={memberPortrait}
+                                  alt={rule.name}
                                   className="w-11 h-11 object-contain object-center border border-[#1B2B20] bg-white p-0.5 shrink-0"
                                 />
                               )}
@@ -1429,6 +1500,18 @@ export function BookingSection({
                     </span>
                   </div>
 
+                  {activeRochaVazBusiness && (
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="text-[#D7E6DB] inline-flex items-center gap-1.5 shrink-0">
+                        <Landmark className="w-4 h-4 text-[#DDAA33]" aria-hidden="true" />
+                        Rocha Vaz Holding
+                      </span>
+                      <span className="text-[#F8F5EE] font-medium text-right min-w-0 break-words">
+                        {activeRochaVazBusiness.shortLabel}
+                      </span>
+                    </div>
+                  )}
+
                   {activePackage ? (
                     <>
                       <div className="flex items-start justify-between gap-3">
@@ -1692,6 +1775,17 @@ export function BookingSection({
                     </div>
                   )}
                 </>
+              )}
+
+              {activeRochaVazBusiness && (
+                <div className="flex items-baseline justify-between gap-3 text-xs text-[#DDAA33]">
+                  <span className="min-w-0">
+                    Rocha Vaz Associate ({activeRochaVazBusiness.shortLabel})
+                  </span>
+                  <span className="font-mono tabular-nums shrink-0">
+                    {rochaVazAddon === 0 ? formatMoney(0) : `+${formatMoney(rochaVazAddon)}`}
+                  </span>
+                </div>
               )}
 
               <div className="pt-4 border-t border-white/20 flex flex-wrap items-baseline justify-between gap-3">

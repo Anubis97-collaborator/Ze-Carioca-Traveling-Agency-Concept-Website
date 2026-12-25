@@ -10,6 +10,7 @@ interface QuickJumpItem {
 const QUICK_JUMP_ITEMS: QuickJumpItem[] = [
   { href: '#experiences', code: '01', label: 'Rio & Brazil', accent: 'palm' },
   { href: '#ze-bio', code: '02', label: "Ze's Bio", accent: 'palm' },
+  { href: '#rocha-vaz', code: '02B', label: 'Rocha Vaz Corp', accent: 'terracotta' },
   { href: '#hotels', code: '03', label: 'Rio Hotels', accent: 'palm' },
   { href: '#wildlife', code: '04', label: 'Birdlife', accent: 'palm' },
   { href: '#mexico', code: '05', label: 'Mexico Wings', accent: 'terracotta' },

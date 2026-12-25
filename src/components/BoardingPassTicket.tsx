@@ -59,6 +59,8 @@ export interface PrintableBoardingReceipt {
   waivedGuestsCount: number;
   paymentLabel: string | null;
   tourGuideLabel: string;
+  rochaVazPerkLabel: string | null;
+  rochaVazAddonFormatted: string | null;
   notes: string;
   totalFormatted: string;
   scheduleSteps: TripScheduleStep[];
@@ -221,6 +223,11 @@ export function BoardingPassTicket({
                 <p className="mt-0.5 font-mono text-[10px] text-[#425246]">
                   Lead Guide: <strong className="text-[#1B2B20]">{receipt.tourGuideLabel}</strong>
                 </p>
+                {receipt.rochaVazPerkLabel && (
+                  <p className="mt-0.5 font-mono text-[10px] text-[#B84724]">
+                    Patron Tie-In: <strong className="text-[#1B2B20]">{receipt.rochaVazPerkLabel}</strong>
+                  </p>
+                )}
               </div>
 
               <div>
@@ -397,6 +404,18 @@ export function BoardingPassTicket({
                         : `${receipt.mexicoBirdFeeCount} Mexico tariff(s)`}
                   </span>
                 </div>
+
+                {receipt.rochaVazPerkLabel && (
+                  <div>
+                    <span className="block font-mono text-[10px] uppercase text-[#425246]">
+                      Rocha Vaz Patronage
+                    </span>
+                    <span className="font-mono text-[11px] font-bold text-[#164E36]">
+                      {receipt.rochaVazPerkLabel}
+                      {receipt.rochaVazAddonFormatted ? ` (${receipt.rochaVazAddonFormatted})` : ''}
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* Official Vintage Charter Stamp Box */}
