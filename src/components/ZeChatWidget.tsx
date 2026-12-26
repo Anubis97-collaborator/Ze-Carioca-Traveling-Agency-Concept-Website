@@ -1,4 +1,4 @@
-import { FormEvent, useEffect, useRef, useState } from 'react';
+import { FormEvent, Fragment, ReactNode, useEffect, useRef, useState } from 'react';
 import { MessageSquare, RotateCcw, Send, Sparkles, X } from 'lucide-react';
 
 export interface ZeChatContext {
@@ -35,8 +35,159 @@ const QUICK_PROMPTS = [
 const INITIAL_GREETING: ChatMessage = {
   id: 'ze-welcome',
   role: 'ze',
-  text: 'Allo, meu amigo! Ze Carioca at your Copacabana concierge desk—ask me anything about Rio flights, Vila Xurupita with Nestor & Pedrao, Panchito’s Mexico wing, or Senhor Rocha Vaz’s comic businesses!',
+  text: '*Allo, meu amigo!* **Ze Carioca** at your Copacabana concierge desk—ask me anything about Rio flights, *Vila Xurupita* walks with **Nestor** & **Pedrao**, **Panchito’s** Mexico wing, or **Senhor Rocha Vaz’s** comic businesses!',
 };
+
+function renderInlineFormatting(text: string, isZe: boolean): ReactNode[] {
+  const nodes: ReactNode[] = [];
+  const tokenRegex = /(\*\*\*[^*]+?\*\*\*|\*\*[^*]+?\*\*|\*[^*\n]+?\*|_[^_\n]+?_|`[^`\n]+?`)/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let keyIdx = 0;
+
+  while ((match = tokenRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(
+        <Fragment key={`plain-${keyIdx++}`}>{text.slice(lastIndex, match.index)}</Fragment>
+      );
+    }
+
+    const token = match[0];
+    if (token.startsWith('***') && token.endsWith('***')) {
+      nodes.push(
+        <strong
+          key={`bi-${keyIdx++}`}
+          className={`font-bold italic ${isZe ? 'text-[#B84724]' : 'text-[#DDAA33]'}`}
+        >
+          {token.slice(3, -3)}
+        </strong>
+      );
+    } else if (token.startsWith('**') && token.endsWith('**')) {
+      nodes.push(
+        <strong
+          key={`b-${keyIdx++}`}
+          className={`font-bold ${isZe ? 'text-[#1B2B20]' : 'text-white'}`}
+        >
+          {renderInlineFormatting(token.slice(2, -2), isZe)}
+        </strong>
+      );
+    } else if (
+      (token.startsWith('*') && token.endsWith('*')) ||
+      (token.startsWith('_') && token.endsWith('_'))
+    ) {
+      nodes.push(
+        <em
+          key={`i-${keyIdx++}`}
+          className={`italic ${isZe ? 'text-[#164E36]' : 'text-[#DDAA33]'}`}
+        >
+          {token.slice(1, -1)}
+        </em>
+      );
+    } else if (token.startsWith('`') && token.endsWith('`')) {
+      nodes.push(
+        <code
+          key={`c-${keyIdx++}`}
+          className={`font-mono text-[11px] px-1 py-0.5 border ${
+            isZe
+              ? 'bg-[#EFE9DB] text-[#1B2B20] border-[#1B2B20]/25'
+              : 'bg-[#103A28] text-[#DDAA33] border-white/25'
+          }`}
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    }
+
+    lastIndex = match.index + token.length;
+  }
+
+  if (lastIndex < text.length) {
+    nodes.push(<Fragment key={`tail-${keyIdx++}`}>{text.slice(lastIndex)}</Fragment>);
+  }
+
+  return nodes;
+}
+
+function FormattedChatMessage({ text, isZe }: { text: string; isZe: boolean }) {
+  const lines = text.split('\n');
+  const blocks: Array<
+    | { type: 'paragraph'; lines: string[] }
+    | { type: 'ul'; items: string[] }
+    | { type: 'ol'; items: string[] }
+  > = [];
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      continue;
+    }
+
+    const ulMatch = rawLine.match(/^\s*(?:[*-]|•)\s+(.*)$/);
+    const olMatch = rawLine.match(/^\s*\d+\.\s+(.*)$/);
+
+    if (ulMatch) {
+      const last = blocks[blocks.length - 1];
+      if (last && last.type === 'ul') {
+        last.items.push(ulMatch[1]);
+      } else {
+        blocks.push({ type: 'ul', items: [ulMatch[1]] });
+      }
+    } else if (olMatch) {
+      const last = blocks[blocks.length - 1];
+      if (last && last.type === 'ol') {
+        last.items.push(olMatch[1]);
+      } else {
+        blocks.push({ type: 'ol', items: [olMatch[1]] });
+      }
+    } else {
+      const last = blocks[blocks.length - 1];
+      if (last && last.type === 'paragraph') {
+        last.lines.push(trimmed);
+      } else {
+        blocks.push({ type: 'paragraph', lines: [trimmed] });
+      }
+    }
+  }
+
+  if (blocks.length === 0) {
+    return <p>{renderInlineFormatting(text, isZe)}</p>;
+  }
+
+  return (
+    <div className="space-y-2">
+      {blocks.map((block, blockIdx) => {
+        if (block.type === 'ul') {
+          return (
+            <ul key={`ul-${blockIdx}`} className="list-disc pl-4 space-y-1">
+              {block.items.map((item, itemIdx) => (
+                <li key={`li-${itemIdx}`}>{renderInlineFormatting(item, isZe)}</li>
+              ))}
+            </ul>
+          );
+        }
+        if (block.type === 'ol') {
+          return (
+            <ol key={`ol-${blockIdx}`} className="list-decimal pl-4 space-y-1">
+              {block.items.map((item, itemIdx) => (
+                <li key={`oli-${itemIdx}`}>{renderInlineFormatting(item, isZe)}</li>
+              ))}
+            </ol>
+          );
+        }
+        return (
+          <p key={`p-${blockIdx}`}>
+            {block.lines.map((line, lineIdx) => (
+              <Fragment key={`l-${lineIdx}`}>
+                {lineIdx > 0 && <br />}
+                {renderInlineFormatting(line, isZe)}
+              </Fragment>
+            ))}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
 
 export function ZeChatWidget({
   isOpen,
@@ -261,10 +412,10 @@ export function ZeChatWidget({
                   className={`flex ${isZe ? 'justify-start' : 'justify-end'}`}
                 >
                   <div
-                    className={`max-w-[88%] px-3.5 py-2.5 border text-xs leading-relaxed whitespace-pre-wrap ${
+                    className={`max-w-[88%] px-3.5 py-2.5 border leading-relaxed ${
                       isZe
-                        ? 'bg-white border-[#1B2B20] text-[#1B2B20]'
-                        : 'bg-[#164E36] border-[#1B2B20] text-[#F8F5EE]'
+                        ? 'font-chat text-[13.5px] bg-white border-[#1B2B20] text-[#1B2B20]'
+                        : 'font-sans text-[13px] bg-[#164E36] border-[#1B2B20] text-[#F8F5EE]'
                     }`}
                   >
                     <span
@@ -275,7 +426,7 @@ export function ZeChatWidget({
                       {isZe ? 'Ze Carioca' : 'Traveler'}
                     </span>
                     {msg.text ? (
-                      msg.text
+                      <FormattedChatMessage text={msg.text} isZe={isZe} />
                     ) : (
                       <span className="font-mono text-[11px] italic text-[#425246]">
                         Tapping straw hat &amp; checking Rio ledger...
